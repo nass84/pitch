@@ -688,7 +688,7 @@
      Left empty, forms skip sending and go straight to the thanks page. */
   var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbx832KqZaneoYzKWhbMlJ7XEV6Du8-lDXE60ZWCLNAr7GqgFCfxxu1dIjAqbOnZ9_-xtQ/exec";
   var PHOTO_MAX_SIDE = 1600;
-  var MAX_PHOTOS = 10; // per box, so a form never goes over the 12 files the Apps Script takes
+  var MAX_PHOTOS = 3; // per box, as the forms say; well under the 12 files the Apps Script takes
   var RECEIPT_FIELDS = ["email", "your-email", "reviewer-email", "contact-email", "org-email"];
 
   /* The words the person saw next to a box, so the email reads like the form. */
