@@ -836,7 +836,7 @@
   function renderThanks() {
     var name = params.get("name") || "them";
     var copy = {
-      apply: { title: "Sent. Good luck!", body: "We read every application first. Either way, you will get an email to let you know.", emails: "applying" },
+      apply: { title: "Sent. Good luck!", body: "We read every application first, then pass it on. If they like your date idea, they will get in touch by email.", emails: "applying" },
       pitch: { title: "Pitch sent", body: "Next we email your friend for a quick selfie, so we can check the photos are really them. Then a real person checks the pitch. We will email you when it is live.", emails: "pitching" },
       review: { title: "Thanks, your review is in", body: name + " decides whether it goes on the profile. We will email you either way.", emails: "reviewing" },
       event: { title: "Event sent", body: "A real person will check it, usually within two days. Then we email you the link to your event page and a link to send to your presenters.", button: ["See all events", "events.html", "calendar"], emails: "events" },

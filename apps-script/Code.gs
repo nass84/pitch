@@ -28,7 +28,7 @@ var FORMS = {
   apply: {
     subject: "New date application",
     receiptSubject: "We have got your application",
-    receipt: "Thanks for applying. We read every application before passing it on. Either way, we will email you to let you know."
+    receipt: "Thanks for applying. We read every application before passing it on. If they like your date idea, they will get in touch by email."
   },
   pitch: {
     subject: "New pitch",
