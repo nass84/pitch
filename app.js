@@ -120,8 +120,23 @@
     heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
     prev: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
-    next: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+    next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    send: '<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    megaphone: '<path d="M4 10v4h3l8 5V5L7 10z"/><path d="M18.5 9a4 4 0 0 1 0 6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    check: '<path d="M5 12l5 5 9-10"/>'
   };
+
+  /* A link styled as a button, with its icon in front of the words. */
+  function iconLink(attrs, name, text) {
+    return el("a", attrs, [icon(name), document.createTextNode(text)]);
+  }
 
   function icon(name) {
     var wrap = document.createElement("span");
@@ -209,11 +224,11 @@
       var actions = byId("landing-actions");
       actions.textContent = "";
       if (visitor.who === "friend") {
-        actions.appendChild(el("a", { class: "btn", href: "pitch-your-friend.html?name=" + encodeURIComponent(visitor.name), text: "Pitch " + visitor.name }));
-        actions.appendChild(el("a", { class: "btn secondary", href: "pitches.html", text: "Browse the pitches" }));
+        actions.appendChild(iconLink({ class: "btn", href: "pitch-your-friend.html?name=" + encodeURIComponent(visitor.name) }, "megaphone", "Pitch " + visitor.name));
+        actions.appendChild(iconLink({ class: "btn secondary", href: "pitches.html" }, "eye", "Browse the pitches"));
       } else {
-        actions.appendChild(el("a", { class: "btn", href: "pitches.html", text: "Browse the pitches" }));
-        actions.appendChild(el("a", { class: "btn secondary", href: "pitch-your-friend.html", text: "Pitch your friend" }));
+        actions.appendChild(iconLink({ class: "btn", href: "pitches.html" }, "eye", "Browse the pitches"));
+        actions.appendChild(iconLink({ class: "btn secondary", href: "pitch-your-friend.html" }, "megaphone", "Pitch your friend"));
       }
       byId("start-again").textContent = visitor.skipped
         ? "Looking for yourself or a friend? Tell us and we will put their name up here"
@@ -284,7 +299,7 @@
         if (item[2] === current) link.setAttribute("aria-current", "page");
         nav.appendChild(link);
       });
-      nav.appendChild(el("a", { class: "btn small-btn", href: "pitch-your-friend.html", text: "Pitch your friend" }));
+      nav.appendChild(iconLink({ class: "btn small-btn", href: "pitch-your-friend.html" }, "megaphone", "Pitch your friend"));
       header.className = "topbar";
       var logo = el("a", { class: "logo", href: "index.html", "aria-label": "Have you met Gannon? Home" });
       logo.appendChild(wordmark("Gannon", "small"));
@@ -379,7 +394,7 @@
     return el("article", { class: "list-card" }, [
       cover(pitch),
       el("div", { class: "list-details" }, details),
-      el("a", { class: "btn", href: href, text: "View pitch", "aria-label": "View " + pitch.name + "’s pitch" })
+      iconLink({ class: "btn", href: href, "aria-label": "View " + pitch.name + "’s pitch" }, "eye", "View pitch")
     ]);
   }
 
@@ -669,7 +684,7 @@
         cover(pitch),
         el("h2", {}, [document.createTextNode(pitch.name + ", " + ageOf(pitch) + " "), el("span", { class: "tag dark", text: "Taken" })]),
         el("p", { class: "meta", text: "Pitched by " + pitch.pitcher }),
-        el("a", { class: "btn secondary block", href: withId("profile.html", pitch.id), text: "See their pitch" })
+        iconLink({ class: "btn secondary block", href: withId("profile.html", pitch.id) }, "eye", "See their pitch")
       ]));
     });
   }
@@ -693,7 +708,7 @@
           el("p", { text: formatDate(event.date) + ", doors " + event.doors + ", pitches from " + event.pitches }),
           tags
         ]),
-        el("a", { class: "btn", href: withId("event.html", event.id), text: "See the event" })
+        iconLink({ class: "btn", href: withId("event.html", event.id) }, "calendar", "See the event")
       ]));
     });
     byId("no-events").hidden = coming.length > 0;
@@ -737,7 +752,7 @@
       apply: { title: "Sent. Good luck!", body: "We read every application first. Either way, you will get an email to let you know.", emails: "applying" },
       pitch: { title: "Pitch sent", body: "Next we email your friend for a quick selfie, so we can check the photos are really them. Then a real person checks the pitch. We will email you when it is live.", emails: "pitching" },
       review: { title: "Thanks, your review is in", body: name + " decides whether it goes on the profile. We will email you either way.", emails: "reviewing" },
-      event: { title: "Event sent", body: "A real person will check it, usually within two days. Then we email you the link to your event page and a link to send to your presenters.", button: ["See all events", "events.html"], emails: "events" },
+      event: { title: "Event sent", body: "A real person will check it, usually within two days. Then we email you the link to your event page and a link to send to your presenters.", button: ["See all events", "events.html", "calendar"], emails: "events" },
       contact: { title: "Message sent", body: "A real person will get back to you, usually within two days." },
       change: { title: "Request sent", body: "We will check your selfie, make the change within two days and email you when it is done.", emails: "changing" },
       selfie: { title: "Selfie sent. Thank you!", body: "We will check it against your photos, delete it, and put your profile live. Your friend gets the link to share.", emails: "pitching" }
@@ -747,6 +762,7 @@
     byId("body").textContent = chosen.body;
     if (chosen.button) {
       byId("next").textContent = chosen.button[0];
+      byId("next").setAttribute("data-icon", chosen.button[2]); // drawn by addIcons() once the page is set up
       byId("next").setAttribute("href", chosen.button[1]);
     }
     var link = byId("emails-link");
@@ -1020,5 +1036,6 @@
   if (page === "contact") setUpContact();
   if (page === "add-event") setUpEventForm();
   if (["review", "apply", "is-this-you", "selfie-check"].indexOf(page) !== -1) fillNames(findPitch());
+  addIcons();
   setUpForm();
 })();
