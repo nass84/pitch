@@ -501,12 +501,39 @@
   // Profile
   // ---------------------------------------------------------------
 
-  function slideViewer(pitch) {
+  var PRONOUNS = {
+    man: { his: "his", hes: "he's" },
+    woman: { his: "her", hes: "she's" },
+    "non-binary": { his: "their", hes: "they're" }
+  };
+  var THUMBS = 5;
+
+  /* The big dark viewer, with Prev and Next on the slide and a strip of thumbnails beside it. */
+  function slideViewer(pitch, counter) {
     var current = 1;
-    var image = el("img", { class: "media-img", src: slideSrc(pitch, 1), alt: "" });
-    var counter = el("span", { class: "small", "aria-live": "polite" });
-    var prev = el("button", { type: "button", class: "btn secondary small-btn", text: "Previous slide" });
-    var nextButton = el("button", { type: "button", class: "btn secondary small-btn", text: "Next slide" });
+    var image = el("img", { class: "viewer-img", src: slideSrc(pitch, 1), alt: "" });
+    var prev = el("button", { type: "button", class: "viewer-btn", text: "\u2190 Prev" });
+    var nextButton = el("button", { type: "button", class: "viewer-btn", text: "Next \u2192" });
+    var strip = el("div", { class: "viewer-thumbs" });
+
+    function go(slide) { current = Math.min(pitch.slides, Math.max(1, slide)); paint(); }
+
+    function paintThumbs() {
+      strip.textContent = "";
+      var first = Math.max(1, Math.min(current - 2, pitch.slides - THUMBS + 1));
+      for (var n = first; n < first + THUMBS && n <= pitch.slides; n++) {
+        (function (slide) {
+          var thumb = el("button", { type: "button", class: "viewer-thumb" + (slide === current ? " current" : ""), "aria-label": "Show slide " + slide }, [
+            el("img", { src: slideSrc(pitch, slide), alt: "", loading: "lazy" })
+          ]);
+          if (slide === current) thumb.setAttribute("aria-current", "true");
+          thumb.addEventListener("click", function () { go(slide); });
+          strip.appendChild(thumb);
+        })(n);
+      }
+      var hidden = pitch.slides - Math.min(THUMBS, pitch.slides);
+      if (hidden > 0) strip.appendChild(el("span", { class: "small viewer-more", text: "+" + hidden + " more" }));
+    }
 
     function paint() {
       image.src = slideSrc(pitch, current);
@@ -514,46 +541,58 @@
       counter.textContent = "Slide " + current + " of " + pitch.slides;
       prev.disabled = current === 1;
       nextButton.disabled = current === pitch.slides;
+      paintThumbs();
     }
-    prev.addEventListener("click", function () { current = Math.max(1, current - 1); paint(); });
-    nextButton.addEventListener("click", function () { current = Math.min(pitch.slides, current + 1); paint(); });
+    prev.addEventListener("click", function () { go(current - 1); });
+    nextButton.addEventListener("click", function () { go(current + 1); });
     paint();
-    return el("div", { class: "slides" }, [image, el("div", { class: "slides-bar" }, [prev, counter, nextButton])]);
+    return [
+      el("div", { class: "viewer-stage" }, [image, el("div", { class: "viewer-nav" }, [prev, nextButton])]),
+      strip
+    ];
   }
 
-  function reviewCard(review) {
-    return el("div", { class: "review" }, [
-      review.photo ? el("img", { class: "review-photo", src: review.photo, alt: "Picture added by " + review.name }) : null,
-      el("div", { class: "review-who" }, [el("span", {}, [el("strong", { text: review.name }), el("span", { class: "meta", text: review.how })])]),
-      el("p", { text: review.text })
+  function reviewCard(review, pitch) {
+    return el("figure", { class: "quote-item" }, [
+      el("blockquote", { class: "script", text: "\u201C" + review.text + "\u201D" }),
+      el("figcaption", { class: "small", text: review.name + " \u00B7 " + review.how }),
+      review.photo ? el("img", { class: "quote-photo", src: review.photo, alt: review.name + "'s picture with " + pitch.name, loading: "lazy" }) : null
     ]);
+  }
+
+  /* "Have you met" with the name in a black block, as on the posters. */
+  function profileTitle(pitch) {
+    var title = byId("title");
+    title.textContent = "Have you met ";
+    title.appendChild(el("span", { class: "name-block", text: pitch.name }));
+    title.appendChild(document.createTextNode("?"));
   }
 
   function renderProfile() {
     var pitch = findPitch();
+    var words = PRONOUNS[pitch.gender] || PRONOUNS["non-binary"];
     fillNames(pitch);
     document.title = "Have you met " + pitch.name + "?";
+    profileTitle(pitch);
 
     var media = byId("media");
+    var counter = byId("slide-counter");
     if (pitch.slides) {
-      media.appendChild(slideViewer(pitch));
+      slideViewer(pitch, counter).forEach(function (part) { media.appendChild(part); });
+      byId("pitch-summary").textContent = pitch.pitcher + "'s pitch \u00B7 " + plural(pitch.slides, "slide", "slides");
     } else {
       // No slides yet: show where the pitch video or slides will go.
-      media.appendChild(el("div", { class: "placeholder media", text: pitch.mediaType === "slides" ? "\u25B6  Pitch slides" : "\u25B6  Video of the pitch" }));
+      media.classList.add("no-thumbs");
+      media.appendChild(el("div", { class: "viewer-stage viewer-empty", text: pitch.mediaType === "slides" ? "\u25B6  Pitch slides" : "\u25B6  Video of the pitch" }));
+      byId("pitch-summary").textContent = pitch.pitcher + "'s pitch" + (pitch.length ? " \u00B7 " + pitch.length + " video" : "");
     }
 
-    byId("title").textContent = "Have you met " + pitch.name + ", " + ageOf(pitch) + "?";
-    byId("meta").textContent = GENDER[pitch.gender] + " · " + pitch.town;
-    byId("looking").textContent = lookingForText(pitch);
-    byId("pitched-by").textContent = "Pitched by " + pitch.pitcher;
-    byId("why-title").textContent = "Why " + pitch.pitcher + " thinks " + pitch.name + " is a catch";
+    byId("meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch), plural(pitch.reviews.length, "friend review", "friend reviews")].join(" \u00B7 ");
+    byId("why-title").textContent = "Why " + pitch.pitcher + " thinks " + words.hes + " a catch";
+    byId("reviews-title").textContent = "What " + words.his + " friends say";
 
     if (pitch.taken) byId("share").hidden = true;
     else shareBox(byId("share"), "Share " + pitch.name + "'s profile");
-
-    var facts = byId("facts");
-    (pitch.facts || []).forEach(function (fact) { facts.appendChild(el("span", { class: "tag", text: fact })); });
-    facts.hidden = !(pitch.facts || []).length;
 
     var why = byId("why");
     pitch.why.forEach(function (text) { why.appendChild(el("p", { text: text })); });
@@ -567,10 +606,9 @@
 
     var reviews = byId("reviews");
     if (!pitch.reviews.length) {
-      reviews.className = "";
-      reviews.appendChild(el("p", { class: "lead", text: pitch.taken ? "No reviews." : "No reviews yet. Know " + pitch.name + "? Be the first." }));
+      reviews.appendChild(el("p", { class: "meta", text: pitch.taken ? "No reviews." : "No reviews yet. Know " + pitch.name + "? Be the first." }));
     }
-    pitch.reviews.forEach(function (review) { reviews.appendChild(reviewCard(review)); });
+    pitch.reviews.forEach(function (review) { reviews.appendChild(reviewCard(review, pitch)); });
 
     if (pitch.taken) {
       byId("taken-banner").hidden = false;

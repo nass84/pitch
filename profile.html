@@ -8,36 +8,41 @@
 </head>
 <body data-page="profile" data-nav="pitches">
 <header id="site-header"></header>
-<main class="wrap">
-  <a class="back" href="pitches.html">All pitches</a>
-  <div class="profile">
-    <div class="profile-main">
-      <div id="media"></div>
-      <h2 id="why-title"></h2>
-      <div class="facts" id="facts"></div>
-      <div class="stack-sm" id="why"></div>
-      <h2>Photos</h2>
-      <div class="photos" id="photos"></div>
-      <h2>What <span data-name></span>'s friends say</h2>
-      <div class="reviews" id="reviews"></div>
+<main>
+  <section class="wrap profile-top">
+    <a class="back" href="pitches.html">All pitches</a>
+    <div class="taken-banner" id="taken-banner" hidden><strong>Too late, <span data-name></span> is taken</strong><span>They have met someone, so you cannot apply to date them or leave a review.</span></div>
+    <div class="profile-heading">
+      <h1 class="script" id="title"></h1>
+      <p class="small profile-pitch-meta"><span id="pitch-summary"></span><br><span id="slide-counter" aria-live="polite"></span></p>
     </div>
-    <aside class="side">
-      <div class="taken-banner" id="taken-banner" hidden><strong>Too late, <span data-name></span> is taken</strong><span>They have met someone, so you cannot apply to date them or leave a review.</span></div>
-      <h1 id="title"></h1>
-      <p id="meta"></p>
-      <p id="looking"></p>
-      <p id="pitched-by"></p>
-      <div class="stack-sm" id="single-actions">
-        <a class="btn block" href="apply.html" data-pitch-link="apply.html">Apply to date&nbsp;<span data-name></span></a>
-        <a class="btn secondary block" href="review.html" data-pitch-link="review.html">I know&nbsp;<span data-name></span>, leave a review</a>
+    <div class="viewer" id="media"></div>
+  </section>
+  <section class="profile-bar">
+    <div class="wrap profile-bar-inner">
+      <p class="meta" id="meta"></p>
+      <div class="profile-actions" id="single-actions">
+        <a class="btn secondary" href="review.html" data-pitch-link="review.html">I know&nbsp;<span data-name></span>, leave a review</a>
+        <a class="btn" href="apply.html" data-pitch-link="apply.html">Apply to date&nbsp;<span data-name></span></a>
       </div>
-      <div class="stack-sm" id="taken-actions" hidden>
-        <a href="pitches.html"><strong>See people who are still single</strong></a>
+      <div class="profile-actions" id="taken-actions" hidden>
+        <a class="btn secondary" href="pitches.html">See people who are still single</a>
       </div>
-      <div class="share" id="share"></div>
+    </div>
+  </section>
+  <section class="wrap profile-body">
+    <div class="profile-why">
+      <h2 class="script" id="why-title"></h2>
+      <div class="stack-sm" id="why"></div>
+      <div class="profile-photos" id="photos"></div>
+    </div>
+    <div class="profile-side">
+      <div class="share share-dashed" id="share"></div>
+      <h2 class="script" id="reviews-title"></h2>
+      <div class="quotes" id="reviews"></div>
       <a class="small" id="is-this-you" href="is-this-you.html" data-pitch-link="is-this-you.html">Is this you? Move to Taken or remove this profile</a>
-    </aside>
-  </div>
+    </div>
+  </section>
 </main>
 <footer id="site-footer"></footer>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.js"></script>
