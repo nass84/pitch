@@ -716,7 +716,7 @@
       if (input.value.trim()) fields.push({ label: labelFor(input), value: input.value.trim() });
     });
     var pitch = params.get("id") && findPitch();
-    if (pitch) fields.unshift({ label: "Profile", value: pitch.name + " (" + window.location.origin + "/profile.html?id=" + pitch.id + ")" });
+    if (pitch) fields.unshift({ label: "Profile", value: pitch.name + " (" + new URL("profile.html?id=" + pitch.id, window.location.href).href + ")" });
     var event = findEvent(params.get("event"));
     if (event) fields.unshift({ label: "Event", value: event.name });
     return fields;
