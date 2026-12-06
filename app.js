@@ -203,13 +203,16 @@
     } catch (error) { /* private browsing: it just will not be remembered */ }
   }
 
+  /* Fan positions: the first pitch (Gannon) goes at the front, the next two behind it. */
+  var FAN = [2, 0, 1];
+
   function polaroid(pitch, index) {
     var picture = pitch.photos.length
       ? el("img", { src: sized(pitch.photos[0], 480, 600), alt: "Photo of " + pitch.name, loading: "lazy" })
       : el("div", { class: "placeholder", text: "Photo" });
     var children = [picture, el("strong", { text: pitch.name + ", " + ageOf(pitch) })];
     if (pitch.quote) children.push(el("span", { class: "small", text: "“" + pitch.quote + "” — " + pitch.pitcher }));
-    return el("a", { class: "polaroid tilt-" + (index % 3), href: withId("profile.html", pitch.id) }, children);
+    return el("a", { class: "polaroid tilt-" + FAN[index % 3], href: withId("profile.html", pitch.id) }, children);
   }
 
   function renderLanding() {

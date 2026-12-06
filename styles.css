@@ -412,10 +412,12 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 @media (min-width: 56rem) {
   main.wrap:has(.landing) { padding-top: 0; }
   .landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-l); min-height: calc(100svh - 5.75rem); padding: var(--space-m) 0; text-align: left; }
-  .landing-text { align-items: flex-start; gap: min(var(--space-m), 3svh); }
+  .landing-text { align-items: flex-start; gap: var(--space-m); }
+  .landing-text .wordmark { margin-bottom: var(--space-xs); }
+  .landing-actions { margin-top: var(--space-xs); }
   .landing .wordmark.big { align-items: flex-start; }
   .landing .wordmark-name { justify-content: flex-start; }
-  .landing .wordmark.big .wordmark-top { font-size: min(1.75rem, 4svh); margin-bottom: 1svh; letter-spacing: 0.08em; }
+  .landing .wordmark.big .wordmark-top { font-size: min(1.75rem, 4svh); margin-bottom: var(--space-xs); letter-spacing: 0.08em; }
   .landing .wordmark.big .wordmark-name { font-size: min(4.5rem, 9svh); gap: 0.5rem; }
   .landing .wordmark.big .tile { width: min(5.25rem, 10.5svh); height: min(7rem, 14svh); }
   .landing .wordmark.big .mark { font-size: min(7rem, 14svh); }
@@ -423,7 +425,7 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .landing .wordmark.big.long .tile { width: min(3.5rem, 7svh); height: min(4.75rem, 9.5svh); }
   .landing .wordmark.big.long .mark { font-size: min(4.75rem, 9.5svh); }
   .landing-lead { max-width: 32rem; font-size: max(1rem, min(1.125rem, 2.8svh)); }
-  .landing-lead-big { font-size: max(1.375rem, min(2.5rem, 5.5svh)); line-height: 1.15; }
+  .landing-lead-big { font-size: max(1.375rem, min(2.25rem, 4.6svh)); line-height: 1.15; }
   .landing-actions { justify-content: flex-start; }
   .polaroids { position: relative; display: block; width: 100%; height: min(36rem, 78svh); padding: 0; }
   .polaroids .polaroid { position: absolute; width: min(20rem, 42%, 44svh); }
