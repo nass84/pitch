@@ -479,3 +479,28 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 }
 /* Every card in the deck is the same height: quotes stop at two lines. */
 .polaroids .polaroid .small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 2.9em; }
+
+/* Front page: a "How it works" cue at the foot of the first screen, and the section it leads to. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.scroll-cue { display: none; }
+.home-how { display: flex; flex-direction: column; gap: var(--space-m); padding: var(--space-l) 0; border-top: 1px solid var(--line-soft); scroll-margin-top: var(--space-s); }
+.home-how-intro { display: flex; flex-direction: column; gap: var(--space-xs); max-width: 40rem; }
+.home-how-intro h2 { font-size: 2.25rem; }
+.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m); }
+.how-card { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-m); border-radius: var(--radius-card); background: var(--panel); }
+.how-card h3 { font-size: 1.25rem; }
+.how-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 100px; background: var(--ink); color: var(--on-ink); }
+.how-icon .icon { width: 1.125rem; height: 1.125rem; margin: 0; }
+.how-card ol, .how-card ul { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding-left: 1.25rem; line-height: 1.5; }
+.how-card li::marker { font-weight: 700; }
+.home-how-more { font-weight: 600; }
+@media (min-width: 56rem) {
+  .landing { position: relative; }
+  .scroll-cue { position: absolute; left: 50%; bottom: var(--space-s); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
+  .scroll-cue .icon { order: 2; }
+  .scroll-cue:hover { color: var(--ink); }
+}
+@media (max-width: 56rem) {
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+}

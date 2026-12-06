@@ -137,7 +137,8 @@
     calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    check: '<path d="M5 12l5 5 9-10"/>'
+    check: '<path d="M5 12l5 5 9-10"/>',
+    down: '<path d="M12 5v14M6 13l6 6 6-6"/>'
   };
 
   /* A link styled as a button, with its icon in front of the words. */
