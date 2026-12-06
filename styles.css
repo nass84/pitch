@@ -449,3 +449,16 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .polaroids .tilt-1 { right: -0.625rem; top: 10%; z-index: 2; transform: rotate(3deg); }
   .polaroids .tilt-2 { left: 25%; bottom: 0; z-index: 3; transform: rotate(-1.5deg); }
 }
+
+/* Front page heading in tall condensed poster letters (Anton), as in the home-6c mock-up:
+   plain rectangles in shades of grey, each at a slight angle. The name still shrinks to stay on
+   one line; the header logo keeps the rounded tiles. */
+.landing .wordmark.big.fit { --fs: min(6.5rem, calc((100vw - 2rem) / (var(--n, 7) * 0.72))); }
+.landing .wordmark.big.fit .wordmark-name { gap: calc(var(--fs) * 0.06); font-family: "Anton", "Arial Narrow", Impact, sans-serif; font-size: var(--fs); font-weight: 400; line-height: 1; }
+.landing .wordmark.big.fit .tile { width: auto; height: auto; padding: 0 0.15em; clip-path: none; border-radius: 0; font-weight: 400; }
+.landing .wordmark.big.fit .mark { font-size: var(--fs); font-weight: 400; color: var(--ink); margin-left: 0.08em; }
+.landing .wordmark.big.fit .gap { width: 0.25em; }
+@media (min-width: 56rem) {
+  .landing .wordmark.big.fit { --fs: min(6.5rem, 13svh, calc(44vw / (var(--n, 7) * 0.72))); }
+  .landing .wordmark.big.fit .tile { height: auto; }
+}
