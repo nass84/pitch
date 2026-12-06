@@ -511,3 +511,4 @@ main.wrap:has(.home-events) + .footer { margin-top: 0; }
   .home-events { flex-direction: column; align-items: flex-start; }
   .home-how h2, .home-events h2 { font-size: 2rem; }
 }
+.home-events-points { display: flex; flex-direction: column; gap: var(--space-xs); margin: var(--space-xs) 0 0; padding-left: 1.125rem; line-height: 1.5; color: var(--on-ink-soft); }
