@@ -360,3 +360,7 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 @media (max-width: 56rem) {
   .profile-heading-side { flex-direction: row-reverse; align-items: center; justify-content: space-between; width: 100%; }
 }
+
+/* Taken profiles: the banner carries the way back to people who are still single. */
+.taken-banner:not([hidden]) { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); flex-wrap: wrap; }
+.btn.on-dark { background: var(--bg); border-color: var(--bg); color: var(--ink); }

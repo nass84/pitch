@@ -665,7 +665,6 @@
     if (pitch.taken) {
       byId("taken-banner").hidden = false;
       byId("single-actions").hidden = true;
-      byId("taken-actions").hidden = false;
       byId("is-this-you").textContent = "Is this you? Put your profile back, or remove it";
       var back = document.querySelector(".back");
       back.textContent = "Taken";
