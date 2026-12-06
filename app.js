@@ -606,8 +606,7 @@
   function reviewCard(review, pitch) {
     return el("figure", { class: "quote-item" }, [
       el("blockquote", { class: "script", text: "\u201C" + review.text + "\u201D" }),
-      el("figcaption", { class: "small", text: review.name + " \u00B7 " + review.how }),
-      review.photo ? el("img", { class: "quote-photo", src: review.photo, alt: review.name + "'s picture with " + pitch.name, loading: "lazy" }) : null
+      el("figcaption", { class: "small", text: review.name + " \u00B7 " + review.how })
     ]);
   }
 
@@ -659,6 +658,16 @@
       reviews.appendChild(el("p", { class: "meta", text: pitch.taken ? "No reviews." : "No reviews yet. Know " + pitch.name + "? Be the first." }));
     }
     pitch.reviews.forEach(function (review) { reviews.appendChild(reviewCard(review, pitch)); });
+
+    // Pictures friends added with their reviews go in a row above the quotes.
+    var reviewPhotos = byId("review-photos");
+    pitch.reviews.filter(function (review) { return review.photo; }).forEach(function (review) {
+      reviewPhotos.appendChild(el("figure", { class: "review-photo" }, [
+        el("img", { src: review.photo, alt: review.name + "'s picture with " + pitch.name, loading: "lazy" }),
+        el("figcaption", { class: "small", text: "From " + review.name })
+      ]));
+    });
+    reviewPhotos.hidden = !reviewPhotos.children.length;
 
     if (pitch.taken) {
       byId("taken-banner").hidden = false;
