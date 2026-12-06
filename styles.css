@@ -441,14 +441,14 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .landing-text > .small .link-btn { color: var(--ink-soft); text-underline-offset: 3px; }
 
   /* A tight stack: Gannon's card in front, the other two tucked behind and peeking out either side. */
-  .polaroids { --w: min(17rem, 22vw, calc((100svh - 13rem) / 1.5)); position: relative; display: block; height: calc(var(--w) * 1.6); padding: 0; }
+  .polaroids { --w: min(16rem, 16vw, calc((100svh - 13rem) / 1.5)); position: relative; display: block; height: calc(var(--w) * 1.6); padding: 0; }
   .polaroids .polaroid { position: absolute; width: var(--w); padding: calc(var(--w) * 0.05) calc(var(--w) * 0.05) calc(var(--w) * 0.08); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
   .polaroids .polaroid img { margin-bottom: calc(var(--w) * 0.05); }
   .polaroids .polaroid strong { font-size: calc(var(--w) * 0.11); }
   .polaroids .polaroid .small { font-size: max(0.6875rem, calc(var(--w) * 0.06)); }
   .polaroids .tilt-2 { left: calc(50% - var(--w) / 2); top: 14%; z-index: 3; transform: rotate(-2deg); }
-  .polaroids .tilt-0 { left: calc(50% - var(--w) * 0.95); top: 0; z-index: 1; transform: rotate(-9deg); }
-  .polaroids .tilt-1 { left: calc(50% - var(--w) * 0.05); top: 4%; z-index: 2; transform: rotate(8deg); }
+  .polaroids .tilt-0 { left: calc(50% - var(--w) * 1.2); top: 0; z-index: 1; transform: rotate(-8deg); }
+  .polaroids .tilt-1 { left: calc(50% + var(--w) * 0.2); top: 4%; z-index: 2; transform: rotate(7deg); }
 }
 
 /* Front page heading in tall condensed poster letters (Anton), as in the home-6c mock-up:
