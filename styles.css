@@ -404,44 +404,10 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .profile-friends #is-this-you { align-self: flex-start; }
 }
 
-/* Front page, wider screens: the words on the left, three Polaroids fanned on the right
-   (Gannon at the back, top left), all on one screen. */
-.landing-text { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); }
-@media (min-width: 56rem) {
-  main.wrap:has(.landing) { padding-top: 0; }
-  .landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-l); min-height: calc(100svh - 5.75rem); padding: var(--space-m) 0; text-align: left; }
-  .landing-text { align-items: flex-start; gap: var(--space-m); }
-  .landing-text .wordmark { margin-bottom: var(--space-xs); }
-  .landing-actions { margin-top: var(--space-xs); }
-  .landing .wordmark.big { align-items: flex-start; }
-  .landing .wordmark-name { justify-content: flex-start; }
-  .landing .wordmark.big .wordmark-top { font-size: min(1.75rem, 4svh); margin-bottom: var(--space-xs); letter-spacing: 0.08em; }
-  .landing .wordmark.big .wordmark-name { font-size: min(4.5rem, 9svh); gap: 0.5rem; }
-  .landing .wordmark.big .tile { width: min(5.25rem, 10.5svh); height: min(7rem, 14svh); }
-  .landing .wordmark.big .mark { font-size: min(7rem, 14svh); }
-  .landing .wordmark.big.long .wordmark-name { font-size: min(3rem, 6svh); }
-  .landing .wordmark.big.long .tile { width: min(3.5rem, 7svh); height: min(4.75rem, 9.5svh); }
-  .landing .wordmark.big.long .mark { font-size: min(4.75rem, 9.5svh); }
-  .landing-lead { max-width: 32rem; font-size: max(1rem, min(1.125rem, 2.8svh)); }
-  .landing-lead-big { font-size: max(1.375rem, min(2.25rem, 4.6svh)); line-height: 1.15; }
-  .landing-actions { justify-content: flex-start; }
-  /* Gannon's card sits at the front and higher, so it only covers the tops of the two behind it
-     and every name stays readable. */
-  .polaroids { --w: min(19rem, 40svh, 20vw); position: relative; display: block; width: 100%; height: calc(var(--w) * 2.25); padding: 0; }
-  .polaroids .polaroid { position: absolute; width: var(--w); }
-  .polaroids .tilt-2 { top: 0; left: calc(50% - var(--w) / 2); z-index: 3; transform: rotate(-2deg); }
-  .polaroids .tilt-0 { bottom: 0; left: 0; z-index: 1; transform: rotate(-5deg); }
-  .polaroids .tilt-1 { bottom: 0; right: 0; z-index: 2; transform: rotate(4deg); }
-}
 
 /* Front page text: the name on each Polaroid stays on one line, and the words get room to breathe. */
 .polaroids .polaroid strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
 .polaroids .polaroid .small { line-height: 1.45; margin-top: 0.25rem; }
-@media (min-width: 56rem) {
-  .polaroids .polaroid strong { font-size: min(1.5rem, 3.2svh, 1.6vw); }
-  .landing-lead { gap: var(--space-s); line-height: 1.55; }
-  .landing-lead-big { line-height: 1.25; }
-}
 
 /* The visitor's name always sits on one line: each tile's width is shared out from the space
    available by the number of letters (--n), capped at the normal size. */
@@ -453,4 +419,33 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 @media (min-width: 56rem) {
   .landing .wordmark.big.fit { --tw: min(5.25rem, 11svh, calc(44vw / (var(--n, 7) * 1.12))); }
   .landing .wordmark.big.fit .tile { height: calc(var(--tw) * 1.3); }
+}
+
+/* Front page, wider screens, spaced to Claude Design's home-6c mock-up: words on the left,
+   three Polaroids on the right placed so no card covers another's caption, Gannon in front.
+   Every size is the mock-up's value, scaled down by screen height (svh) on shorter screens,
+   so the whole thing fits without scrolling. */
+.landing-text { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); }
+@media (min-width: 56rem) {
+  main.wrap:has(.landing) { padding-top: 0; }
+  .landing { display: grid; grid-template-columns: minmax(0, 1fr) min(30rem, 40vw); gap: min(3.5rem, 4vw); align-items: center; max-width: 75rem; width: 100%; margin: 0 auto; min-height: calc(100svh - 5.75rem); padding: min(2.5rem, 4svh) 0; text-align: left; }
+  .landing-text { display: block; }
+  .landing .wordmark.big { align-items: flex-start; }
+  .landing .wordmark-name { justify-content: flex-start; }
+  .landing .wordmark.big .wordmark-top { font-size: min(1.25rem, 2.6svh); letter-spacing: 0.14em; margin-bottom: min(0.5rem, 1svh); }
+  .landing-lead { display: block; max-width: 32.5rem; }
+  .landing-lead-big { margin-top: min(2.5rem, 4.4svh); font-size: min(2.25rem, 4.6svh); line-height: 1.2; }
+  .landing-lead p:not(.landing-lead-big) { max-width: 30rem; margin-top: min(1rem, 1.8svh); font-size: min(1.125rem, 2.4svh); line-height: 1.5; }
+  .landing-actions { justify-content: flex-start; margin-top: min(2rem, 3.6svh); }
+  .landing-text > .small { margin-top: min(1.5rem, 2.6svh); }
+  .landing-text > .small .link-btn { color: var(--ink-soft); text-underline-offset: 3px; }
+
+  .polaroids { --h: min(43.75rem, calc(100svh - 9rem)); --w: calc(var(--h) * 0.3); position: relative; display: block; height: var(--h); padding: 0; }
+  .polaroids .polaroid { position: absolute; width: var(--w); padding: calc(var(--w) * 0.048) calc(var(--w) * 0.048) calc(var(--w) * 0.076); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
+  .polaroids .polaroid img { margin-bottom: calc(var(--w) * 0.048); }
+  .polaroids .polaroid strong { font-size: calc(var(--w) * 0.114); }
+  .polaroids .polaroid .small { font-size: max(0.6875rem, calc(var(--w) * 0.062)); }
+  .polaroids .tilt-0 { left: -0.625rem; top: 0; z-index: 1; transform: rotate(-4deg); }
+  .polaroids .tilt-1 { right: -0.625rem; top: 10%; z-index: 2; transform: rotate(3deg); }
+  .polaroids .tilt-2 { left: 25%; bottom: 0; z-index: 3; transform: rotate(-1.5deg); }
 }
