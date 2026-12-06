@@ -459,7 +459,7 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 /* Front page deck: one Polaroid in front, the other two smaller, tilted and faded behind it,
    with arrows and a counter underneath. Works the same on phones and computers. */
 .deck { display: flex; flex-direction: column; align-items: center; gap: var(--space-s); width: 100%; padding-top: var(--space-xs); }
-.polaroids { --w: min(15rem, 44vw); --spread: 0.5; position: relative; display: block; width: 100%; height: calc(var(--w) * 1.42); padding: 0; }
+.polaroids { --w: min(15rem, 52vw); --spread: 0.42; position: relative; display: block; width: 100%; height: calc(var(--w) * 1.42); padding: 0; }
 .polaroids .polaroid { position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); padding: calc(var(--w) * 0.05) calc(var(--w) * 0.05) calc(var(--w) * 0.07); border: 1px solid var(--line-soft); border-radius: var(--radius-card); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14); transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease; }
 .polaroids .polaroid img { margin-bottom: calc(var(--w) * 0.06); border-radius: 2px; }
 .polaroids .polaroid strong { font-size: calc(var(--w) * 0.11); font-weight: 600; }
