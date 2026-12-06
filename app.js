@@ -227,7 +227,8 @@
       var hero = byId("hero-wordmark");
       hero.textContent = "";
       var mark = wordmark(visitor.name, "big");
-      mark.className = "wordmark big" + (visitor.name.length > 9 ? " long" : "");
+      mark.className = "wordmark big fit";
+      mark.style.setProperty("--n", String(visitor.name.length + 1)); // letters plus the question mark, so the tiles shrink to keep it on one line
       hero.appendChild(el("h1", { "aria-label": "Have you met " + visitor.name + "?" }, [mark]));
       document.title = "Have you met " + visitor.name + "?";
 

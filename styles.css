@@ -404,8 +404,6 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .profile-friends #is-this-you { align-self: flex-start; }
 }
 
-}
-
 /* Front page, wider screens: the words on the left, three Polaroids fanned on the right
    (Gannon at the back, top left), all on one screen. */
 .landing-text { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); }
@@ -434,4 +432,25 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .polaroids .tilt-2 { top: 0; left: calc(50% - var(--w) / 2); z-index: 3; transform: rotate(-2deg); }
   .polaroids .tilt-0 { bottom: 0; left: 0; z-index: 1; transform: rotate(-5deg); }
   .polaroids .tilt-1 { bottom: 0; right: 0; z-index: 2; transform: rotate(4deg); }
+}
+
+/* Front page text: the name on each Polaroid stays on one line, and the words get room to breathe. */
+.polaroids .polaroid strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.polaroids .polaroid .small { line-height: 1.45; margin-top: 0.25rem; }
+@media (min-width: 56rem) {
+  .polaroids .polaroid strong { font-size: min(1.5rem, 3.2svh, 1.6vw); }
+  .landing-lead { gap: var(--space-s); line-height: 1.55; }
+  .landing-lead-big { line-height: 1.25; }
+}
+
+/* The visitor's name always sits on one line: each tile's width is shared out from the space
+   available by the number of letters (--n), capped at the normal size. */
+.wordmark.big.fit { --tw: min(5.25rem, calc((100vw - 2rem) / (var(--n, 7) * 1.12))); }
+.wordmark.big.fit .wordmark-name { flex-wrap: nowrap; gap: calc(var(--tw) * 0.1); font-size: calc(var(--tw) * 0.8); }
+.wordmark.big.fit .tile { width: var(--tw); height: calc(var(--tw) * 1.2); }
+.wordmark.big.fit .mark { font-size: calc(var(--tw) * 1.25); margin-left: calc(var(--tw) * 0.05); }
+.wordmark.big.fit .gap { width: calc(var(--tw) * 0.35); }
+@media (min-width: 56rem) {
+  .landing .wordmark.big.fit { --tw: min(5.25rem, 11svh, calc(44vw / (var(--n, 7) * 1.12))); }
+  .landing .wordmark.big.fit .tile { height: calc(var(--tw) * 1.3); }
 }
