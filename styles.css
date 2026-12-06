@@ -364,3 +364,15 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 /* Taken profiles: the banner carries the way back to people who are still single. */
 .taken-banner:not([hidden]) { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); flex-wrap: wrap; }
 .btn.on-dark { background: var(--bg); border-color: var(--bg); color: var(--ink); }
+
+/* Profile top: the heading and slides sit on black, then the page turns white at the button bar. */
+.profile-hero { background: var(--ink); color: var(--on-ink); }
+.profile-hero .back, .profile-hero h1 { color: var(--on-ink); }
+.profile-hero .name-block { background: var(--on-ink); color: var(--ink); }
+.profile-hero .viewer-thumb.current { border-color: var(--on-ink); }
+.profile-hero .viewer-more { color: var(--on-ink-soft); }
+.profile-hero .taken-banner { background: var(--bg); color: var(--ink); }
+.profile-hero .taken-banner span { color: var(--ink-soft); }
+.profile-hero .taken-banner strong span { color: inherit; }
+.profile-hero + .profile-bar { border-top: 0; }
+.profile-hero .viewer-empty { background: rgba(255, 255, 255, 0.08); }
