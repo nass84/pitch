@@ -316,13 +316,12 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 .viewer-more { text-align: center; color: var(--ink-soft); }
 .profile-bar { border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
 .profile-bar-inner { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: var(--space-s); padding-top: var(--space-s); padding-bottom: var(--space-s); }
-.profile-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-s); }
 .profile-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-l); align-items: start; padding-top: var(--space-l); padding-bottom: var(--space-l); }
 .profile-body h2 { font-size: 1.875rem; }
 .profile-why, .profile-side { display: flex; flex-direction: column; gap: var(--space-s); }
 .profile-photos { display: flex; flex-direction: column; gap: var(--space-s); margin-top: var(--space-s); }
 .profile-photos img, .profile-photos .placeholder { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 25%; border-radius: var(--radius-card); filter: var(--media-filter); }
-.share-dashed { padding: var(--space-s); border: 1.5px dashed var(--ink); border-radius: var(--radius-card); border-top-style: dashed; }
 .quotes { display: flex; flex-direction: column; border-top: 1px solid var(--line-soft); }
 .quote-item { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding: var(--space-s) 0; border-bottom: 1px solid var(--line-soft); }
 .quote-item blockquote { margin: 0; font-size: 1.25rem; line-height: 1.4; }
@@ -347,6 +346,7 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 @media (max-width: 36rem) {
   .viewer-thumbs { display: none; }
   .profile-actions .btn:not(.secondary) { order: -1; }
+  #share-link { order: 1; margin: 0 auto; }
   .profile-top { gap: var(--space-xs); }
   .profile-heading h1 { font-size: 2rem; }
 }

@@ -113,6 +113,19 @@
     }
   }
 
+  /* A plain "Share" link: the phone's share sheet where there is one, otherwise it copies the address. */
+  function shareLink(button, title) {
+    if (!button) return;
+    var url = window.location.href.split("#")[0];
+    var label = button.textContent;
+    var say = function (text) { button.textContent = text; window.setTimeout(function () { button.textContent = label; }, 2000); };
+    button.addEventListener("click", function () {
+      if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say("Link copied"); }, function () { say("Copy the address bar"); });
+      else say("Copy the address bar");
+    });
+  }
+
   /* "HAVE YOU MET" over a name in cut-out letters. Used for the logo and the front page heading. */
   function wordmark(name, size) {
     var letters = el("span", { class: "wordmark-name" });
@@ -591,8 +604,7 @@
     byId("why-title").textContent = "Why " + pitch.pitcher + " thinks " + words.hes + " a catch";
     byId("reviews-title").textContent = "What " + words.his + " friends say";
 
-    if (pitch.taken) byId("share").hidden = true;
-    else shareBox(byId("share"), "Share " + pitch.name + "'s profile");
+    shareLink(byId("share-link"), "Have you met " + pitch.name + "?");
 
     var why = byId("why");
     pitch.why.forEach(function (text) { why.appendChild(el("p", { text: text })); });
