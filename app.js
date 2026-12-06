@@ -1104,17 +1104,38 @@
     });
   }
 
+  function isoDate(day) {
+    return day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
+  }
+
+  /* Shows a follow-up question only when a radio group has a given answer, and clears its error when it hides. */
+  function showWhen(groupName, value, field) {
+    document.querySelectorAll('input[name="' + groupName + '"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        field.hidden = radio.value !== value;
+        if (field.hidden) { field.classList.remove("invalid"); field.querySelector(".error").textContent = ""; }
+      });
+    });
+  }
+
   /* Opened from a presenter link: say which night the pitch is for. */
   function setUpPitchForm() {
     var year = byId("friend-born");
     if (year) year.max = new Date().getFullYear() - 18;
+    var goLive = byId("go-live-field");
+    if (goLive) {
+      var tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      byId("go-live-date").min = isoDate(tomorrow);
+      showWhen("go-live", "after", goLive);
+    }
     var friend = byId("friend-name");
     if (friend && params.get("name")) friend.value = params.get("name").slice(0, 40);
     var event = findEvent(params.get("event"));
     var banner = byId("event-banner");
     if (!event || !banner) return;
     byId("event-banner-title").textContent = "You are pitching at " + event.name;
-    byId("event-banner-detail").textContent = formatDate(event.date) + ". Your friend's profile goes live as soon as it is approved.";
+    byId("event-banner-detail").textContent = formatDate(event.date) + ". Your friend's profile goes live once it is approved, or after the date you choose.";
     banner.hidden = false;
   }
 
@@ -1123,14 +1144,8 @@
     var price = byId("price-field");
     var date = byId("event-date");
     if (!price || !date) return;
-    var today = new Date();
-    date.min = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
-    document.querySelectorAll('input[name="price"]').forEach(function (radio) {
-      radio.addEventListener("change", function () {
-        price.hidden = radio.value !== "ticketed";
-        if (price.hidden) { price.classList.remove("invalid"); price.querySelector(".error").textContent = ""; }
-      });
-    });
+    date.min = isoDate(new Date());
+    showWhen("price", "ticketed", price);
   }
 
   /* Contact us can arrive with a reason already picked. */

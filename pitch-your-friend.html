@@ -94,6 +94,20 @@
       <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
       <span class="error" role="alert"></span>
     </div>
+    <fieldset class="field" data-check data-required-message="Choose when it should go live.">
+      <legend class="legend">When should the pitch go live?</legend>
+      <div class="options">
+        <label class="check"><input type="radio" name="go-live" value="asap" checked> As soon as it is approved</label>
+        <label class="check"><input type="radio" name="go-live" value="after"> After a date</label>
+      </div>
+      <span class="error" role="alert"></span>
+    </fieldset>
+    <div class="field" id="go-live-field" data-check data-required-message="Choose the date it can go live." hidden>
+      <label for="go-live-date">Go live after</label>
+      <span class="hint" id="go-live-date-hint">Handy if you are pitching at an event first, or want it to be a surprise on their birthday.</span>
+      <input type="date" id="go-live-date" name="go-live-date" aria-describedby="go-live-date-hint">
+      <span class="error" role="alert"></span>
+    </div>
     <div class="field" data-check data-required-message="Add at least one photo of your friend.">
       <span class="legend" id="friend-photos-legend">Photos (up to 3)</span>
       <label class="upload">
