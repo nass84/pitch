@@ -350,8 +350,6 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 .viewer-btn .icon:last-child { margin-right: 0; margin-left: 0.4em; }
 .viewer-btn { display: inline-flex; align-items: center; }
 .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8125rem; }
-@media (max-width: 56rem) {
-}
 
 /* Taken profiles: the banner carries the way back to people who are still single. */
 .taken-banner:not([hidden]) { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); flex-wrap: wrap; }
@@ -484,23 +482,34 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .scroll-cue { display: none; }
-.home-how { display: flex; flex-direction: column; gap: var(--space-m); padding: var(--space-l) 0; border-top: 1px solid var(--line-soft); scroll-margin-top: var(--space-s); }
-.home-how-intro { display: flex; flex-direction: column; gap: var(--space-xs); max-width: 40rem; }
-.home-how-intro h2 { font-size: 2.25rem; }
-.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m); }
-.how-card { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-m); border-radius: var(--radius-card); background: var(--panel); }
-.how-card h3 { font-size: 1.25rem; }
 .how-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 100px; background: var(--ink); color: var(--on-ink); }
 .how-icon .icon { width: 1.125rem; height: 1.125rem; margin: 0; }
-.how-card ol, .how-card ul { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding-left: 1.25rem; line-height: 1.5; }
-.how-card li::marker { font-weight: 700; }
-.home-how-more { font-weight: 600; }
 @media (min-width: 56rem) {
   .landing { position: relative; }
   .scroll-cue { position: absolute; left: 50%; bottom: var(--space-s); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; font-weight: 600; color: var(--ink-soft); text-decoration: none; }
   .scroll-cue .icon { order: 2; }
   .scroll-cue:hover { color: var(--ink); }
 }
+
+/* How it works as three separate bands, each a short heading on the left and four numbered
+   steps on the right. The middle band runs full width on grey. */
+.how-band { padding: var(--space-l) 0; scroll-margin-top: var(--space-s); }
+.how-band:first-of-type { border-top: 1px solid var(--line-soft); }
+.how-band-alt { background: var(--panel); box-shadow: 0 0 0 100vmax var(--panel); clip-path: inset(0 -100vmax); }
+.how-band-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--space-l); align-items: start; }
+.how-band-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
+.how-band-head h2 { font-size: 2.5rem; line-height: 1.1; }
+.how-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin-top: var(--space-xs); }
+.how-more { margin-top: var(--space-xs); font-weight: 600; }
+.how-steps { counter-reset: step; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m); margin: 0; padding: 0; list-style: none; }
+.how-steps li { counter-increment: step; display: flex; flex-direction: column; gap: var(--space-xs); line-height: 1.5; }
+.how-steps li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: 1.5px solid var(--ink); border-radius: 100px; font-weight: 700; font-size: 0.9375rem; }
 @media (max-width: 56rem) {
-  .how-grid { grid-template-columns: minmax(0, 1fr); }
+  .how-band-inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-m); }
+  .how-band-head h2 { font-size: 2rem; }
+}
+@media (max-width: 36rem) {
+  .how-steps { grid-template-columns: minmax(0, 1fr); }
+  .how-steps li { flex-direction: row; align-items: flex-start; gap: var(--space-s); }
+  .how-steps li::before { flex: none; }
 }
