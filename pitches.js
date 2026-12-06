@@ -11,7 +11,8 @@
    length:     how long a video pitch is, such as "2:14" (shown on the Pitches page)
    photos:     image paths (leave empty to show grey boxes)
    taken:      true moves the profile to the Taken page
-   quote:      one line from the friend, shown under their photo on the front page
+   quote:      one line from a friend, shown under their photo on the front page and on their card
+   quoteBy:    who said it, if not the friend who pitched them (optional)
    reviews:    photo is optional: the path of a picture the reviewer added
 
    Gannon's profile is real and comes from Becki's pitch slides.
@@ -20,7 +21,7 @@
    Unsplash. Swap them for real profiles before the site goes public. */
 window.PITCHES = [
   {
-    id: "gannon", quote: "Cooks a ridiculous curry", name: "Gannon", born: 1984, town: "Birmingham", gender: "man", lookingFor: ["women"],
+    id: "gannon", quote: "I like Gannon, he is OK. You can quote me on that.", quoteBy: "Tim", name: "Gannon", born: 1984, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 14,
     facts: ["No kids, but likes them", "Great with dogs", "Loves to travel", "Festivals and gigs", "Takes a good photo", "Has all his own teeth"],
     why: ["I’ve been Gannon’s wing woman since at least 2010. That’s a long time in the job and I’m still waiting on my promotion. I even came up with a whole dating app because of him. That’s dedication.", "He’s fun. Festival? He’s in. Gig? He’s in. Will he dance? Yes, and nobody can stop him.", "He’s kind. When a mate snapped his shin, Gannon went to hospital with him and stayed until his wife got there. Proper friend behaviour.", "He’s generous. He shaved his head for charity. Don’t panic, it grew back.", "No kids, but he’s brilliant with them. He’s brilliant with dogs too, and that’s the real test.", "He reads actual books, with pages. He’s a feminist, an LGBTQ+ ally and he’s employed. He has hair (see above) and all his own teeth. Honestly, what more do you want?"],
