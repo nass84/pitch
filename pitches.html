@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pitches | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home" data-nav="pitches">
+<header id="site-header"></header>
+<div class="browse">
+  <aside class="browse-filters" aria-label="Filter the pitches">
+    <h1 class="script">Who are you after?</h1>
+    <fieldset class="field">
+      <legend class="legend">Show me</legend>
+      <label class="check"><input type="radio" name="gender" value="" checked> Everyone</label>
+      <label class="check"><input type="radio" name="gender" value="man"> Men</label>
+      <label class="check"><input type="radio" name="gender" value="woman"> Women</label>
+      <label class="check"><input type="radio" name="gender" value="non-binary"> Non-binary people</label>
+    </fieldset>
+    <fieldset class="field">
+      <legend class="legend">Who are looking for</legend>
+      <label class="check"><input type="radio" name="looking" value="" checked> Anyone</label>
+      <label class="check"><input type="radio" name="looking" value="men"> Men</label>
+      <label class="check"><input type="radio" name="looking" value="women"> Women</label>
+      <label class="check"><input type="radio" name="looking" value="non-binary"> Non-binary people</label>
+    </fieldset>
+    <div class="field">
+      <span class="legend" id="age-label">Age</span>
+      <div class="age-range">
+        <input type="number" id="age-from" min="18" max="120" placeholder="18" aria-label="Youngest age">
+        <span>to</span>
+        <input type="number" id="age-to" min="18" max="120" placeholder="99" aria-label="Oldest age">
+      </div>
+    </div>
+    <div class="field">
+      <label for="near">Near</label>
+      <input type="text" id="near" placeholder="Postcode, e.g. B18" autocomplete="off">
+      <input type="range" id="within" min="0" max="6" step="1" value="3" aria-labelledby="within-label">
+      <span class="small" id="within-label">Within 50 miles</span>
+    </div>
+    <p class="info" id="near-unknown" hidden></p>
+    <div><button type="button" class="link-btn" data-clear-filters>Clear filters</button></div>
+  </aside>
+  <main class="browse-results">
+    <div class="results-bar">
+      <p class="meta" id="result-count" aria-live="polite"></p>
+      <div class="sort"><span id="sort-label">Sort:</span><div class="dropdown dropdown-plain" id="sort" data-labelled-by="sort-label"></div></div>
+    </div>
+    <div class="list" id="pitch-list"></div>
+    <div class="panel" id="no-results" hidden>
+      <h2>No pitches match</h2>
+      <p>Try widening your filters.</p>
+      <div><button type="button" class="link-btn" data-clear-filters>Clear filters</button></div>
+    </div>
+    <div class="center"><button type="button" class="btn secondary" id="see-more">See more pitches</button></div>
+  </main>
+</div>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

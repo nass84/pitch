@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apply to date | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="apply" data-nav="">
+<header id="site-header"></header>
+<main class="wrap">
+  <div class="narrow">
+    <a class="back" href="profile.html" data-pitch-link="profile.html">Back to <span data-name></span></a>
+    <h1>Apply to date <span data-name></span></h1>
+    <p class="lead">Tell <span data-name></span> a bit about you and where you would go.</p>
+    <form data-thanks="apply" novalidate>
+    <h2>Your photos</h2>
+    <div class="field" data-check data-required-message="Add at least one photo of you.">
+      <span class="legend" id="photos-legend">Photos of you</span>
+      <span class="hint"><span data-name></span> sees these.</span>
+      <label class="upload">
+        <input class="visually-hidden" type="file" id="photos" name="photos" accept="image/*" multiple aria-labelledby="photos-legend">
+        <span data-upload-text>+ Add up to 3 photos of you</span>
+      </label>
+      <span class="error" role="alert"></span>
+    </div>
+    <section class="selfie" data-check data-required-message="Add a selfie holding a piece of paper with today's date.">
+      <h2 id="selfie-legend">One selfie, so we know it is really you</h2>
+      <p>Why we ask: so nobody gets catfished. One of us checks your selfie against your photos before your application is passed on.</p>
+      <div class="selfie-body">
+        <ol>
+          <li>Write today's date on a piece of paper</li>
+          <li>Hold it up and take a selfie</li>
+          <li>Add it here</li>
+        </ol>
+        <label class="upload">
+          <input class="visually-hidden" type="file" id="selfie" name="selfie" accept="image/*" capture="user" aria-labelledby="selfie-legend">
+          <span data-upload-text>+ Add your selfie</span>
+        </label>
+      </div>
+      <p class="small"><span data-name></span> never sees it. We delete it as soon as we have checked it, so don't worry about doing your hair.</p>
+      <span class="error" role="alert"></span>
+    </section>
+    <h2>About you</h2>
+    <div class="row">
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="name">Your first name</label>
+      <input type="text" id="name" name="name" placeholder="e.g. Amelia">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Add your age." data-range-message="You must be 18 or over to apply.">
+      <label for="age">Age</label>
+      <input type="number" id="age" name="age" placeholder="e.g. 36" min="18" max="120">
+      <span class="error" role="alert"></span>
+    </div>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="town">Where you live</label>
+      <span class="hint" id="town-hint">Town or city.</span>
+      <input type="text" id="town" name="town" placeholder="e.g. Birmingham" aria-describedby="town-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Tell them a bit about you.">
+      <label for="about">A bit about you</label>
+      <span class="hint" id="about-hint">At least 50 words. What should they know about you? <span data-count>0 words</span></span>
+      <textarea id="about" name="about" data-min-words="50" aria-describedby="about-hint"></textarea>
+      <span class="error" role="alert"></span>
+    </div>
+    <h2>The date</h2>
+    <div class="field" data-check data-required-message="Tell them your date idea.">
+      <label for="date-idea">Where would you take <span data-name></span>?</label>
+      <span class="hint" id="date-idea-hint">The place, and what the date would be like.</span>
+      <textarea id="date-idea" name="date-idea" aria-describedby="date-idea-hint"></textarea>
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="email">Your email</label>
+      <span class="hint" id="email-hint"><span data-name></span> replies to this address if interested.</span>
+      <input type="email" id="email" name="email" placeholder="name@email.com" aria-describedby="email-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <p class="info">We read every application before passing it on. Anything explicit, insulting or pushy goes no further.</p>
+    <button class="btn block" type="submit">Send application</button>
+    </form>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

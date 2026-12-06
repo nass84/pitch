@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One selfie and you are live | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="selfie-check" data-nav="">
+<header id="site-header"></header>
+<main class="wrap">
+  <div class="narrow">
+    <h1>One selfie, <span data-name></span>, and you are live</h1>
+    <p class="lead">Your friend has pitched you. This is the profile people will see.</p>
+    <a class="placeholder art" href="profile.html" data-pitch-link="profile.html">Preview of your profile: pitch, write-up and photos</a>
+    <form data-thanks="selfie" novalidate>
+    <section class="selfie" data-check data-required-message="Add a selfie holding a piece of paper with today's date.">
+      <h2 id="selfie-legend">One selfie, so we know it is really you</h2>
+      <p>Why we ask: so nobody can put up a profile with someone else's photos. One of us checks your selfie against the photos your friend added.</p>
+      <div class="selfie-body">
+        <ol>
+          <li>Write today's date on a piece of paper</li>
+          <li>Hold it up and take a selfie</li>
+          <li>Add it here</li>
+        </ol>
+        <label class="upload">
+          <input class="visually-hidden" type="file" id="selfie" name="selfie" accept="image/*" capture="user" aria-labelledby="selfie-legend">
+          <span data-upload-text>+ Add your selfie</span>
+        </label>
+      </div>
+      <p class="small">Nobody else sees it. We delete it as soon as we have checked it, so don't worry about doing your hair.</p>
+      <span class="error" role="alert"></span>
+    </section>
+    <button class="btn block" type="submit">Send my selfie</button>
+    </form>
+    <section class="box">
+      <h2>Not happy with this?</h2>
+      <p class="small">It is your profile, so you decide. Nothing goes live unless you send a selfie.</p>
+      <div class="box-actions">
+        <a class="btn secondary" href="contact.html?reason=profile-wrong">Ask for something to be changed</a>
+        <a class="btn secondary" href="contact.html?reason=take-down">I do not want a profile</a>
+      </div>
+      <p class="small">Either way, we tell your friend for you.</p>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

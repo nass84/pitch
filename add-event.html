@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add your event | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="add-event" data-nav="events">
+<header id="site-header"></header>
+<main class="wrap">
+  <div class="narrow">
+    <a class="back" href="events.html">All events</a>
+    <h1>Add your event</h1>
+    <p class="lead">Tell us about your Pitch Your Pals night. We check it, put it on the Events page, and send you a link for your presenters.</p>
+    <form data-thanks="event" novalidate>
+    <h2>About you</h2>
+    <div class="row">
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="org-name">Your name</label>
+      <input type="text" id="org-name" name="org-name" placeholder="e.g. Becki">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="org-email">Your email</label>
+      <span class="hint" id="org-email-hint">So we can send you your links.</span>
+      <input type="email" id="org-email" name="org-email" placeholder="name@email.com" aria-describedby="org-email-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    </div>
+    <h2>The event</h2>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="event-name">Event name</label>
+      <input type="text" id="event-name" name="event-name" placeholder="e.g. Pitch Your Pals Birmingham">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="row">
+    <div class="field" data-check data-required-message="Choose the date of the event.">
+      <label for="event-date">Date</label>
+      <input type="date" id="event-date" name="event-date">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Choose when doors open.">
+      <label for="event-doors">Doors open</label>
+      <input type="time" id="event-doors" name="event-doors" step="300">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Choose when the pitches start.">
+      <label for="event-start">Pitches start</label>
+      <input type="time" id="event-start" name="event-start" step="300">
+      <span class="error" role="alert"></span>
+    </div>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="event-venue">Venue name and address</label>
+      <input type="text" id="event-venue" name="event-venue" placeholder="e.g. The Jam House, St Paul's Square, Birmingham">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="event-about">What should people expect?</label>
+      <span class="hint" id="event-about-hint">A few lines about the night.</span>
+      <textarea id="event-about" name="event-about" aria-describedby="event-about-hint"></textarea>
+      <span class="error" role="alert"></span>
+    </div>
+    <fieldset class="field" data-check data-required-message="Choose one to carry on.">
+      <legend class="legend">Is it free to attend?</legend>
+      <div class="options">
+        <label class="check"><input type="radio" name="price" value="free"> Free</label>
+        <label class="check"><input type="radio" name="price" value="ticketed"> Ticketed</label>
+      </div>
+      <span class="error" role="alert"></span>
+    </fieldset>
+    <div class="field" id="price-field" data-check data-required-message="Add the ticket price." hidden>
+      <label for="event-price">How much is a ticket?</label>
+      <span class="hint" id="event-price-hint">In pounds. If there is more than one price, use the cheapest.</span>
+      <div class="prefixed"><span aria-hidden="true">&pound;</span><input type="number" id="event-price" name="event-price" min="0" step="0.5" placeholder="e.g. 5" aria-describedby="event-price-hint"></div>
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Add the link where people book a place.">
+      <label for="event-link">Your event website or booking link</label>
+      <span class="hint" id="event-link-hint">Where people book to come and watch, or sign up to pitch. The buttons on your event page open this link.</span>
+      <input type="url" id="event-link" name="event-link" placeholder="https://" aria-describedby="event-link-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field">
+      <label for="event-who">Who is it for? (optional)</label>
+      <input type="text" id="event-who" name="event-who" placeholder="e.g. 18+, LGBTQ+ night, over 30s">
+    </div>
+    <div class="field">
+      <span class="legend" id="event-poster-legend">Photo or poster (optional)</span>
+      <label class="upload">
+        <input class="visually-hidden" type="file" id="event-poster" name="event-poster" accept="image/*" aria-labelledby="event-poster-legend">
+        <span data-upload-text>+ Add a photo or poster</span>
+      </label>
+    </div>
+    <p class="info">We check every event before it goes on the site.</p>
+    <button class="btn block" type="submit">Send my event</button>
+    </form>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

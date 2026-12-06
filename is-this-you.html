@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is this you? | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="is-this-you" data-nav="">
+<header id="site-header"></header>
+<main class="wrap">
+  <div class="narrow">
+    <a class="back" href="profile.html" data-pitch-link="profile.html">Back to the profile</a>
+    <h1>Is this you, <span data-name></span>?</h1>
+    <p class="lead">It is your profile, so it is your call. Choose what you would like to happen.</p>
+    <form data-thanks="change" novalidate>
+    <fieldset class="field" data-check data-required-message="Choose what you would like to happen.">
+      <legend class="visually-hidden">What would you like to happen?</legend>
+      <label class="choice"><input type="radio" name="change" value="taken"><span><strong>Keep my profile and move it to the Taken page</strong><span class="small">You have met someone. Your profile stays on the site with a "Taken" badge, and nobody can apply to date you.</span></span></label>
+      <label class="choice"><input type="radio" name="change" value="remove"><span><strong>Remove my profile completely</strong><span class="small">Your profile, photos and reviews all come off the site.</span></span></label>
+      <span class="error" role="alert"></span>
+    </fieldset>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="your-email">Your email</label>
+      <span class="hint" id="your-email-hint">Use the one your friend gave us, so we know it is you.</span>
+      <input type="email" id="your-email" name="your-email" placeholder="name@email.com" aria-describedby="your-email-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field">
+      <label for="message">Anything you want to tell us? (optional)</label>
+      <textarea id="message" name="message"></textarea>
+    </div>
+    <section class="selfie" data-check data-required-message="Add a selfie holding a piece of paper with today's date.">
+      <h2 id="selfie-legend">One selfie, so we know it is really you</h2>
+      <p>Why we ask: so nobody else can take your profile down or mark you as taken. One of us checks your selfie against the photos on your profile.</p>
+      <div class="selfie-body">
+        <ol>
+          <li>Write today's date on a piece of paper</li>
+          <li>Hold it up and take a selfie</li>
+          <li>Add it here</li>
+        </ol>
+        <label class="upload">
+          <input class="visually-hidden" type="file" id="selfie" name="selfie" accept="image/*" capture="user" aria-labelledby="selfie-legend">
+          <span data-upload-text>+ Add your selfie</span>
+        </label>
+      </div>
+      <p class="small">Nobody else sees it. We delete it as soon as we have checked it, so don't worry about doing your hair.</p>
+      <span class="error" role="alert"></span>
+    </section>
+    <button class="btn block" type="submit">Send</button>
+    <p class="small">We do this within two days and email you when it is done.</p>
+    </form>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

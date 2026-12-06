@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact us | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="contact" data-nav="">
+<header id="site-header"></header>
+<main class="wrap">
+  <div class="narrow">
+    <h1>Contact us</h1>
+    <p class="lead">Something not right? Tell us and a real person will get back to you, usually within two days.</p>
+    <form data-thanks="contact" novalidate>
+    <fieldset class="field" data-check data-required-message="Choose what it is about.">
+      <legend class="legend">What is it about?</legend>
+      <label class="check"><input type="radio" name="reason" value="profile-wrong"> Something on a profile is wrong</label>
+      <label class="check"><input type="radio" name="reason" value="take-down"> Please take down my profile or my review</label>
+      <label class="check"><input type="radio" name="reason" value="report"> I want to report someone</label>
+      <label class="check"><input type="radio" name="reason" value="no-reply"> I sent something and have not heard back</label>
+      <label class="check"><input type="radio" name="reason" value="other"> Something else</label>
+      <span class="error" role="alert"></span>
+    </fieldset>
+    <div class="field">
+      <label for="which">Which profile is it about? (optional)</label>
+      <input type="text" id="which" name="which" placeholder="e.g. Gannon, 34">
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="contact-name">Your name</label>
+      <input type="text" id="contact-name" name="contact-name" placeholder="e.g. Becki">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="contact-email">Your email</label>
+      <span class="hint" id="contact-email-hint">So we can reply to you.</span>
+      <input type="email" id="contact-email" name="contact-email" placeholder="name@email.com" aria-describedby="contact-email-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="what">Tell us what happened</label>
+      <span class="hint" id="what-hint">As much detail as you can.</span>
+      <textarea id="what" name="what" aria-describedby="what-hint"></textarea>
+      <span class="error" role="alert"></span>
+    </div>
+    <p class="info">If you want your own profile taken down, we do it straight away and tell you when it is done.</p>
+    <button class="btn block" type="submit">Send message</button>
+    <p class="small">Or email us at <a href="mailto:beckifloyd@gmail.com">beckifloyd@gmail.com</a> (test address for now).</p>
+    </form>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

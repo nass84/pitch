@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pitch your friend | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="pitch-form" data-nav="">
+<header id="site-header"></header>
+<main class="wrap">
+  <div class="narrow">
+    <a class="back" href="pitches.html">Back</a>
+    <h1>Pitch your friend</h1>
+    <div class="banner-dark" id="event-banner" hidden><strong id="event-banner-title"></strong><span id="event-banner-detail"></span></div>
+    <form data-thanks="pitch" novalidate>
+    <h2>About you</h2>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="your-name">Your name</label>
+      <input type="text" id="your-name" name="your-name" placeholder="e.g. Becki">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="your-email">Your email</label>
+      <span class="hint" id="your-email-hint">So we can tell you when the profile is live.</span>
+      <input type="email" id="your-email" name="your-email" placeholder="name@email.com" aria-describedby="your-email-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <h2>About your friend</h2>
+    <div class="row">
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="friend-name">Their first name</label>
+      <input type="text" id="friend-name" name="friend-name" placeholder="e.g. Gannon">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Add the year they were born." data-range-message="Check the year. Your friend must be 18 or over.">
+      <label for="friend-born">Year they were born</label>
+      <input type="number" id="friend-born" name="friend-born" placeholder="e.g. 1984" min="1900">
+      <span class="error" role="alert"></span>
+    </div>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="friend-town">Where they live</label>
+      <span class="hint" id="friend-town-hint">Town or city. This is what shows on the profile.</span>
+      <input type="text" id="friend-town" name="friend-town" placeholder="e.g. Birmingham" aria-describedby="friend-town-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Add the first half of their postcode.">
+      <label for="friend-postcode">First half of their postcode</label>
+      <span class="hint" id="friend-postcode-hint">For example B18. It is never shown. It lets people search by distance.</span>
+      <input type="text" id="friend-postcode" name="friend-postcode" placeholder="e.g. B18" aria-describedby="friend-postcode-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <fieldset class="field" data-check data-required-message="Choose one to carry on.">
+      <legend class="legend">Their gender</legend>
+      <div class="options">
+        <label class="check"><input type="radio" name="gender" value="man"> Man</label>
+        <label class="check"><input type="radio" name="gender" value="woman"> Woman</label>
+        <label class="check"><input type="radio" name="gender" value="non-binary"> Non-binary</label>
+      </div>
+      <span class="error" role="alert"></span>
+    </fieldset>
+    <fieldset class="field" data-check data-required-message="Tick at least one.">
+      <legend class="legend">Who are they looking for? Tick all that apply.</legend>
+      <div class="options">
+        <label class="check"><input type="checkbox" name="looking-for" value="men"> Men</label>
+        <label class="check"><input type="checkbox" name="looking-for" value="women"> Women</label>
+        <label class="check"><input type="checkbox" name="looking-for" value="non-binary"> Non-binary people</label>
+      </div>
+      <span class="error" role="alert"></span>
+    </fieldset>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="friend-email">Their email</label>
+      <span class="hint" id="friend-email-hint">We email them to confirm they want the profile live, and for a quick selfie. Reviews to approve and date applications go to them too.</span>
+      <input type="email" id="friend-email" name="friend-email" placeholder="name@email.com" aria-describedby="friend-email-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Tell people why your friend is a catch.">
+      <label for="why">Why are they a catch?</label>
+      <span class="hint" id="why-hint">At least 50 words. What are they like to be around? <span data-count>0 words</span></span>
+      <textarea id="why" name="why" data-min-words="50" aria-describedby="why-hint"></textarea>
+      <span class="error" role="alert"></span>
+    </div>
+    <h2>The pitch</h2>
+    <div class="field" data-check data-required-message="Paste a link to your slides or video.">
+      <label for="pitch-link">Link to your slides or video</label>
+      <span class="hint" id="pitch-link-hint">A YouTube, Vimeo or Google Slides link.</span>
+      <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Add at least one photo of your friend.">
+      <span class="legend" id="friend-photos-legend">Photos (up to 3)</span>
+      <label class="upload">
+        <input class="visually-hidden" type="file" id="friend-photos" name="friend-photos" accept="image/*" multiple aria-labelledby="friend-photos-legend">
+        <span data-upload-text>+ Add photos</span>
+      </label>
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="We can only publish a pitch if your friend has said yes.">
+      <label class="check"><input type="checkbox" name="consent"> My friend knows about this and has said yes</label>
+      <span class="error" role="alert"></span>
+    </div>
+    <p class="info">Before it goes live we ask your friend for a quick selfie, and a real person checks the pitch.</p>
+    <button class="btn block" type="submit">Send the pitch</button>
+    </form>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

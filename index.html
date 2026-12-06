@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="landing" data-nav="">
+<header id="site-header"></header>
+<main class="wrap">
+
+  <section class="landing" id="landing">
+    <div class="wordmark big" id="hero-wordmark"></div>
+    <div class="landing-lead">
+      <p class="landing-lead-big">A dating site where your friends do the talking.</p>
+      <p>Your friends pitch you, and we check every profile and every message, so you only see the good stuff.</p>
+    </div>
+    <div class="landing-actions" id="landing-actions"></div>
+    <div class="polaroids" id="polaroids"></div>
+    <p class="small"><button type="button" class="link-btn" id="start-again"></button></p>
+  </section>
+
+</main>
+<footer id="site-footer"></footer>
+
+<!-- Asked once, in a pop-up over the front page -->
+<dialog class="modal" id="welcome" aria-labelledby="welcome-title">
+  <form id="welcome-form" novalidate>
+    <p class="meta">Before we start</p>
+    <h2 id="welcome-title">Who are we finding a date for?</h2>
+    <fieldset class="field" id="who-field">
+      <legend class="visually-hidden">Who are we finding a date for?</legend>
+      <label class="choice"><input type="radio" name="who" value="me"><span><strong>Me</strong><span class="small">I am single and having a look.</span></span></label>
+      <label class="choice"><input type="radio" name="who" value="friend"><span><strong>A friend</strong><span class="small">I know someone brilliant who is still single.</span></span></label>
+      <span class="error" role="alert"></span>
+    </fieldset>
+    <div class="field" id="name-field" hidden>
+      <label for="visitor-name" id="name-label">Your first name</label>
+      <input type="text" id="visitor-name" name="visitor-name" maxlength="14" autocomplete="off">
+      <span class="error" role="alert"></span>
+    </div>
+    <button class="btn block" type="submit">Let's go</button>
+    <div class="center"><button type="button" class="link-btn" id="skip">Skip this</button></div>
+  </form>
+</dialog>
+
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

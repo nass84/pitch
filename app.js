@@ -1,0 +1,949 @@
+/* Shared behaviour for every page. Each page sets <body data-page="...">. */
+(function () {
+  "use strict";
+
+  var params = new URLSearchParams(window.location.search);
+  var pitches = window.PITCHES || [];
+  var events = window.EVENTS || [];
+  var PAGE_SIZE = 9;
+
+  var GENDER = { man: "Man", woman: "Woman", "non-binary": "Non-binary" };
+  var LOOKING_FOR = { men: "men", women: "women", "non-binary": "non-binary people", everyone: "everyone" };
+
+  // ---------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === "text") node.textContent = attrs[key];
+      else node.setAttribute(key, attrs[key]);
+    });
+    (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+    return node;
+  }
+
+  function byId(id) { return document.getElementById(id); }
+
+  function plural(count, one, many) { return count + " " + (count === 1 ? one : many); }
+
+  function findPitch() {
+    var id = params.get("id");
+    return pitches.find(function (p) { return p.id === id; }) || pitches[0];
+  }
+
+  function findEvent(id) {
+    return events.find(function (e) { return e.id === id; });
+  }
+
+  /* Age is worked out from the year of birth, so profiles never go out of date. */
+  function ageOf(pitch) { return new Date().getFullYear() - pitch.born; }
+
+  function startOfToday() { var now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate()); }
+
+  /* Nights that have not happened yet, soonest first. Past nights drop off on their own. */
+  function upcomingEvents() {
+    return events.filter(function (e) { return parseDate(e.date) >= startOfToday(); })
+      .sort(function (x, y) { return parseDate(x.date) - parseDate(y.date); });
+  }
+
+  function withId(page, id) { return page + "?id=" + encodeURIComponent(id); }
+
+  function lookingForText(pitch) {
+    var labels = pitch.lookingFor.map(function (key) { return LOOKING_FOR[key]; });
+    if (labels.length < 2) return "Looking for " + labels[0];
+    return "Looking for " + labels.slice(0, -1).join(", ") + " and " + labels[labels.length - 1];
+  }
+
+  function reviewCount(pitch) {
+    return pitch.reviews.length ? plural(pitch.reviews.length, "friend review", "friend reviews") : "No reviews yet";
+  }
+
+  /* "2027-01-14" -> a date in the reader's own time zone. */
+  function parseDate(text) {
+    var parts = text.split("-").map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function formatDate(text, options) {
+    var formatted = parseDate(text).toLocaleDateString("en-GB", options || { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    return formatted.replace(",", "");
+  }
+
+  function slideSrc(pitch, number) {
+    return "pitches/" + pitch.id + "/slide-" + String(number).padStart(2, "0") + ".png";
+  }
+
+  /* The picture at the top of a card: their first photo, then the first slide, then a grey box. */
+  function cover(pitch) {
+    if (pitch.photos.length) return el("img", { class: "media-img card-photo", src: pitch.photos[0], alt: "Photo of " + pitch.name, loading: "lazy" });
+    if (pitch.slides) return el("img", { class: "media-img", src: slideSrc(pitch, 1), alt: "First slide of the pitch for " + pitch.name });
+    var label = pitch.mediaType === "slides" ? "▶  Pitch slides" : "▶  Video of the pitch";
+    return el("div", { class: "placeholder media", text: label });
+  }
+
+  /* Fills every [data-name] with the pitched friend's name, and keeps links on the same profile. */
+  function fillNames(pitch) {
+    document.querySelectorAll("[data-name]").forEach(function (node) { node.textContent = pitch.name; });
+    document.querySelectorAll("[data-pitch-link]").forEach(function (node) {
+      node.setAttribute("href", withId(node.getAttribute("data-pitch-link"), pitch.id));
+    });
+  }
+
+  /* A share link and QR code for the page you are on, made by the page itself. */
+  function shareBox(host, title) {
+    if (!host) return;
+    var url = window.location.href.split("#")[0];
+    var copy = el("button", { type: "button", class: "link-btn", text: "Copy link" });
+    copy.addEventListener("click", function () {
+      var done = function () { copy.textContent = "Copied"; window.setTimeout(function () { copy.textContent = "Copy link"; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { copy.textContent = "Copy it from the box"; });
+      else copy.textContent = "Copy it from the box";
+    });
+    host.appendChild(el("h3", { text: title }));
+    host.appendChild(el("div", { class: "link-row" }, [el("span", { text: url }), copy]));
+    if (window.QRCode && window.QRCode.toDataURL) {
+      window.QRCode.toDataURL(url, { margin: 1, width: 240 }).then(function (dataUrl) {
+        host.appendChild(el("div", { class: "review-who" }, [
+          el("img", { class: "qr", src: dataUrl, alt: "QR code for this page" }),
+          el("p", { class: "small", text: "Scan to open this page. Right-click the code to save it for slides or posters." })
+        ]));
+      }, function () {});
+    }
+  }
+
+  /* "HAVE YOU MET" over a name in cut-out letters. Used for the logo and the front page heading. */
+  function wordmark(name, size) {
+    var letters = el("span", { class: "wordmark-name" });
+    (name.toUpperCase() + "?").split("").forEach(function (letter, index) {
+      if (letter === " ") { letters.appendChild(el("span", { class: "gap" })); return; }
+      letters.appendChild(el("span", { class: letter === "?" ? "mark" : "tile tile-" + (index % 6), text: letter }));
+    });
+    return el("span", { class: "wordmark " + size, "aria-hidden": size === "small" ? "true" : "false" }, [
+      el("span", { class: "wordmark-top", text: "Have you met" }), letters
+    ]);
+  }
+
+  // ---------------------------------------------------------------
+  // Front page: asks who the visitor is looking for, then greets them by that name
+  // ---------------------------------------------------------------
+
+  var VISITOR_KEY = "hymg-visitor";
+
+  function readVisitor() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(VISITOR_KEY) || "null");
+      return saved && saved.name && (saved.who === "me" || saved.who === "friend") ? saved : null;
+    } catch (error) { return null; }
+  }
+
+  function saveVisitor(visitor) {
+    try {
+      if (visitor) window.localStorage.setItem(VISITOR_KEY, JSON.stringify(visitor));
+      else window.localStorage.removeItem(VISITOR_KEY);
+    } catch (error) { /* private browsing: it just will not be remembered */ }
+  }
+
+  function polaroid(pitch, index) {
+    var picture = pitch.photos.length
+      ? el("img", { src: pitch.photos[0], alt: "Photo of " + pitch.name, loading: "lazy" })
+      : el("div", { class: "placeholder", text: "Photo" });
+    var children = [picture, el("strong", { text: pitch.name + ", " + ageOf(pitch) })];
+    if (pitch.quote) children.push(el("span", { class: "small", text: "“" + pitch.quote + "” — " + pitch.pitcher }));
+    return el("a", { class: "polaroid tilt-" + (index % 3), href: withId("profile.html", pitch.id) }, children);
+  }
+
+  function renderLanding() {
+    var modal = byId("welcome");
+    var form = byId("welcome-form");
+    var nameInput = byId("visitor-name");
+    var nameField = byId("name-field");
+    var whoField = byId("who-field");
+    var SKIPPED = { who: "me", name: "Gannon", skipped: true };
+
+    function show(visitor) {
+      var hero = byId("hero-wordmark");
+      hero.textContent = "";
+      var mark = wordmark(visitor.name, "big");
+      mark.className = "wordmark big" + (visitor.name.length > 9 ? " long" : "");
+      hero.appendChild(el("h1", { "aria-label": "Have you met " + visitor.name + "?" }, [mark]));
+      document.title = "Have you met " + visitor.name + "?";
+
+      var actions = byId("landing-actions");
+      actions.textContent = "";
+      if (visitor.who === "friend") {
+        actions.appendChild(el("a", { class: "btn", href: "pitch-your-friend.html?name=" + encodeURIComponent(visitor.name), text: "Pitch " + visitor.name }));
+        actions.appendChild(el("a", { class: "btn secondary", href: "pitches.html", text: "Browse the pitches" }));
+      } else {
+        actions.appendChild(el("a", { class: "btn", href: "pitches.html", text: "Browse the pitches" }));
+        actions.appendChild(el("a", { class: "btn secondary", href: "pitch-your-friend.html", text: "Pitch your friend" }));
+      }
+      byId("start-again").textContent = visitor.skipped
+        ? "Looking for yourself or a friend? Tell us and we will put their name up here"
+        : "Not looking for " + visitor.name + "? Start again";
+    }
+
+    function ask() {
+      form.reset();
+      nameField.hidden = true;
+      nameField.classList.remove("invalid");
+      form.querySelectorAll(".error").forEach(function (node) { node.textContent = ""; });
+      if (modal.showModal) modal.showModal(); else modal.setAttribute("open", "");
+    }
+
+    function finish(visitor) {
+      saveVisitor(visitor);
+      show(visitor);
+      if (modal.open) modal.close();
+    }
+
+    var row = byId("polaroids");
+    pitches.filter(function (p) { return !p.taken; }).slice(0, 3).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
+
+    /* The name box only appears once they have said who they are looking for. */
+    form.querySelectorAll('input[name="who"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        byId("name-label").textContent = radio.value === "friend" ? "Their first name" : "Your first name";
+        whoField.querySelector(".error").textContent = "";
+        nameField.hidden = false;
+        nameInput.focus();
+      });
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var who = form.querySelector('input[name="who"]:checked');
+      whoField.querySelector(".error").textContent = who ? "" : "Choose who we are finding a date for.";
+      if (!who) return;
+      var name = nameInput.value.trim().replace(/\s+/g, " ");
+      var nameProblem = "";
+      if (!name) nameProblem = "Add a first name to carry on.";
+      else if (!/^[\p{L}][\p{L}' -]*$/u.test(name)) nameProblem = "Use letters only, such as Sam or Mary-Jane.";
+      nameField.classList.toggle("invalid", Boolean(nameProblem));
+      nameField.querySelector(".error").textContent = nameProblem;
+      if (nameProblem) return;
+      finish({ who: who.value, name: name.charAt(0).toUpperCase() + name.slice(1) });
+    });
+    /* Skipping, or closing the pop-up with Escape, keeps the site's own name in the heading. */
+    byId("skip").addEventListener("click", function () { finish(SKIPPED); });
+    modal.addEventListener("cancel", function () { saveVisitor(SKIPPED); show(SKIPPED); });
+    byId("start-again").addEventListener("click", ask);
+
+    var known = readVisitor();
+    show(known || SKIPPED);
+    if (!known) ask();
+  }
+
+  // ---------------------------------------------------------------
+  // Top bar and footer, the same on every page
+  // ---------------------------------------------------------------
+
+  function renderChrome() {
+    var current = document.body.getAttribute("data-nav") || "";
+    var header = byId("site-header");
+    if (header) {
+      var nav = el("nav", { class: "nav", "aria-label": "Main" });
+      [["Pitches", "pitches.html", "pitches"], ["Events", "events.html", "events"], ["Taken", "taken.html", "taken"]].forEach(function (item) {
+        var link = el("a", { href: item[1], text: item[0] });
+        if (item[2] === current) link.setAttribute("aria-current", "page");
+        nav.appendChild(link);
+      });
+      nav.appendChild(el("a", { class: "btn small-btn", href: "pitch-your-friend.html", text: "Pitch your friend" }));
+      header.className = "topbar";
+      var logo = el("a", { class: "logo", href: "index.html", "aria-label": "Have you met Gannon? Home" });
+      logo.appendChild(wordmark("Gannon", "small"));
+      header.appendChild(logo);
+      header.appendChild(nav);
+    }
+    var footer = byId("site-footer");
+    if (footer) {
+      var links = el("div", { class: "footer-links" });
+      [["Pitch your friend", "pitch-your-friend.html"], ["Events", "events.html"], ["How it works and house rules", "how-it-works.html"],
+        ["Taken", "taken.html"], ["Privacy", "privacy.html"], ["Contact us", "contact.html"]].forEach(function (item) {
+        links.appendChild(el("a", { href: item[1], text: item[0] }));
+      });
+      footer.className = "footer";
+      footer.appendChild(el("div", {}, [
+        el("strong", { text: "Have you met Gannon?" }),
+        el("span", { class: "small", text: "Every pitch and date application is checked by a real person." })
+      ]));
+      footer.appendChild(links);
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Dropdown: a white custom list, used instead of the browser's own
+  // ---------------------------------------------------------------
+
+  function dropdown(host, options, onChange) {
+    var labelId = host.getAttribute("data-labelled-by");
+    var button = el("button", { type: "button", class: "dropdown-btn", "aria-haspopup": "listbox", "aria-expanded": "false", "aria-labelledby": labelId });
+    var list = el("ul", { class: "dropdown-list", role: "listbox", tabindex: "-1", "aria-labelledby": labelId, hidden: "" });
+    var current = 0;
+    var active = 0;
+
+    function paint() {
+      button.textContent = options[current].label;
+      Array.prototype.forEach.call(list.children, function (item, index) {
+        item.setAttribute("aria-selected", String(index === current));
+        item.classList.toggle("active", index === active);
+      });
+    }
+    function open() { active = current; list.hidden = false; button.setAttribute("aria-expanded", "true"); paint(); list.focus(); }
+    function close(refocus) { list.hidden = true; button.setAttribute("aria-expanded", "false"); if (refocus) button.focus(); }
+    function choose(index) { current = index; paint(); close(true); onChange(options[current].value); }
+
+    options.forEach(function (option, index) {
+      var item = el("li", { role: "option", text: option.label });
+      item.addEventListener("mousedown", function (event) { event.preventDefault(); });
+      item.addEventListener("click", function () { choose(index); });
+      list.appendChild(item);
+    });
+    button.addEventListener("click", function () { if (list.hidden) open(); else close(false); });
+    list.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown") { active = Math.min(active + 1, options.length - 1); paint(); event.preventDefault(); }
+      if (event.key === "ArrowUp") { active = Math.max(active - 1, 0); paint(); event.preventDefault(); }
+      if (event.key === "Enter" || event.key === " ") { choose(active); event.preventDefault(); }
+      if (event.key === "Escape") close(true);
+    });
+    list.addEventListener("blur", function () { if (!list.hidden) close(false); });
+
+    host.appendChild(button);
+    host.appendChild(list);
+    paint();
+    return {
+      reset: function () { current = 0; paint(); },
+      set: function (value) {
+        var index = options.findIndex(function (o) { return o.value === value; });
+        if (index > -1 && index !== current) { current = index; paint(); onChange(options[current].value); }
+      }
+    };
+  }
+
+  // ---------------------------------------------------------------
+  // Home
+  // ---------------------------------------------------------------
+
+  function mediaText(pitch) {
+    if (pitch.mediaType === "video") return "▶ " + (pitch.length ? pitch.length + " video" : "Video");
+    return pitch.slides ? plural(pitch.slides, "slide", "slides") : "Slides";
+  }
+
+  /* One row on the Pitches page: photo, who they are, a line from their friend, and a button. */
+  function listCard(pitch, milesAway) {
+    var where = pitch.town;
+    if (typeof milesAway === "number") where += milesAway < 1 ? " (right here)" : " (" + plural(Math.round(milesAway), "mile", "miles") + ")";
+    var href = withId("profile.html", pitch.id);
+    var details = [
+      el("h2", { class: "script" }, [el("a", { href: href, text: "Have you met " + pitch.name + ", " + ageOf(pitch) + "?" })]),
+      el("p", { class: "meta", text: GENDER[pitch.gender] + " · " + where + " · " + lookingForText(pitch) })
+    ];
+    if (pitch.quote) details.push(el("p", { class: "list-quote", text: "“" + pitch.quote.replace(/\.$/, "") + "”" }));
+    details.push(el("p", { class: "meta", text: "Pitched by " + pitch.pitcher + " · " + mediaText(pitch) + " · " + reviewCount(pitch) }));
+    return el("article", { class: "list-card" }, [
+      cover(pitch),
+      el("div", { class: "list-details" }, details),
+      el("a", { class: "btn", href: href, text: "View pitch", "aria-label": "View " + pitch.name + "’s pitch" })
+    ]);
+  }
+
+  var DISTANCES = [5, 10, 25, 50, 100, 200, 0]; // miles; 0 means any distance
+
+  /* Finds a place by name: an exact match first, then the start of a name. */
+  function findPlace(text) {
+    var places = window.PLACES || {};
+    var wanted = text.trim().toLowerCase();
+    if (!wanted) return null;
+    var names = Object.keys(places);
+    var name = names.find(function (n) { return n.toLowerCase() === wanted; }) ||
+      names.find(function (n) { return n.toLowerCase().indexOf(wanted) === 0; });
+    return name ? { name: name, at: places[name] } : null;
+  }
+
+  /* Miles between two [latitude, longitude] points, as the crow flies. */
+  function milesBetween(a, b) {
+    var rad = Math.PI / 180;
+    var dLat = (b[0] - a[0]) * rad;
+    var dLon = (b[1] - a[1]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 3958.8 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+
+  function renderHome() {
+    var single = pitches.filter(function (p) { return !p.taken; });
+    var list = byId("pitch-list");
+    var count = byId("result-count");
+    var empty = byId("no-results");
+    var more = byId("see-more");
+    var ageFrom = byId("age-from");
+    var ageTo = byId("age-to");
+    var near = byId("near");
+    var within = byId("within");
+    var withinLabel = byId("within-label");
+    var unknown = byId("near-unknown");
+    var sortBy = "newest";
+    var showing = PAGE_SIZE;
+    var place = null;       // where the visitor is searching from
+    var nearProblem = "";   // shown when we cannot find it
+    var lookupTimer = null;
+    var lookupNumber = 0;
+
+    function picked(name) { var box = document.querySelector('input[name="' + name + '"]:checked'); return box ? box.value : ""; }
+
+    function draw() {
+      var from = Number(ageFrom.value) || 0;
+      var to = Number(ageTo.value) || 200;
+      var limit = DISTANCES[Number(within.value)];
+      var places = window.PLACES || {};
+      var gender = picked("gender");
+      var looking = picked("looking");
+
+      withinLabel.textContent = limit ? "Within " + limit + " miles" : "Any distance";
+      unknown.hidden = !nearProblem;
+      unknown.textContent = nearProblem;
+
+      var found = [];
+      single.forEach(function (pitch, index) {
+        if (ageOf(pitch) < from || ageOf(pitch) > to) return;
+        if (gender && pitch.gender !== gender) return;
+        if (looking && pitch.lookingFor.indexOf(looking) === -1 && pitch.lookingFor.indexOf("everyone") === -1) return;
+        var miles = place && places[pitch.town] ? milesBetween(place.at, places[pitch.town]) : null;
+        if (place && limit && (miles === null || miles > limit)) return;
+        found.push({ pitch: pitch, miles: miles, order: index });
+      });
+
+      var byDistance = sortBy === "nearest" && place;
+      found.sort(function (a, b) {
+        if (byDistance) return (a.miles === null ? 1e9 : a.miles) - (b.miles === null ? 1e9 : b.miles);
+        if (sortBy === "youngest") return ageOf(a.pitch) - ageOf(b.pitch);
+        if (sortBy === "oldest") return ageOf(b.pitch) - ageOf(a.pitch);
+        return a.order - b.order;
+      });
+
+      var shown = found.slice(0, showing);
+      list.textContent = "";
+      shown.forEach(function (item) { list.appendChild(listCard(item.pitch, item.miles === null ? undefined : item.miles)); });
+      var summary = "Showing " + shown.length + " of " + plural(found.length, "pitch", "pitches");
+      if (byDistance) summary += ", nearest to " + place.name + " first";
+      else if (sortBy === "nearest") summary += ". Add a postcode to sort by distance";
+      count.textContent = summary;
+      empty.hidden = found.length > 0;
+      more.hidden = found.length <= showing;
+    }
+
+    function filtered() { showing = PAGE_SIZE; draw(); }
+
+    /* Works out where "Near" is. A postcode is looked up with postcodes.io.
+       Only the first half is ever sent, so nobody's exact address leaves the page. */
+    function lookUpNear() {
+      var typed = near.value.trim();
+      var mine = ++lookupNumber;
+      var postcode = typed.toUpperCase().replace(/\s+/g, "").match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})?$/);
+      place = null;
+      nearProblem = "";
+      if (!typed) { filtered(); return; }
+      if (!postcode) {
+        place = findPlace(typed);
+        if (!place) nearProblem = "Type a postcode, such as B18 or B18 6NF. The first half is enough.";
+        else sortControl.set("nearest");
+        filtered();
+        return;
+      }
+      fetch("https://api.postcodes.io/outcodes/" + encodeURIComponent(postcode[1]))
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          if (mine !== lookupNumber) return; // they have typed something newer
+          if (data && data.result && typeof data.result.latitude === "number") {
+            place = { name: postcode[1], at: [data.result.latitude, data.result.longitude] };
+            sortControl.set("nearest");
+          } else {
+            nearProblem = "We could not find the postcode “" + typed + "”. Check it and try again.";
+          }
+          filtered();
+        })
+        .catch(function () {
+          if (mine !== lookupNumber) return;
+          nearProblem = "We could not look up that postcode just now. Check your connection and try again.";
+          filtered();
+        });
+    }
+
+    var SORTS = [{ value: "newest", label: "Newest" }, { value: "nearest", label: "Nearest" }, { value: "youngest", label: "Youngest" }, { value: "oldest", label: "Oldest" }];
+    var sortControl = dropdown(byId("sort"), SORTS, function (value) { sortBy = value; filtered(); });
+
+    document.querySelectorAll('.browse-filters input[type="radio"]').forEach(function (radio) { radio.addEventListener("change", filtered); });
+    [ageFrom, ageTo, within].forEach(function (input) { input.addEventListener("input", filtered); });
+    near.addEventListener("input", function () {
+      window.clearTimeout(lookupTimer);
+      lookupTimer = window.setTimeout(lookUpNear, 400);
+    });
+    more.addEventListener("click", function () { showing += PAGE_SIZE; draw(); });
+    document.querySelectorAll("[data-clear-filters]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        ageFrom.value = "";
+        ageTo.value = "";
+        near.value = "";
+        place = null;
+        nearProblem = "";
+        lookupNumber++;
+        within.value = "3";
+        document.querySelectorAll('.browse-filters input[value=""]').forEach(function (radio) { radio.checked = true; });
+        sortBy = "newest";
+        sortControl.reset();
+        filtered();
+      });
+    });
+    draw();
+  }
+
+  // ---------------------------------------------------------------
+  // Profile
+  // ---------------------------------------------------------------
+
+  function slideViewer(pitch) {
+    var current = 1;
+    var image = el("img", { class: "media-img", src: slideSrc(pitch, 1), alt: "" });
+    var counter = el("span", { class: "small", "aria-live": "polite" });
+    var prev = el("button", { type: "button", class: "btn secondary small-btn", text: "Previous slide" });
+    var nextButton = el("button", { type: "button", class: "btn secondary small-btn", text: "Next slide" });
+
+    function paint() {
+      image.src = slideSrc(pitch, current);
+      image.alt = "Slide " + current + " of the pitch for " + pitch.name;
+      counter.textContent = "Slide " + current + " of " + pitch.slides;
+      prev.disabled = current === 1;
+      nextButton.disabled = current === pitch.slides;
+    }
+    prev.addEventListener("click", function () { current = Math.max(1, current - 1); paint(); });
+    nextButton.addEventListener("click", function () { current = Math.min(pitch.slides, current + 1); paint(); });
+    paint();
+    return el("div", { class: "slides" }, [image, el("div", { class: "slides-bar" }, [prev, counter, nextButton])]);
+  }
+
+  function reviewCard(review) {
+    return el("div", { class: "review" }, [
+      review.photo ? el("img", { class: "review-photo", src: review.photo, alt: "Picture added by " + review.name }) : null,
+      el("div", { class: "review-who" }, [el("span", {}, [el("strong", { text: review.name }), el("span", { class: "meta", text: review.how })])]),
+      el("p", { text: review.text })
+    ]);
+  }
+
+  function renderProfile() {
+    var pitch = findPitch();
+    fillNames(pitch);
+    document.title = "Have you met " + pitch.name + "?";
+
+    var media = byId("media");
+    if (pitch.slides) {
+      media.appendChild(slideViewer(pitch));
+    } else {
+      // No slides yet: show where the pitch video or slides will go.
+      media.appendChild(el("div", { class: "placeholder media", text: pitch.mediaType === "slides" ? "\u25B6  Pitch slides" : "\u25B6  Video of the pitch" }));
+    }
+
+    byId("title").textContent = "Have you met " + pitch.name + ", " + ageOf(pitch) + "?";
+    byId("meta").textContent = GENDER[pitch.gender] + " · " + pitch.town;
+    byId("looking").textContent = lookingForText(pitch);
+    byId("pitched-by").textContent = "Pitched by " + pitch.pitcher;
+    byId("why-title").textContent = "Why " + pitch.pitcher + " thinks " + pitch.name + " is a catch";
+
+    if (pitch.taken) byId("share").hidden = true;
+    else shareBox(byId("share"), "Share " + pitch.name + "'s profile");
+
+    var facts = byId("facts");
+    (pitch.facts || []).forEach(function (fact) { facts.appendChild(el("span", { class: "tag", text: fact })); });
+    facts.hidden = !(pitch.facts || []).length;
+
+    var why = byId("why");
+    pitch.why.forEach(function (text) { why.appendChild(el("p", { text: text })); });
+
+    var photos = byId("photos");
+    if (pitch.photos.length) {
+      pitch.photos.forEach(function (src) { photos.appendChild(el("img", { src: src, alt: "Photo of " + pitch.name, loading: "lazy" })); });
+    } else {
+      for (var i = 0; i < 3; i++) photos.appendChild(el("div", { class: "placeholder", text: "Photo" }));
+    }
+
+    var reviews = byId("reviews");
+    if (!pitch.reviews.length) {
+      reviews.className = "";
+      reviews.appendChild(el("p", { class: "lead", text: pitch.taken ? "No reviews." : "No reviews yet. Know " + pitch.name + "? Be the first." }));
+    }
+    pitch.reviews.forEach(function (review) { reviews.appendChild(reviewCard(review)); });
+
+    if (pitch.taken) {
+      byId("taken-banner").hidden = false;
+      byId("single-actions").hidden = true;
+      byId("taken-actions").hidden = false;
+      byId("is-this-you").textContent = "Is this you? Put your profile back, or remove it";
+      var back = document.querySelector(".back");
+      back.textContent = "Taken";
+      back.setAttribute("href", "taken.html");
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Taken, events
+  // ---------------------------------------------------------------
+
+  function renderTaken() {
+    var list = byId("taken-list");
+    pitches.filter(function (p) { return p.taken; }).forEach(function (pitch) {
+      list.appendChild(el("article", { class: "card" }, [
+        cover(pitch),
+        el("h2", {}, [document.createTextNode(pitch.name + ", " + ageOf(pitch) + " "), el("span", { class: "tag dark", text: "Taken" })]),
+        el("p", { class: "meta", text: "Pitched by " + pitch.pitcher }),
+        el("a", { class: "btn secondary block", href: withId("profile.html", pitch.id), text: "See their pitch" })
+      ]));
+    });
+  }
+
+  function renderEvents() {
+    var list = byId("event-list");
+    var coming = upcomingEvents();
+    coming.forEach(function (event) {
+      var date = parseDate(event.date);
+      var tags = el("div", { class: "tags" });
+      event.tags.forEach(function (tag) { tags.appendChild(el("span", { class: "tag", text: tag })); });
+      list.appendChild(el("article", { class: "event-card" }, [
+        el("div", { class: "date-tile" }, [
+          el("span", { text: date.toLocaleDateString("en-GB", { weekday: "short" }) }),
+          el("b", { text: String(date.getDate()) }),
+          el("span", { text: date.toLocaleDateString("en-GB", { month: "short", year: "numeric" }) })
+        ]),
+        el("div", { class: "stack-sm" }, [
+          el("h2", { text: event.name }),
+          el("p", { text: event.venue }),
+          el("p", { text: formatDate(event.date) + ", doors " + event.doors + ", pitches from " + event.pitches }),
+          tags
+        ]),
+        el("a", { class: "btn", href: withId("event.html", event.id), text: "See the event" })
+      ]));
+    });
+    byId("no-events").hidden = coming.length > 0;
+  }
+
+  function renderEvent() {
+    var event = findEvent(params.get("id")) || events[0];
+    if (!event) return;
+    document.title = event.name;
+    byId("event-name").textContent = event.name;
+    byId("event-about").textContent = event.about;
+    byId("event-date").textContent = formatDate(event.date);
+    byId("event-times").textContent = "Doors " + event.doors + ", pitches from " + event.pitches;
+    byId("event-venue").textContent = event.venue;
+    byId("event-tags").textContent = event.tags.join(" · ");
+    byId("event-organiser").textContent = "Run by " + event.organiser;
+    // Booking a place, to pitch or to watch, happens on the organiser's own website.
+    var pitchLink = byId("event-pitch");
+    var watchLink = byId("event-watch");
+    if (event.link) {
+      pitchLink.setAttribute("href", event.link);
+      watchLink.setAttribute("href", event.link);
+    }
+    pitchLink.hidden = !event.link;
+    watchLink.hidden = !event.link;
+    byId("event-external").hidden = !event.link;
+
+    var past = parseDate(event.date) < startOfToday();
+    byId("event-past").hidden = !past;
+    if (past) { pitchLink.hidden = true; watchLink.hidden = true; byId("event-external").hidden = true; }
+    shareBox(byId("share"), "Share this night");
+  }
+
+  // ---------------------------------------------------------------
+  // Thanks: one page, several wordings
+  // ---------------------------------------------------------------
+
+  function renderThanks() {
+    var name = params.get("name") || "them";
+    var copy = {
+      apply: { title: "Sent. Good luck!", body: "We read every application first. Either way, you will get an email to let you know.", emails: "applying" },
+      pitch: { title: "Pitch sent", body: "Next we email your friend for a quick selfie, so we can check the photos are really them. Then a real person checks the pitch. We will email you when it is live.", emails: "pitching" },
+      review: { title: "Thanks, your review is in", body: name + " decides whether it goes on the profile. We will email you either way.", emails: "reviewing" },
+      event: { title: "Event sent", body: "A real person will check it, usually within two days. Then we email you the link to your event page and a link to send to your presenters.", button: ["See all events", "events.html"], emails: "events" },
+      contact: { title: "Message sent", body: "A real person will get back to you, usually within two days." },
+      change: { title: "Request sent", body: "We will check your selfie, make the change within two days and email you when it is done.", emails: "changing" },
+      selfie: { title: "Selfie sent. Thank you!", body: "We will check it against your photos, delete it, and put your profile live. Your friend gets the link to share.", emails: "pitching" }
+    };
+    var chosen = copy[params.get("type")] || copy.apply;
+    byId("title").textContent = chosen.title;
+    byId("body").textContent = chosen.body;
+    if (chosen.button) {
+      byId("next").textContent = chosen.button[0];
+      byId("next").setAttribute("href", chosen.button[1]);
+    }
+    var link = byId("emails-link");
+    if (chosen.emails) link.setAttribute("href", "emails.html#" + chosen.emails);
+    else link.hidden = true;
+  }
+
+  // ---------------------------------------------------------------
+  // Forms: simple checks, then sent to the owner's Google Apps Script
+  // (apps-script/Code.gs), then on to the thanks page.
+  // ---------------------------------------------------------------
+
+  /* The web app address from Deploy > Manage deployments in Apps Script.
+     Left empty, forms skip sending and go straight to the thanks page. */
+  var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbx832KqZaneoYzKWhbMlJ7XEV6Du8-lDXE60ZWCLNAr7GqgFCfxxu1dIjAqbOnZ9_-xtQ/exec";
+  var PHOTO_MAX_SIDE = 1600;
+  var MAX_PHOTOS = 10; // per box, so a form never goes over the 12 files the Apps Script takes
+  var RECEIPT_FIELDS = ["email", "your-email", "reviewer-email", "contact-email", "org-email"];
+
+  /* The words the person saw next to a box, so the email reads like the form. */
+  function labelFor(input) {
+    var label = input.id && document.querySelector('label[for="' + input.id + '"]');
+    var group = input.closest("fieldset, section, .field");
+    var heading = group && group.querySelector("legend, h2, label");
+    var text = (label || heading || input).textContent || input.name;
+    return text.replace(/\s+/g, " ").trim();
+  }
+
+  function collectFields(form) {
+    var fields = [];
+    var seen = {};
+    form.querySelectorAll("input[name], textarea[name]").forEach(function (input) {
+      if (input.type === "file" || seen[input.name] || input.closest("[hidden]")) return;
+      var value;
+      if (input.type === "checkbox" || input.type === "radio") {
+        seen[input.name] = true;
+        value = Array.prototype.filter.call(form.querySelectorAll('input[name="' + input.name + '"]'), function (box) { return box.checked; })
+          .map(function (box) { return box.closest("label").textContent.trim(); }).join(", ");
+        fields.push({ label: input.closest("fieldset") ? labelFor(input) : "Ticked", value: value || "Not ticked" });
+        return;
+      }
+      if (input.value.trim()) fields.push({ label: labelFor(input), value: input.value.trim() });
+    });
+    var pitch = params.get("id") && findPitch();
+    if (pitch) fields.unshift({ label: "Profile", value: pitch.name + " (" + window.location.origin + "/profile.html?id=" + pitch.id + ")" });
+    var event = findEvent(params.get("event"));
+    if (event) fields.unshift({ label: "Event", value: event.name });
+    return fields;
+  }
+
+  /* Shrinks a photo before sending. Redrawing it also strips hidden details such as where it was taken. */
+  function shrinkPhoto(file) {
+    return createImageBitmap(file).then(function (image) {
+      var scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(image.width, image.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.85);
+    }).then(function (url) {
+      return { name: file.name.replace(/\.[^.]+$/, "") + ".jpg", mimeType: "image/jpeg", data: url.split(",")[1] };
+    });
+  }
+
+  function collectFiles(form) {
+    var jobs = [];
+    form.querySelectorAll("input[type=file]").forEach(function (input) {
+      Array.prototype.forEach.call(input.files, function (file) {
+        jobs.push(shrinkPhoto(file).then(function (photo) { photo.field = input.name; return photo; }));
+      });
+    });
+    return Promise.all(jobs);
+  }
+
+  function replyAddress(form) {
+    for (var i = 0; i < RECEIPT_FIELDS.length; i++) {
+      var input = form.querySelector('input[name="' + RECEIPT_FIELDS[i] + '"]');
+      if (input && input.value.trim()) return input.value.trim();
+    }
+    return "";
+  }
+
+  /* Where the photos go in Drive: one folder per pitched person ("Gannon, 42, Birmingham"),
+     with a plainly named folder inside for each form ("Amelia wants to date Gannon"). */
+  function driveNames(form) {
+    var value = function (name) { var input = form.elements[name]; return input && input.value ? input.value.trim() : ""; };
+    var pitch = params.get("id") && findPitch();
+    var person = pitch ? pitch.name + ", " + ageOf(pitch) + ", " + pitch.town : "";
+    var who = pitch ? pitch.name : "";
+    switch (form.getAttribute("data-thanks")) {
+      case "apply": return { folder: person, title: value("name") + " wants to date " + who };
+      case "review": return { folder: person, title: value("reviewer-name") + " reviewed " + who };
+      case "change": return { folder: person, title: who + " asked for a change" };
+      case "selfie": return { folder: person, title: "Selfie from " + who };
+      case "pitch":
+        var born = Number(value("friend-born"));
+        var age = born ? new Date().getFullYear() - born : "";
+        return { folder: [value("friend-name"), age, value("friend-town")].filter(Boolean).join(", "), title: value("your-name") + " pitched " + value("friend-name") };
+      case "event": return { folder: "Events", title: value("event-name") };
+      default: return { folder: "Messages", title: "Message from " + value("contact-name") };
+    }
+  }
+
+  function goToThanks(form) {
+    var next = "thanks.html?type=" + encodeURIComponent(form.getAttribute("data-thanks"));
+    if (params.get("id")) next += "&name=" + encodeURIComponent(findPitch().name);
+    window.location.href = next;
+  }
+
+  function sendForm(form) {
+    if (!FORM_ENDPOINT) { goToThanks(form); return; }
+    var button = form.querySelector("button[type=submit]");
+    var buttonText = button.textContent;
+    var problem = form.querySelector(".form-error") || el("p", { class: "form-error", role: "alert" });
+    problem.textContent = "";
+    button.parentNode.insertBefore(problem, button);
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    collectFiles(form).then(function (files) {
+      return fetch(FORM_ENDPOINT, {
+        method: "POST",
+        body: JSON.stringify({
+          type: form.getAttribute("data-thanks"),
+          fields: collectFields(form),
+          files: files,
+          replyTo: replyAddress(form),
+          drive: driveNames(form),
+          website: form.elements.website ? form.elements.website.value : ""
+        })
+      });
+    }).then(function (response) { return response.json(); }).then(function (result) {
+      if (!result.ok) throw new Error(result.error || "not-sent");
+      goToThanks(form);
+    }).catch(function () {
+      button.disabled = false;
+      button.textContent = buttonText;
+      problem.textContent = "We could not send that. Your answers are still here, so check your connection and try again. If it keeps happening, email us instead. The address is on the Contact us page.";
+    });
+  }
+
+  /* A box people never see. Bots fill in every box, so a filled one is ignored. */
+  function addSpamTrap(form) {
+    var trap = el("div", { class: "visually-hidden", "aria-hidden": "true" }, [
+      el("label", { for: "website", text: "Leave this empty" }),
+      el("input", { type: "text", id: "website", name: "website", tabindex: "-1", autocomplete: "off" })
+    ]);
+    form.appendChild(trap);
+  }
+
+  function countWords(text) { return (text.trim().match(/\S+/g) || []).length; }
+
+  function fieldProblem(field) {
+    var input = field.querySelector("input:not([type=checkbox]):not([type=radio]), textarea");
+    var boxes = field.querySelectorAll("input[type=checkbox], input[type=radio]");
+    var needed = field.getAttribute("data-required-message") || "Fill this in to carry on.";
+
+    if (boxes.length) {
+      return Array.prototype.some.call(boxes, function (box) { return box.checked; }) ? "" : needed;
+    }
+    if (!input) return "";
+    if (input.type === "file") {
+      if (!input.files.length) return needed;
+      return input.files.length > MAX_PHOTOS ? "You added " + input.files.length + " photos. Pick up to " + MAX_PHOTOS + "." : "";
+    }
+    if (!input.value.trim()) return needed;
+    if (input.type === "email" && !/^\S+@\S+\.\S+$/.test(input.value.trim())) {
+      return "Check the email address. It should look like name@email.com.";
+    }
+    if (input.type === "number") {
+      var value = Number(input.value);
+      if ((input.min && value < Number(input.min)) || (input.max && value > Number(input.max))) {
+        return field.getAttribute("data-range-message") || "Check this number.";
+      }
+    }
+    var minWords = Number(input.getAttribute("data-min-words") || 0);
+    var words = countWords(input.value);
+    if (minWords && words < minWords) {
+      return "Write at least " + minWords + " words. You have " + plural(words, "word", "words") + " so far.";
+    }
+    return "";
+  }
+
+  function setUpForm() {
+    var form = document.querySelector("form[data-thanks]");
+    if (!form) return;
+    addSpamTrap(form);
+
+    form.querySelectorAll("input[type=file]").forEach(function (input) {
+      var label = input.closest(".upload").querySelector("[data-upload-text]");
+      var empty = label.textContent;
+      input.addEventListener("change", function () {
+        label.textContent = input.files.length ? plural(input.files.length, "photo", "photos") + " added. Click to change." : empty;
+      });
+    });
+
+    form.querySelectorAll("textarea[data-min-words]").forEach(function (area) {
+      var counter = area.closest(".field").querySelector("[data-count]");
+      if (!counter) return;
+      area.addEventListener("input", function () { counter.textContent = plural(countWords(area.value), "word", "words"); });
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var first = null;
+      form.querySelectorAll("[data-check]").forEach(function (field) {
+        if (field.hidden) return; // a question that does not apply, such as the ticket price for a free night
+        var problem = fieldProblem(field);
+        field.classList.toggle("invalid", Boolean(problem));
+        field.querySelector(".error").textContent = problem;
+        if (problem && !first) first = field;
+      });
+      if (first) {
+        first.scrollIntoView({ behavior: "smooth", block: "center" });
+        var target = first.querySelector("input, textarea");
+        if (target) target.focus({ preventScroll: true });
+        return;
+      }
+      sendForm(form);
+    });
+  }
+
+  /* Opened from a presenter link: say which night the pitch is for. */
+  function setUpPitchForm() {
+    var year = byId("friend-born");
+    if (year) year.max = new Date().getFullYear() - 18;
+    var friend = byId("friend-name");
+    if (friend && params.get("name")) friend.value = params.get("name").slice(0, 40);
+    var event = findEvent(params.get("event"));
+    var banner = byId("event-banner");
+    if (!event || !banner) return;
+    byId("event-banner-title").textContent = "You are pitching at " + event.name;
+    byId("event-banner-detail").textContent = formatDate(event.date) + ". Your friend's profile goes live as soon as it is approved.";
+    banner.hidden = false;
+  }
+
+  /* Add your event: the price box only shows for a ticketed night, and the date cannot be in the past. */
+  function setUpEventForm() {
+    var price = byId("price-field");
+    var date = byId("event-date");
+    if (!price || !date) return;
+    var today = new Date();
+    date.min = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    document.querySelectorAll('input[name="price"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        price.hidden = radio.value !== "ticketed";
+        if (price.hidden) { price.classList.remove("invalid"); price.querySelector(".error").textContent = ""; }
+      });
+    });
+  }
+
+  /* Contact us can arrive with a reason already picked. */
+  function setUpContact() {
+    var reason = params.get("reason");
+    var box = reason && document.querySelector('input[name="reason"][value="' + reason.replace(/[^a-z-]/g, "") + '"]');
+    if (box) box.checked = true;
+  }
+
+  // ---------------------------------------------------------------
+
+  var page = document.body.getAttribute("data-page");
+  renderChrome();
+  if (page === "landing") renderLanding();
+  if (page === "home") renderHome();
+  if (page === "profile") renderProfile();
+  if (page === "taken") renderTaken();
+  if (page === "events") renderEvents();
+  if (page === "event") renderEvent();
+  if (page === "thanks") renderThanks();
+  if (page === "pitch-form") setUpPitchForm();
+  if (page === "contact") setUpContact();
+  if (page === "add-event") setUpEventForm();
+  if (["review", "apply", "is-this-you", "selfie-check"].indexOf(page) !== -1) fillNames(findPitch());
+  setUpForm();
+})();

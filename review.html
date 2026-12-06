@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leave a review | Have you met Gannon?</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="review" data-nav="">
+<header id="site-header"></header>
+<main class="wrap">
+  <div class="narrow">
+    <a class="back" href="profile.html" data-pitch-link="profile.html">Back to <span data-name></span></a>
+    <h1>What would you say about <span data-name></span>?</h1>
+    <form data-thanks="review" novalidate>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="reviewer-name">Your first name</label>
+      <input type="text" id="reviewer-name" name="reviewer-name" placeholder="e.g. Luna">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="how">How do you know <span data-name></span>?</label>
+      <input type="text" id="how" name="how" placeholder="e.g. Housemate, colleague, old friend">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Fill this in to carry on.">
+      <label for="reviewer-email">Your email</label>
+      <span class="hint" id="reviewer-email-hint">So we can tell you if your review is added.</span>
+      <input type="email" id="reviewer-email" name="reviewer-email" placeholder="name@email.com" aria-describedby="reviewer-email-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Write a sentence or two.">
+      <label for="review">Your review</label>
+      <span class="hint" id="review-hint">Two or three sentences. What are they like as a friend?</span>
+      <textarea id="review" name="review" aria-describedby="review-hint"></textarea>
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field">
+      <span class="legend" id="reviewer-photo-legend">Add a picture (optional)</span>
+      <span class="hint">A photo of you and <span data-name></span> together works well. It shows on the profile with your review.</span>
+      <label class="upload">
+        <input class="visually-hidden" type="file" id="reviewer-photo" name="reviewer-photo" accept="image/*" aria-labelledby="reviewer-photo-legend">
+        <span data-upload-text>+ Add a picture</span>
+      </label>
+    </div>
+    <p class="info">We pass your review to <span data-name></span>, who decides whether to add it to the profile.</p>
+    <button class="btn block" type="submit">Send review</button>
+    </form>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
