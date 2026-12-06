@@ -302,6 +302,13 @@
       if (modal.open) modal.close();
     }
 
+    // The black "In real life" band names the next night, if there is one.
+    var next = upcomingEvents()[0];
+    if (next && byId("next-event")) {
+      byId("next-event").textContent = "Next: " + next.name + ", " + formatDate(next.date);
+      byId("next-event").hidden = false;
+    }
+
     var row = byId("polaroids");
     pitches.filter(function (p) { return !p.taken; }).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
     setUpDeck(row);

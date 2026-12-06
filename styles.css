@@ -491,25 +491,23 @@ html { scroll-behavior: smooth; }
   .scroll-cue:hover { color: var(--ink); }
 }
 
-/* How it works as three separate bands, each a short heading on the left and four numbered
-   steps on the right. The middle band runs full width on grey. */
-.how-band { padding: var(--space-l) 0; scroll-margin-top: var(--space-s); }
-.how-band:first-of-type { border-top: 1px solid var(--line-soft); }
-.how-band-alt { background: var(--panel); box-shadow: 0 0 0 100vmax var(--panel); clip-path: inset(0 -100vmax); }
-.how-band-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--space-l); align-items: start; }
-.how-band-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
-.how-band-head h2 { font-size: 2.5rem; line-height: 1.1; }
-.how-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin-top: var(--space-xs); }
-.how-more { margin-top: var(--space-xs); font-weight: 600; }
-.how-steps { counter-reset: step; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m); margin: 0; padding: 0; list-style: none; }
-.how-steps li { counter-increment: step; display: flex; flex-direction: column; gap: var(--space-xs); line-height: 1.5; }
-.how-steps li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: 1.5px solid var(--ink); border-radius: 100px; font-weight: 700; font-size: 0.9375rem; }
+/* How it works: three short cards in a row, then a black "In real life" band about the events. */
+.home-how { display: flex; flex-direction: column; gap: var(--space-m); padding: var(--space-l) 0; border-top: 1px solid var(--line-soft); scroll-margin-top: var(--space-s); }
+.home-how h2 { font-size: 2.5rem; }
+.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m); }
+.how-card { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-m); border-radius: var(--radius-card); background: var(--panel); }
+.how-card h3 { font-size: 1.25rem; }
+.how-card ul { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding-left: 1.125rem; line-height: 1.45; }
+.home-how-more { font-weight: 600; }
+.how-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-ink-soft); }
+.home-events { display: flex; justify-content: space-between; align-items: center; gap: var(--space-l); padding: var(--space-l) 0; background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 100vmax var(--ink); clip-path: inset(0 -100vmax); }
+.home-events-text { display: flex; flex-direction: column; gap: var(--space-xs); max-width: 40rem; }
+.home-events h2 { font-size: 2.5rem; color: var(--on-ink); }
+.home-events p { line-height: 1.5; }
+.home-events-next { font-weight: 600; color: var(--on-ink-soft); }
+main.wrap:has(.home-events) + .footer { margin-top: 0; }
 @media (max-width: 56rem) {
-  .how-band-inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-m); }
-  .how-band-head h2 { font-size: 2rem; }
-}
-@media (max-width: 36rem) {
-  .how-steps { grid-template-columns: minmax(0, 1fr); }
-  .how-steps li { flex-direction: row; align-items: flex-start; gap: var(--space-s); }
-  .how-steps li::before { flex: none; }
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-events { flex-direction: column; align-items: flex-start; }
+  .home-how h2, .home-events h2 { font-size: 2rem; }
 }
