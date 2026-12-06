@@ -440,15 +440,7 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .landing-text > .small { margin-top: min(1.5rem, 2.6svh); }
   .landing-text > .small .link-btn { color: var(--ink-soft); text-underline-offset: 3px; }
 
-  /* A tight stack: Gannon's card in front, the other two tucked behind and peeking out either side. */
-  .polaroids { --w: min(16rem, 16vw, calc((100svh - 12rem) / 1.95)); position: relative; display: block; height: calc(var(--w) * 1.95); padding: 0; }
-  .polaroids .polaroid { position: absolute; width: var(--w); padding: calc(var(--w) * 0.05) calc(var(--w) * 0.05) calc(var(--w) * 0.08); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
-  .polaroids .polaroid img { margin-bottom: calc(var(--w) * 0.05); }
-  .polaroids .polaroid strong { font-size: calc(var(--w) * 0.11); }
-  .polaroids .polaroid .small { font-size: max(0.6875rem, calc(var(--w) * 0.06)); }
-  .polaroids .tilt-2 { left: calc(50% - var(--w) / 2); top: 10%; z-index: 3; transform: rotate(-2deg); }
-  .polaroids .tilt-0 { left: calc(50% - var(--w) * 1.2); top: 30%; z-index: 1; transform: rotate(-8deg); }
-  .polaroids .tilt-1 { left: calc(50% + var(--w) * 0.2); top: 0; z-index: 2; transform: rotate(7deg); }
+
 }
 
 /* Front page heading in tall condensed poster letters (Anton), as in the home-6c mock-up:
@@ -462,4 +454,25 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 @media (min-width: 56rem) {
   .landing .wordmark.big.fit { --fs: min(6.5rem, 13svh, calc(44vw / (var(--n, 7) * 0.72))); }
   .landing .wordmark.big.fit .tile { height: auto; }
+}
+
+/* Front page deck: one Polaroid in front, the other two smaller, tilted and faded behind it,
+   with arrows and a counter underneath. Works the same on phones and computers. */
+.deck { display: flex; flex-direction: column; align-items: center; gap: var(--space-s); width: 100%; padding-top: var(--space-xs); }
+.polaroids { --w: min(15rem, 44vw); --spread: 0.5; position: relative; display: block; width: 100%; height: calc(var(--w) * 1.42); padding: 0; }
+.polaroids .polaroid { position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); padding: calc(var(--w) * 0.05) calc(var(--w) * 0.05) calc(var(--w) * 0.07); border: 1px solid var(--line-soft); border-radius: var(--radius-card); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14); transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease; }
+.polaroids .polaroid img { margin-bottom: calc(var(--w) * 0.06); border-radius: 2px; }
+.polaroids .polaroid strong { font-size: calc(var(--w) * 0.11); font-weight: 600; }
+.polaroids .polaroid .small { font-size: max(0.75rem, calc(var(--w) * 0.058)); color: var(--ink-soft); }
+.polaroids .polaroid[data-place="front"] { z-index: 3; transform: none; }
+.polaroids .polaroid[data-place="left"] { z-index: 1; transform: translate(calc(var(--w) * var(--spread) * -1), calc(var(--w) * 0.12)) rotate(-6deg) scale(0.88); filter: brightness(1.08) contrast(0.85); opacity: 0.9; cursor: pointer; }
+.polaroids .polaroid[data-place="right"] { z-index: 2; transform: translate(calc(var(--w) * var(--spread)), calc(var(--w) * 0.12)) rotate(6deg) scale(0.88); filter: brightness(1.08) contrast(0.85); opacity: 0.9; cursor: pointer; }
+.polaroids .polaroid[data-place="hidden"] { opacity: 0; pointer-events: none; }
+.deck-controls { display: flex; align-items: center; gap: var(--space-s); }
+.deck-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border: 1.5px solid var(--ink); border-radius: 100px; background: var(--bg); color: var(--ink); cursor: pointer; }
+.deck-btn:hover { background: var(--ink); color: var(--on-ink); }
+.deck-counter { min-width: 3rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { .polaroids .polaroid { transition: none; } }
+@media (min-width: 56rem) {
+  .polaroids { --w: min(16rem, 19vw, calc((100svh - 15rem) / 1.42)); --spread: 0.62; }
 }

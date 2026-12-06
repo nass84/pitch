@@ -203,6 +203,40 @@
     } catch (error) { /* private browsing: it just will not be remembered */ }
   }
 
+  /* The front page Polaroids as a deck: one card in front (Gannon to start), the other two
+     tucked behind either side. The arrows, or clicking a card behind, bring the next one forward. */
+  function setUpDeck(row) {
+    var cards = Array.prototype.slice.call(row.children);
+    var front = 0;
+    var counter = byId("deck-counter");
+    var places = ["front", "right", "left"];
+
+    function show() {
+      cards.forEach(function (card, index) {
+        var place = places[(index - front + cards.length) % cards.length] || "hidden";
+        card.setAttribute("data-place", place);
+        card.setAttribute("tabindex", place === "front" ? "0" : "-1");
+        card.setAttribute("aria-hidden", place === "front" ? "false" : "true");
+      });
+      counter.textContent = (front + 1) + " / " + cards.length;
+    }
+    function go(step) { front = (front + step + cards.length) % cards.length; show(); }
+
+    cards.forEach(function (card, index) {
+      card.addEventListener("click", function (event) {
+        if (card.getAttribute("data-place") === "front") return; // the front card opens the profile
+        event.preventDefault();
+        front = index;
+        show();
+      });
+    });
+    byId("deck-prev").appendChild(icon("prev"));
+    byId("deck-next").appendChild(icon("next"));
+    byId("deck-prev").addEventListener("click", function () { go(-1); });
+    byId("deck-next").addEventListener("click", function () { go(1); });
+    show();
+  }
+
   /* Shrinks the big name until it fits its column on one line. Wide letters such as M and W
      take more room than the CSS estimate, so this measures the real width once the font is in. */
   function fitName(mark) {
@@ -219,16 +253,13 @@
     window.addEventListener("resize", fit);
   }
 
-  /* Fan positions: the first pitch (Gannon) goes at the front, the next two behind it. */
-  var FAN = [2, 0, 1];
-
   function polaroid(pitch, index) {
     var picture = pitch.photos.length
       ? el("img", { src: sized(pitch.photos[0], 480, 600), alt: "Photo of " + pitch.name, loading: "lazy" })
       : el("div", { class: "placeholder", text: "Photo" });
     var children = [picture, el("strong", { text: pitch.name + ", " + ageOf(pitch) })];
     if (pitch.quote) children.push(el("span", { class: "small", text: "“" + pitch.quote + "” — " + pitch.pitcher }));
-    return el("a", { class: "polaroid tilt-" + FAN[index % 3], href: withId("profile.html", pitch.id) }, children);
+    return el("a", { class: "polaroid", href: withId("profile.html", pitch.id) }, children);
   }
 
   function renderLanding() {
@@ -279,6 +310,7 @@
 
     var row = byId("polaroids");
     pitches.filter(function (p) { return !p.taken; }).slice(0, 3).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
+    setUpDeck(row);
 
     /* The name box only appears once they have said who they are looking for. */
     form.querySelectorAll('input[name="who"]').forEach(function (radio) {
