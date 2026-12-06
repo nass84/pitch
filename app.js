@@ -203,6 +203,22 @@
     } catch (error) { /* private browsing: it just will not be remembered */ }
   }
 
+  /* Shrinks the big name until it fits its column on one line. Wide letters such as M and W
+     take more room than the CSS estimate, so this measures the real width once the font is in. */
+  function fitName(mark) {
+    var name = mark.querySelector(".wordmark-name");
+    function fit() {
+      mark.style.removeProperty("--fs");
+      var column = mark.closest(".landing-text") || mark.parentElement;
+      var room = column.clientWidth;
+      var used = name.getBoundingClientRect().width;
+      if (used > room) mark.style.setProperty("--fs", (parseFloat(getComputedStyle(name).fontSize) * room / used * 0.97) + "px");
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener("resize", fit);
+  }
+
   /* Fan positions: the first pitch (Gannon) goes at the front, the next two behind it. */
   var FAN = [2, 0, 1];
 
@@ -230,6 +246,7 @@
       mark.className = "wordmark big fit";
       mark.style.setProperty("--n", String(visitor.name.length + 1)); // letters plus the question mark, so the tiles shrink to keep it on one line
       hero.appendChild(el("h1", { "aria-label": "Have you met " + visitor.name + "?" }, [mark]));
+      fitName(mark);
       document.title = "Have you met " + visitor.name + "?";
 
       var actions = byId("landing-actions");

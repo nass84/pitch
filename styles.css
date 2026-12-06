@@ -425,7 +425,7 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
    three Polaroids on the right placed so no card covers another's caption, Gannon in front.
    Every size is the mock-up's value, scaled down by screen height (svh) on shorter screens,
    so the whole thing fits without scrolling. */
-.landing-text { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); }
+.landing-text { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); width: 100%; min-width: 0; }
 @media (min-width: 56rem) {
   main.wrap:has(.landing) { padding-top: 0; }
   .landing { display: grid; grid-template-columns: minmax(0, 1fr) min(30rem, 40vw); gap: min(3.5rem, 4vw); align-items: center; max-width: 75rem; width: 100%; margin: 0 auto; min-height: calc(100svh - 5.75rem); padding: min(2.5rem, 4svh) 0; text-align: left; }
@@ -440,14 +440,15 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .landing-text > .small { margin-top: min(1.5rem, 2.6svh); }
   .landing-text > .small .link-btn { color: var(--ink-soft); text-underline-offset: 3px; }
 
-  .polaroids { --h: min(43.75rem, calc(100svh - 9rem)); --w: calc(var(--h) * 0.3); position: relative; display: block; height: var(--h); padding: 0; }
-  .polaroids .polaroid { position: absolute; width: var(--w); padding: calc(var(--w) * 0.048) calc(var(--w) * 0.048) calc(var(--w) * 0.076); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
-  .polaroids .polaroid img { margin-bottom: calc(var(--w) * 0.048); }
-  .polaroids .polaroid strong { font-size: calc(var(--w) * 0.114); }
-  .polaroids .polaroid .small { font-size: max(0.6875rem, calc(var(--w) * 0.062)); }
-  .polaroids .tilt-0 { left: -0.625rem; top: 0; z-index: 1; transform: rotate(-4deg); }
-  .polaroids .tilt-1 { right: -0.625rem; top: 10%; z-index: 2; transform: rotate(3deg); }
-  .polaroids .tilt-2 { left: 25%; bottom: 0; z-index: 3; transform: rotate(-1.5deg); }
+  /* A tight stack: Gannon's card in front, the other two tucked behind and peeking out either side. */
+  .polaroids { --w: min(17rem, 22vw, calc((100svh - 13rem) / 1.5)); position: relative; display: block; height: calc(var(--w) * 1.6); padding: 0; }
+  .polaroids .polaroid { position: absolute; width: var(--w); padding: calc(var(--w) * 0.05) calc(var(--w) * 0.05) calc(var(--w) * 0.08); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
+  .polaroids .polaroid img { margin-bottom: calc(var(--w) * 0.05); }
+  .polaroids .polaroid strong { font-size: calc(var(--w) * 0.11); }
+  .polaroids .polaroid .small { font-size: max(0.6875rem, calc(var(--w) * 0.06)); }
+  .polaroids .tilt-2 { left: calc(50% - var(--w) / 2); top: 14%; z-index: 3; transform: rotate(-2deg); }
+  .polaroids .tilt-0 { left: calc(50% - var(--w) * 0.95); top: 0; z-index: 1; transform: rotate(-9deg); }
+  .polaroids .tilt-1 { left: calc(50% - var(--w) * 0.05); top: 4%; z-index: 2; transform: rotate(8deg); }
 }
 
 /* Front page heading in tall condensed poster letters (Anton), as in the home-6c mock-up:
