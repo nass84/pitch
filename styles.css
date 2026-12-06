@@ -374,13 +374,13 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 .pinboard .profile-friends { padding-bottom: var(--space-l); }
 .pinboard-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m); align-items: start; padding: var(--space-xs) var(--space-xs) 0; }
 .pinboard-col { display: flex; flex-direction: column; gap: var(--space-m); }
-.polaroid, .note { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; transform: rotate(var(--tilt, 0deg)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-.polaroid { padding: 0.75rem 0.75rem var(--space-s); background: var(--bg); }
-.polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 30%; background: var(--fill); filter: var(--media-filter); margin-bottom: var(--space-xs); }
+.pinboard-wall .polaroid, .note { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; transform: rotate(var(--tilt, 0deg)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+.pinboard-wall .polaroid { width: auto; padding: 0.75rem 0.75rem var(--space-s); background: var(--bg); }
+.pinboard-wall .polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 30%; background: var(--fill); filter: var(--media-filter); margin-bottom: var(--space-xs); }
 .note { padding: var(--space-m) var(--space-m) var(--space-s); background: var(--fill); }
 .pin { position: absolute; top: -0.4rem; left: 50%; width: 0.8rem; height: 0.8rem; margin-left: -0.4rem; border-radius: 50%; background: var(--ink); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
-.polaroid blockquote, .note blockquote { margin: 0; font-size: 1.25rem; line-height: 1.35; }
-.polaroid figcaption, .note figcaption { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.pinboard-wall .polaroid blockquote, .note blockquote { margin: 0; font-size: 1.25rem; line-height: 1.35; }
+.pinboard-wall .polaroid figcaption, .note figcaption { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
 @media (max-width: 56rem) {
   .pinboard-wall { grid-template-columns: minmax(0, 1fr); }
 }

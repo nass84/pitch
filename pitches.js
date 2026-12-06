@@ -5,7 +5,7 @@
    born:       the year they were born. The site works out their age from it.
    gender:     "man", "woman" or "non-binary"
    lookingFor: any of "men", "women", "non-binary", or ["everyone"]
-   slides:     how many slide images are in pitches/<id>/ (slide-01.png, slide-02.png ...).
+   slides:     how many slide images are in pitches/<id>/ (slide-01.jpg, slide-02.jpg ...), plus a small slide-01-thumb.jpg for each.
                Leave at 0 to show a grey box.
    mediaType:  "slides" or "video"
    length:     how long a video pitch is, such as "2:14" (shown on the Pitches page)

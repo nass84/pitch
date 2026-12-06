@@ -71,13 +71,20 @@
     return formatted.replace(",", "");
   }
 
-  function slideSrc(pitch, number) {
-    return "pitches/" + pitch.id + "/slide-" + String(number).padStart(2, "0") + ".png";
+  function slideSrc(pitch, number, thumb) {
+    return "pitches/" + pitch.id + "/slide-" + String(number).padStart(2, "0") + (thumb ? "-thumb" : "") + ".jpg";
+  }
+
+  /* Asks Unsplash for a photo at the size it is shown, in WebP or AVIF where the browser takes it.
+     Local photos are already sized, so they pass through unchanged. */
+  function sized(src, width, height) {
+    if (!/^https:\/\/images\.unsplash\.com\//.test(src)) return src;
+    return src.split("?")[0] + "?w=" + width + "&h=" + height + "&fit=crop&crop=faces&auto=format&q=70";
   }
 
   /* The picture at the top of a card: their first photo, then the first slide, then a grey box. */
   function cover(pitch) {
-    if (pitch.photos.length) return el("img", { class: "media-img card-photo", src: pitch.photos[0], alt: "Photo of " + pitch.name, loading: "lazy" });
+    if (pitch.photos.length) return el("img", { class: "media-img card-photo", src: sized(pitch.photos[0], 480, 600), alt: "Photo of " + pitch.name, loading: "lazy" });
     if (pitch.slides) return el("img", { class: "media-img", src: slideSrc(pitch, 1), alt: "First slide of the pitch for " + pitch.name });
     var label = pitch.mediaType === "slides" ? "▶  Pitch slides" : "▶  Video of the pitch";
     return el("div", { class: "placeholder media", text: label });
@@ -198,7 +205,7 @@
 
   function polaroid(pitch, index) {
     var picture = pitch.photos.length
-      ? el("img", { src: pitch.photos[0], alt: "Photo of " + pitch.name, loading: "lazy" })
+      ? el("img", { src: sized(pitch.photos[0], 480, 600), alt: "Photo of " + pitch.name, loading: "lazy" })
       : el("div", { class: "placeholder", text: "Photo" });
     var children = [picture, el("strong", { text: pitch.name + ", " + ageOf(pitch) })];
     if (pitch.quote) children.push(el("span", { class: "small", text: "“" + pitch.quote + "” — " + pitch.pitcher }));
@@ -576,7 +583,7 @@
       for (var n = first; n < first + THUMBS && n <= pitch.slides; n++) {
         (function (slide) {
           var thumb = el("button", { type: "button", class: "viewer-thumb" + (slide === current ? " current" : ""), "aria-label": "Show slide " + slide }, [
-            el("img", { src: slideSrc(pitch, slide), alt: "", loading: "lazy" })
+            el("img", { src: slideSrc(pitch, slide, true), alt: "", loading: "lazy" })
           ]);
           if (slide === current) thumb.setAttribute("aria-current", "true");
           thumb.addEventListener("click", function () { go(slide); });
@@ -594,6 +601,7 @@
       prev.disabled = current === 1;
       nextButton.disabled = current === pitch.slides;
       paintThumbs();
+      if (current < pitch.slides) new Image().src = slideSrc(pitch, current + 1);
     }
     prev.addEventListener("click", function () { go(current - 1); });
     nextButton.addEventListener("click", function () { go(current + 1); });
@@ -678,7 +686,7 @@
     // The photos go in a row of three under the write-up.
     var photos = byId("photos");
     (pitch.photos.length ? pitch.photos : [null, null, null]).forEach(function (src) {
-      photos.appendChild(src ? el("img", { src: src, alt: "Photo of " + pitch.name, loading: "lazy" }) : el("div", { class: "placeholder", text: "Photo" }));
+      photos.appendChild(src ? el("img", { src: sized(src, 800, 1000), alt: "Photo of " + pitch.name, loading: "lazy" }) : el("div", { class: "placeholder", text: "Photo" }));
     });
     stickyShadow(document.querySelector(".profile-bar"));
 
