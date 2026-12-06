@@ -403,3 +403,25 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .pinboard-col:nth-child(n) { padding-top: 0; }
   .profile-friends #is-this-you { align-self: flex-start; }
 }
+
+/* Front page on shorter laptop screens: everything scales with the screen height so the
+   heading, buttons and Polaroids all fit without scrolling. */
+@media (min-width: 56rem) and (max-height: 60rem) {
+  main.wrap:has(.landing) { padding-top: var(--space-s); }
+  .landing { gap: 2svh; padding-top: 2svh; }
+  .wordmark.big .wordmark-top { font-size: 4svh; margin-bottom: 1.2svh; }
+  .wordmark.big .wordmark-name { font-size: 7.5svh; gap: 0.8svh; }
+  .wordmark.big .tile { width: 9svh; height: 10.5svh; }
+  .wordmark.big .mark { font-size: 11svh; }
+  .wordmark.big.long .wordmark-name { font-size: 5svh; gap: 0.6svh; }
+  .wordmark.big.long .tile { width: 6svh; height: 7svh; }
+  .wordmark.big.long .mark { font-size: 7.5svh; }
+  .landing-lead { max-width: 40rem; font-size: max(0.9375rem, 2.8svh); gap: 0.6svh; }
+  .landing-lead-big { font-size: max(1.125rem, 3.6svh); }
+  .landing-actions .btn { padding-top: 1.5svh; padding-bottom: 1.5svh; }
+  .polaroids { gap: 2.5rem; padding: 0.5svh 0 2svh; }
+  .polaroid { width: 21svh; padding: 1.2svh 1.2svh 1.8svh; gap: 0.3svh; }
+  .polaroid strong { font-size: max(1rem, 2.8svh); }
+  .polaroid .small { font-size: max(0.6875rem, 1.8svh); }
+  .tilt-1 { transform: rotate(2deg) translateY(1.2svh); }
+}
