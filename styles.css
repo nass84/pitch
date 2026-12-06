@@ -471,10 +471,11 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 .deck-controls { display: flex; align-items: center; gap: var(--space-s); }
 .deck-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border: 1.5px solid var(--ink); border-radius: 100px; background: var(--bg); color: var(--ink); cursor: pointer; }
 .deck-btn:hover { background: var(--ink); color: var(--on-ink); }
-.deck-counter { min-width: 3rem; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { .polaroids .polaroid { transition: none; } }
 @media (min-width: 56rem) {
   .polaroids { --w: min(16rem, 19vw, calc((100svh - 15rem) / 1.42)); --spread: 0.62; }
   /* Sit the deck a little lower than centre, so it does not crowd the big name letters. */
   .landing .deck { position: relative; top: min(3.5rem, 7.5svh); }
 }
+/* Every card in the deck is the same height: quotes stop at two lines. */
+.polaroids .polaroid .small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: 2.9em; }

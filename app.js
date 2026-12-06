@@ -203,22 +203,20 @@
     } catch (error) { /* private browsing: it just will not be remembered */ }
   }
 
-  /* The front page Polaroids as a deck: one card in front (Gannon to start), the other two
-     tucked behind either side. The arrows, or clicking a card behind, bring the next one forward. */
+  /* The front page Polaroids as a deck of everyone who is single: one card in front (Gannon to
+     start), the next and previous tucked behind either side, the rest hidden. The arrows, or clicking a card behind, bring the next one forward. */
   function setUpDeck(row) {
     var cards = Array.prototype.slice.call(row.children);
     var front = 0;
-    var counter = byId("deck-counter");
-    var places = ["front", "right", "left"];
 
     function show() {
       cards.forEach(function (card, index) {
-        var place = places[(index - front + cards.length) % cards.length] || "hidden";
+        var offset = (index - front + cards.length) % cards.length;
+        var place = offset === 0 ? "front" : offset === 1 ? "right" : offset === cards.length - 1 ? "left" : "hidden";
         card.setAttribute("data-place", place);
         card.setAttribute("tabindex", place === "front" ? "0" : "-1");
         card.setAttribute("aria-hidden", place === "front" ? "false" : "true");
       });
-      counter.textContent = (front + 1) + " / " + cards.length;
     }
     function go(step) { front = (front + step + cards.length) % cards.length; show(); }
 
@@ -304,7 +302,7 @@
     }
 
     var row = byId("polaroids");
-    pitches.filter(function (p) { return !p.taken; }).slice(0, 3).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
+    pitches.filter(function (p) { return !p.taken; }).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
     setUpDeck(row);
 
     /* The name box only appears once they have said who they are looking for. */
