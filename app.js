@@ -113,12 +113,35 @@
     }
   }
 
+  /* Line icons drawn in the text colour, added to any element with data-icon="name". */
+  var ICONS = {
+    share: '<path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+    review: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    prev: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    next: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+
+  function icon(name) {
+    var wrap = document.createElement("span");
+    wrap.innerHTML = '<svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICONS[name] + "</svg>";
+    return wrap.firstChild;
+  }
+
+  function addIcons(root) {
+    (root || document).querySelectorAll("[data-icon]").forEach(function (node) {
+      if (ICONS[node.getAttribute("data-icon")] && !node.querySelector(".icon")) node.insertBefore(icon(node.getAttribute("data-icon")), node.firstChild);
+    });
+  }
+
   /* A plain "Share" link: the phone's share sheet where there is one, otherwise it copies the address. */
   function shareLink(button, title) {
     if (!button) return;
     var url = window.location.href.split("#")[0];
-    var label = button.textContent;
-    var say = function (text) { button.textContent = text; window.setTimeout(function () { button.textContent = label; }, 2000); };
+    var label = button.lastChild;
+    var original = label.textContent;
+    var say = function (text) { label.textContent = text; window.setTimeout(function () { label.textContent = original; }, 2000); };
     button.addEventListener("click", function () {
       if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say("Link copied"); }, function () { say("Copy the address bar"); });
@@ -525,8 +548,8 @@
   function slideViewer(pitch, counter) {
     var current = 1;
     var image = el("img", { class: "viewer-img", src: slideSrc(pitch, 1), alt: "" });
-    var prev = el("button", { type: "button", class: "viewer-btn", text: "\u2190 Prev" });
-    var nextButton = el("button", { type: "button", class: "viewer-btn", text: "Next \u2192" });
+    var prev = el("button", { type: "button", class: "viewer-btn", "aria-label": "Previous slide" }, [icon("prev"), document.createTextNode("Prev")]);
+    var nextButton = el("button", { type: "button", class: "viewer-btn", "aria-label": "Next slide" }, [document.createTextNode("Next"), icon("next")]);
     var strip = el("div", { class: "viewer-thumbs" });
 
     function go(slide) { current = Math.min(pitch.slides, Math.max(1, slide)); paint(); }
@@ -604,7 +627,9 @@
     byId("why-title").textContent = "Why " + pitch.pitcher + " thinks " + words.hes + " a catch";
     byId("reviews-title").textContent = "What " + words.his + " friends say";
 
+    addIcons();
     shareLink(byId("share-link"), "Have you met " + pitch.name + "?");
+    if (pitch.taken) byId("share-link").hidden = true;
 
     var why = byId("why");
     pitch.why.forEach(function (text) { why.appendChild(el("p", { text: text })); });

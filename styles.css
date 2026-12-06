@@ -346,7 +346,17 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 @media (max-width: 36rem) {
   .viewer-thumbs { display: none; }
   .profile-actions .btn:not(.secondary) { order: -1; }
-  #share-link { order: 1; margin: 0 auto; }
   .profile-top { gap: var(--space-xs); }
   .profile-heading h1 { font-size: 2rem; }
+}
+
+/* Icons sit before the words in a button, in the button's text colour. */
+.icon { flex: none; vertical-align: -0.2em; }
+.btn .icon, .viewer-btn .icon { margin-right: 0.4em; }
+.viewer-btn .icon:last-child { margin-right: 0; margin-left: 0.4em; }
+.viewer-btn { display: inline-flex; align-items: center; }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8125rem; }
+.profile-heading-side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-xs); }
+@media (max-width: 56rem) {
+  .profile-heading-side { flex-direction: row-reverse; align-items: center; justify-content: space-between; width: 100%; }
 }

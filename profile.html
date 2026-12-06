@@ -14,7 +14,10 @@
     <div class="taken-banner" id="taken-banner" hidden><strong>Too late, <span data-name></span> is taken</strong><span>They have met someone, so you cannot apply to date them or leave a review.</span></div>
     <div class="profile-heading">
       <h1 class="script" id="title"></h1>
-      <p class="small profile-pitch-meta"><span id="pitch-summary"></span><br><span id="slide-counter" aria-live="polite"></span></p>
+      <div class="profile-heading-side">
+        <button type="button" class="btn secondary btn-sm" id="share-link" data-icon="share">Share profile</button>
+        <p class="small profile-pitch-meta"><span id="pitch-summary"></span><br><span id="slide-counter" aria-live="polite"></span></p>
+      </div>
     </div>
     <div class="viewer" id="media"></div>
   </section>
@@ -22,12 +25,11 @@
     <div class="wrap profile-bar-inner">
       <p class="meta" id="meta"></p>
       <div class="profile-actions" id="single-actions">
-        <button type="button" class="link-btn" id="share-link">Share</button>
-        <a class="btn secondary" href="review.html" data-pitch-link="review.html">I know&nbsp;<span data-name></span>, leave a review</a>
-        <a class="btn" href="apply.html" data-pitch-link="apply.html">Apply to date&nbsp;<span data-name></span></a>
+        <a class="btn secondary" href="review.html" data-pitch-link="review.html" data-icon="review">I know&nbsp;<span data-name></span>, leave a review</a>
+        <a class="btn" href="apply.html" data-pitch-link="apply.html" data-icon="heart">Apply to date&nbsp;<span data-name></span></a>
       </div>
       <div class="profile-actions" id="taken-actions" hidden>
-        <a class="btn secondary" href="pitches.html">See people who are still single</a>
+        <a class="btn secondary" href="pitches.html" data-icon="search">See people who are still single</a>
       </div>
     </div>
   </section>
