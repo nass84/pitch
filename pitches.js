@@ -23,11 +23,7 @@ window.PITCHES = [
     id: "gannon", quote: "Cooks a ridiculous curry", name: "Gannon", born: 1984, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 14,
     facts: ["No kids, but likes them", "Great with dogs", "Loves to travel", "Festivals and gigs", "Takes a good photo", "Has all his own teeth"],
-    why: [
-      "Gannon and I have been friends since at least 2010, and I have been his wing woman for most of that time. I even came up with a dating app because of him.",
-      "He's fun: always up for a festival or a gig, and he will dance. He's kind: when a mate snapped his shin, Gannon went to hospital with him and stayed until his wife arrived. He's generous: he shaved his head for charity, and he buys the best Secret Santa presents going.",
-      "No kids, but he's great with them, and with dogs. He loves to travel, knows a fair bit of Japanese, takes a very good photo and reads actual books. He's a feminist and an LGBTQ+ ally. He is also employed, has hair, and has all his own teeth."
-    ],
+    why: ["I’ve been Gannon’s wing woman since at least 2010. That’s a long time in the job and I’m still waiting on my promotion. I even came up with a whole dating app because of him. That’s dedication.", "He’s fun. Festival? He’s in. Gig? He’s in. Will he dance? Yes, and nobody can stop him.", "He’s kind. When a mate snapped his shin, Gannon went to hospital with him and stayed until his wife got there. Proper friend behaviour.", "He’s generous. He shaved his head for charity. Don’t panic, it grew back.", "No kids, but he’s brilliant with them. He’s brilliant with dogs too, and that’s the real test.", "He reads actual books, with pages. He’s a feminist, an LGBTQ+ ally and he’s employed. He has hair (see above) and all his own teeth. Honestly, what more do you want?"],
     photos: ["pitches/gannon/photo-1.jpg", "pitches/gannon/photo-2.jpg", "pitches/gannon/photo-3.jpg"],
     reviews: [
       { name: "Amy", how: "Friend", text: "Easiest, loudest laugh I know. Buys really great presents too: he's had me twice for Secret Santa and has always done an excellent job.", photo: "pitches/gannon/review-1.jpg" },

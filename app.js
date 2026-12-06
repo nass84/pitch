@@ -560,8 +560,9 @@
   var THUMBS = 5;
 
   /* The big dark viewer, with Prev and Next on the slide and a strip of thumbnails beside it. */
-  function slideViewer(pitch, counter) {
+  function slideViewer(pitch) {
     var current = 1;
+    var counter = el("span", { class: "viewer-count", "aria-live": "polite" });
     var image = el("img", { class: "viewer-img", src: slideSrc(pitch, 1), alt: "" });
     var prev = el("button", { type: "button", class: "viewer-btn", "aria-label": "Previous slide" }, [icon("prev"), document.createTextNode("Prev")]);
     var nextButton = el("button", { type: "button", class: "viewer-btn", "aria-label": "Next slide" }, [document.createTextNode("Next"), icon("next")]);
@@ -598,7 +599,7 @@
     nextButton.addEventListener("click", function () { go(current + 1); });
     paint();
     return [
-      el("div", { class: "viewer-stage" }, [image, el("div", { class: "viewer-nav" }, [prev, nextButton])]),
+      el("div", { class: "viewer-stage" }, [image, el("div", { class: "viewer-nav" }, [prev, nextButton, counter])]),
       strip
     ];
   }
@@ -631,6 +632,14 @@
     columns.forEach(function (column) { if (column.children.length) host.appendChild(column); });
   }
 
+  /* The button bar sticks to the top of the screen; once it is stuck it gets a shadow so it stands off what scrolls under it. */
+  function stickyShadow(bar) {
+    if (!bar || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (entries) {
+      bar.classList.toggle("is-stuck", entries[0].intersectionRatio < 1 && entries[0].boundingClientRect.top <= 0);
+    }, { rootMargin: "-1px 0px 0px 0px", threshold: [1] }).observe(bar);
+  }
+
   /* "Have you met" with the name in a black block, as on the posters. */
   function profileTitle(pitch) {
     var title = byId("title");
@@ -647,9 +656,8 @@
     profileTitle(pitch);
 
     var media = byId("media");
-    var counter = byId("slide-counter");
     if (pitch.slides) {
-      slideViewer(pitch, counter).forEach(function (part) { media.appendChild(part); });
+      slideViewer(pitch).forEach(function (part) { media.appendChild(part); });
     } else {
       // No slides yet: show where the pitch video or slides will go.
       media.classList.add("no-thumbs");
@@ -667,12 +675,14 @@
     var why = byId("why");
     pitch.why.forEach(function (text) { why.appendChild(el("p", { text: text })); });
 
-    var photos = byId("photos");
-    if (pitch.photos.length) {
-      pitch.photos.forEach(function (src) { photos.appendChild(el("img", { src: src, alt: "Photo of " + pitch.name, loading: "lazy" })); });
-    } else {
-      for (var i = 0; i < 3; i++) photos.appendChild(el("div", { class: "placeholder", text: "Photo" }));
-    }
+    // The first photo sits beside the write-up as a portrait; the rest go in a row underneath.
+    var shots = pitch.photos.length ? pitch.photos : [null, null, null];
+    shots.forEach(function (src, index) {
+      var host = index === 0 ? byId("portrait") : byId("photos");
+      host.appendChild(src ? el("img", { src: src, alt: "Photo of " + pitch.name, loading: index ? "lazy" : "eager" }) : el("div", { class: "placeholder", text: "Photo" }));
+    });
+    byId("photos").hidden = shots.length < 2;
+    stickyShadow(document.querySelector(".profile-bar"));
 
     var reviews = byId("reviews");
     if (!pitch.reviews.length) {
