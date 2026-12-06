@@ -404,24 +404,30 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .profile-friends #is-this-you { align-self: flex-start; }
 }
 
-/* Front page on shorter laptop screens: everything scales with the screen height so the
-   heading, buttons and Polaroids all fit without scrolling. */
-@media (min-width: 56rem) and (max-height: 60rem) {
-  main.wrap:has(.landing) { padding-top: var(--space-s); }
-  .landing { gap: 2svh; padding-top: 2svh; }
-  .wordmark.big .wordmark-top { font-size: 4svh; margin-bottom: 1.2svh; }
-  .wordmark.big .wordmark-name { font-size: 7.5svh; gap: 0.8svh; }
-  .wordmark.big .tile { width: 9svh; height: 10.5svh; }
-  .wordmark.big .mark { font-size: 11svh; }
-  .wordmark.big.long .wordmark-name { font-size: 5svh; gap: 0.6svh; }
-  .wordmark.big.long .tile { width: 6svh; height: 7svh; }
-  .wordmark.big.long .mark { font-size: 7.5svh; }
-  .landing-lead { max-width: 40rem; font-size: max(0.9375rem, 2.8svh); gap: 0.6svh; }
-  .landing-lead-big { font-size: max(1.125rem, 3.6svh); }
-  .landing-actions .btn { padding-top: 1.5svh; padding-bottom: 1.5svh; }
-  .polaroids { gap: 2.5rem; padding: 0.5svh 0 2svh; }
-  .polaroid { width: 21svh; padding: 1.2svh 1.2svh 1.8svh; gap: 0.3svh; }
-  .polaroid strong { font-size: max(1rem, 2.8svh); }
-  .polaroid .small { font-size: max(0.6875rem, 1.8svh); }
-  .tilt-1 { transform: rotate(2deg) translateY(1.2svh); }
+}
+
+/* Front page, wider screens: the words on the left, three Polaroids fanned on the right
+   (Gannon at the back, top left), all on one screen. */
+.landing-text { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); }
+@media (min-width: 56rem) {
+  main.wrap:has(.landing) { padding-top: 0; }
+  .landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-l); min-height: calc(100svh - 5.75rem); padding: var(--space-m) 0; text-align: left; }
+  .landing-text { align-items: flex-start; gap: min(var(--space-m), 3svh); }
+  .landing .wordmark.big { align-items: flex-start; }
+  .landing .wordmark-name { justify-content: flex-start; }
+  .landing .wordmark.big .wordmark-top { font-size: min(1.75rem, 4svh); margin-bottom: 1svh; letter-spacing: 0.08em; }
+  .landing .wordmark.big .wordmark-name { font-size: min(4.5rem, 9svh); gap: 0.5rem; }
+  .landing .wordmark.big .tile { width: min(5.25rem, 10.5svh); height: min(7rem, 14svh); }
+  .landing .wordmark.big .mark { font-size: min(7rem, 14svh); }
+  .landing .wordmark.big.long .wordmark-name { font-size: min(3rem, 6svh); }
+  .landing .wordmark.big.long .tile { width: min(3.5rem, 7svh); height: min(4.75rem, 9.5svh); }
+  .landing .wordmark.big.long .mark { font-size: min(4.75rem, 9.5svh); }
+  .landing-lead { max-width: 32rem; font-size: max(1rem, min(1.125rem, 2.8svh)); }
+  .landing-lead-big { font-size: max(1.375rem, min(2.5rem, 5.5svh)); line-height: 1.15; }
+  .landing-actions { justify-content: flex-start; }
+  .polaroids { position: relative; display: block; width: 100%; height: min(36rem, 78svh); padding: 0; }
+  .polaroids .polaroid { position: absolute; width: min(20rem, 42%, 44svh); }
+  .polaroids .tilt-0 { top: 0; left: 5%; z-index: 1; transform: rotate(-3deg); }
+  .polaroids .tilt-1 { top: 22%; right: 0; z-index: 2; transform: rotate(3deg); }
+  .polaroids .tilt-2 { bottom: 0; left: 28%; z-index: 3; transform: rotate(-2deg); }
 }
