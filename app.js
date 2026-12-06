@@ -675,13 +675,11 @@
     var why = byId("why");
     pitch.why.forEach(function (text) { why.appendChild(el("p", { text: text })); });
 
-    // The first photo sits beside the write-up as a portrait; the rest go in a row underneath.
-    var shots = pitch.photos.length ? pitch.photos : [null, null, null];
-    shots.forEach(function (src, index) {
-      var host = index === 0 ? byId("portrait") : byId("photos");
-      host.appendChild(src ? el("img", { src: src, alt: "Photo of " + pitch.name, loading: index ? "lazy" : "eager" }) : el("div", { class: "placeholder", text: "Photo" }));
+    // The photos go in a row of three under the write-up.
+    var photos = byId("photos");
+    (pitch.photos.length ? pitch.photos : [null, null, null]).forEach(function (src) {
+      photos.appendChild(src ? el("img", { src: src, alt: "Photo of " + pitch.name, loading: "lazy" }) : el("div", { class: "placeholder", text: "Photo" }));
     });
-    byId("photos").hidden = shots.length < 2;
     stickyShadow(document.querySelector(".profile-bar"));
 
     var reviews = byId("reviews");
