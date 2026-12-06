@@ -263,11 +263,12 @@
 
   function renderLanding() {
     var modal = byId("welcome");
-    var form = byId("welcome-form");
+    var stepWho = byId("step-who");
+    var form = byId("step-name");
     var nameInput = byId("visitor-name");
     var nameField = byId("name-field");
-    var whoField = byId("who-field");
     var SKIPPED = { who: "me", name: "Gannon", skipped: true };
+    var who = "";
 
     function show(visitor) {
       var hero = byId("hero-wordmark");
@@ -288,12 +289,43 @@
         : "Not looking for " + visitor.name + "? Start again";
     }
 
+    /* Step 1 of the welcome pop-up: pick the "Me" or "A friend" card. */
     function ask() {
       form.reset();
-      nameField.hidden = true;
       nameField.classList.remove("invalid");
-      form.querySelectorAll(".error").forEach(function (node) { node.textContent = ""; });
+      nameField.querySelector(".error").textContent = "";
+      stepWho.hidden = false;
+      form.hidden = true;
       if (modal.showModal) modal.showModal(); else modal.setAttribute("open", "");
+    }
+
+    /* Step 2: the name, previewed in the big letters as they type. */
+    function askName(choice) {
+      who = choice;
+      var friend = who === "friend";
+      byId("name-kicker").textContent = "Step 2 of 2 \u00B7 " + (friend ? "A friend" : "You");
+      byId("name-title").textContent = friend ? "Lovely. What\u2019s their name?" : "Lovely. What\u2019s your name?";
+      byId("name-label").textContent = friend ? "Their first name" : "Your first name";
+      stepWho.hidden = true;
+      form.hidden = false;
+      previewName();
+      nameInput.focus();
+    }
+
+    function previewName() {
+      var typed = nameInput.value.trim();
+      var shown = typed || "Gannon";
+      var preview = byId("name-preview");
+      preview.textContent = "";
+      var slots = Math.max(6, typed.length + 1);
+      for (var i = 0; i < slots; i++) {
+        var letter = typed.charAt(i);
+        if (letter === " ") preview.appendChild(el("span", { class: "np-gap" }));
+        else if (letter) preview.appendChild(el("span", { class: "np-tile np-tile-" + (i % 6), text: letter.toUpperCase() }));
+        else preview.appendChild(el("span", { class: "np-empty" + (i === typed.length ? " np-next" : "") }));
+      }
+      preview.appendChild(el("span", { class: "np-mark", text: "?" }));
+      byId("name-go-text").textContent = "Have you met " + shown.charAt(0).toUpperCase() + shown.slice(1) + "?";
     }
 
     function finish(visitor) {
@@ -313,20 +345,17 @@
     pitches.filter(function (p) { return !p.taken; }).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
     setUpDeck(row);
 
-    /* The name box only appears once they have said who they are looking for. */
-    form.querySelectorAll('input[name="who"]').forEach(function (radio) {
-      radio.addEventListener("change", function () {
-        byId("name-label").textContent = radio.value === "friend" ? "Their first name" : "Your first name";
-        whoField.querySelector(".error").textContent = "";
-        nameField.hidden = false;
-        nameInput.focus();
-      });
+    stepWho.querySelectorAll("[data-who]").forEach(function (card) {
+      card.addEventListener("click", function () { askName(card.getAttribute("data-who")); });
+    });
+    byId("welcome-back").addEventListener("click", function () { form.hidden = true; stepWho.hidden = false; });
+    nameInput.addEventListener("input", function () {
+      nameField.classList.remove("invalid");
+      nameField.querySelector(".error").textContent = "";
+      previewName();
     });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var who = form.querySelector('input[name="who"]:checked');
-      whoField.querySelector(".error").textContent = who ? "" : "Choose who we are finding a date for.";
-      if (!who) return;
       var name = nameInput.value.trim().replace(/\s+/g, " ");
       var nameProblem = "";
       if (!name) nameProblem = "Add a first name to carry on.";
@@ -334,11 +363,14 @@
       nameField.classList.toggle("invalid", Boolean(nameProblem));
       nameField.querySelector(".error").textContent = nameProblem;
       if (nameProblem) return;
-      finish({ who: who.value, name: name.charAt(0).toUpperCase() + name.slice(1) });
+      finish({ who: who, name: name.charAt(0).toUpperCase() + name.slice(1) });
     });
     /* Skipping, or closing the pop-up with Escape, keeps the site's own name in the heading. */
     byId("skip").addEventListener("click", function () { finish(SKIPPED); });
+    byId("skip-name").addEventListener("click", function () { finish(SKIPPED); });
     modal.addEventListener("cancel", function () { saveVisitor(SKIPPED); show(SKIPPED); });
+    byId("welcome-logo").appendChild(wordmark("Gannon", "small"));
+    byId("name-go").appendChild(icon("arrow"));
     byId("start-again").addEventListener("click", ask);
 
     var known = readVisitor();

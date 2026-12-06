@@ -89,23 +89,43 @@
 <footer id="site-footer"></footer>
 
 <!-- Asked once, in a pop-up over the front page -->
-<dialog class="modal" id="welcome" aria-labelledby="welcome-title">
-  <form id="welcome-form" novalidate>
-    <p class="meta">Before we start</p>
-    <h2 id="welcome-title">Who are we finding a date for?</h2>
-    <fieldset class="field" id="who-field">
-      <legend class="visually-hidden">Who are we finding a date for?</legend>
-      <label class="choice"><input type="radio" name="who" value="me"><span><strong>Me</strong><span class="small">I am single and having a look.</span></span></label>
-      <label class="choice"><input type="radio" name="who" value="friend"><span><strong>A friend</strong><span class="small">I know someone brilliant who is still single.</span></span></label>
-      <span class="error" role="alert"></span>
-    </fieldset>
-    <div class="field" id="name-field" hidden>
-      <label for="visitor-name" id="name-label">Your first name</label>
-      <input type="text" id="visitor-name" name="visitor-name" maxlength="14" autocomplete="off">
+<dialog class="modal welcome" id="welcome" aria-labelledby="welcome-title">
+  <div class="welcome-logo" id="welcome-logo" aria-hidden="true"></div>
+
+  <section class="welcome-step" id="step-who">
+    <p class="welcome-kicker">Step 1 of 2</p>
+    <h2 class="script" id="welcome-title">Who are we finding a date for?</h2>
+    <p class="welcome-sub">Every profile here was written by a friend. Pick a card.</p>
+    <div class="who-cards">
+      <button type="button" class="who-card" data-who="me">
+        <span class="who-big">Me</span>
+        <strong>I&rsquo;m single and having a look.</strong>
+        <span class="who-text">Browse the pitches, read what people&rsquo;s friends say, and apply for a date if someone catches your eye.</span>
+        <span class="who-foot">Show me the pitches <span class="who-arrow" data-icon="arrow"></span></span>
+      </button>
+      <button type="button" class="who-card who-card-dark" data-who="friend">
+        <span class="who-big">A friend</span>
+        <strong>I know someone brilliant who&rsquo;s still single.</strong>
+        <span class="who-text">Make them a profile with slides or a video, say why they&rsquo;re a catch, and let their other friends back you up.</span>
+        <span class="who-foot">Start their pitch <span class="who-arrow" data-icon="arrow"></span></span>
+      </button>
+    </div>
+    <button type="button" class="link-btn welcome-skip" id="skip">Just here to look around</button>
+  </section>
+
+  <form class="welcome-step" id="step-name" hidden novalidate>
+    <button type="button" class="link-btn welcome-back" id="welcome-back">Back</button>
+    <p class="welcome-kicker" id="name-kicker">Step 2 of 2</p>
+    <h2 class="script" id="name-title">Lovely. What&rsquo;s their name?</h2>
+    <p class="welcome-sub">First name only. It goes on the front page in big letters.</p>
+    <div class="name-preview" id="name-preview" aria-hidden="true"></div>
+    <div class="field name-field" id="name-field">
+      <label class="visually-hidden" for="visitor-name" id="name-label">Their first name</label>
+      <input class="name-input" type="text" id="visitor-name" name="visitor-name" maxlength="14" autocomplete="off" placeholder="Gannon">
       <span class="error" role="alert"></span>
     </div>
-    <button class="btn block" type="submit" data-icon="arrow">Let's go</button>
-    <div class="center"><button type="button" class="link-btn" id="skip">Skip this</button></div>
+    <button class="btn" type="submit" id="name-go"><span id="name-go-text">Have you met Gannon?</span></button>
+    <button type="button" class="link-btn welcome-skip" id="skip-name">Skip this</button>
   </form>
 </dialog>
 
