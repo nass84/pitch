@@ -282,13 +282,8 @@
 
       var actions = byId("landing-actions");
       actions.textContent = "";
-      if (visitor.who === "friend") {
-        actions.appendChild(iconLink({ class: "btn", href: "pitch-your-friend.html?name=" + encodeURIComponent(visitor.name) }, "megaphone", "Pitch " + visitor.name));
-        actions.appendChild(iconLink({ class: "btn secondary", href: "pitches.html" }, "eye", "Browse the pitches"));
-      } else {
-        actions.appendChild(iconLink({ class: "btn", href: "pitches.html" }, "eye", "Browse the pitches"));
-        actions.appendChild(iconLink({ class: "btn secondary", href: "pitch-your-friend.html" }, "megaphone", "Pitch your friend"));
-      }
+      // One way forward from the front page: browsing the pitches.
+      actions.appendChild(iconLink({ class: "btn", href: "pitches.html" }, "eye", "Browse the pitches"));
       byId("start-again").textContent = visitor.skipped
         ? "Looking for yourself or a friend? Tell us and we will put their name up here"
         : "Not looking for " + visitor.name + "? Start again";
