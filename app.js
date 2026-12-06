@@ -603,11 +603,32 @@
     ];
   }
 
-  function reviewCard(review, pitch) {
-    return el("figure", { class: "quote-item" }, [
+  var TILTS = [-2, 1.5, -1, 2, -1.5, 1];
+
+  /* A review with a picture is a Polaroid; one without is a grey note with a pin. */
+  function reviewCard(review, pitch, index) {
+    var words = [
       el("blockquote", { class: "script", text: "\u201C" + review.text + "\u201D" }),
-      el("figcaption", { class: "small", text: review.name + " \u00B7 " + review.how })
-    ]);
+      el("figcaption", { text: review.name + " \u00B7 " + review.how })
+    ];
+    var card = review.photo
+      ? el("figure", { class: "polaroid" }, [el("img", { src: review.photo, alt: review.name + "'s picture with " + pitch.name, loading: "lazy" })].concat(words))
+      : el("figure", { class: "note" }, [el("span", { class: "pin", "aria-hidden": "true" })].concat(words));
+    card.style.setProperty("--tilt", TILTS[index % TILTS.length] + "deg");
+    return card;
+  }
+
+  /* Deals the reviews into three columns, each into whichever column is shortest so far.
+     A Polaroid counts as three notes tall. */
+  function pinboard(host, pitch) {
+    var columns = [0, 1, 2].map(function () { return el("div", { class: "pinboard-col" }); });
+    var heights = [0, 0, 0];
+    pitch.reviews.forEach(function (review, index) {
+      var shortest = heights.indexOf(Math.min.apply(null, heights));
+      columns[shortest].appendChild(reviewCard(review, pitch, index));
+      heights[shortest] += review.photo ? 3 : 1;
+    });
+    columns.forEach(function (column) { if (column.children.length) host.appendChild(column); });
   }
 
   /* "Have you met" with the name in a black block, as on the posters. */
@@ -657,17 +678,7 @@
     if (!pitch.reviews.length) {
       reviews.appendChild(el("p", { class: "meta", text: pitch.taken ? "No reviews." : "No reviews yet. Know " + pitch.name + "? Be the first." }));
     }
-    pitch.reviews.forEach(function (review) { reviews.appendChild(reviewCard(review, pitch)); });
-
-    // Pictures friends added with their reviews go in a row above the quotes.
-    var reviewPhotos = byId("review-photos");
-    pitch.reviews.filter(function (review) { return review.photo; }).forEach(function (review) {
-      reviewPhotos.appendChild(el("figure", { class: "review-photo" }, [
-        el("img", { src: review.photo, alt: review.name + "'s picture with " + pitch.name, loading: "lazy" }),
-        el("figcaption", { class: "small", text: "From " + review.name })
-      ]));
-    });
-    reviewPhotos.hidden = !reviewPhotos.children.length;
+    pinboard(reviews, pitch);
 
     if (pitch.taken) {
       byId("taken-banner").hidden = false;

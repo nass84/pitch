@@ -322,14 +322,6 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 .profile-why { max-width: 46rem; }
 .profile-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-s); }
 .profile-photos img, .profile-photos .placeholder { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; border-radius: var(--radius-card); filter: var(--media-filter); }
-.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-s); }
-.review-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-s); }
-.review-photo { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; }
-.review-photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: center 30%; border-radius: var(--radius-card); background: var(--fill); filter: var(--media-filter); }
-.review-photo figcaption { color: var(--ink-soft); }
-.quote-item { display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; padding: var(--space-s); border: 1px solid var(--line-soft); border-radius: var(--radius-card); }
-.quote-item blockquote { margin: 0; font-size: 1.25rem; line-height: 1.4; }
-.quote-item figcaption { color: var(--ink-soft); }
 
 @media (max-width: 56rem) {
   .profile-heading { flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
@@ -341,7 +333,7 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
   .viewer-more { flex: 0 0 auto; }
   .profile-bar-inner { flex-direction: column; align-items: stretch; }
   .profile-actions .btn { flex: 1 1 100%; }
-  .profile-photos, .quotes, .review-photos { grid-template-columns: minmax(0, 1fr); }
+  .profile-photos { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Small phones: Apply comes first and the thumbnails go (Prev and Next still work), so Apply is on screen without scrolling. */
@@ -378,3 +370,19 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 .profile-hero .taken-banner strong span { color: inherit; }
 .profile-hero + .profile-bar { border-top: 0; }
 .profile-hero .viewer-empty { background: rgba(255, 255, 255, 0.08); }
+
+/* "What their friends say" as a pinboard: pictures as tilted Polaroids, words-only reviews as pinned grey notes. */
+.pinboard { background: var(--panel); }
+.pinboard .profile-friends { padding-bottom: var(--space-l); }
+.pinboard-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-m); align-items: start; padding: var(--space-xs) var(--space-xs) 0; }
+.pinboard-col { display: flex; flex-direction: column; gap: var(--space-m); }
+.polaroid, .note { position: relative; display: flex; flex-direction: column; gap: var(--space-xs); margin: 0; transform: rotate(var(--tilt, 0deg)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+.polaroid { padding: 0.75rem 0.75rem var(--space-s); background: var(--bg); }
+.polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 30%; background: var(--fill); filter: var(--media-filter); margin-bottom: var(--space-xs); }
+.note { padding: var(--space-m) var(--space-m) var(--space-s); background: var(--fill); }
+.pin { position: absolute; top: -0.4rem; left: 50%; width: 0.8rem; height: 0.8rem; margin-left: -0.4rem; border-radius: 50%; background: var(--ink); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
+.polaroid blockquote, .note blockquote { margin: 0; font-size: 1.25rem; line-height: 1.35; }
+.polaroid figcaption, .note figcaption { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+@media (max-width: 56rem) {
+  .pinboard-wall { grid-template-columns: minmax(0, 1fr); }
+}
