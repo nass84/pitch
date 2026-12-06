@@ -630,12 +630,10 @@
     var counter = byId("slide-counter");
     if (pitch.slides) {
       slideViewer(pitch, counter).forEach(function (part) { media.appendChild(part); });
-      byId("pitch-summary").textContent = pitch.pitcher + "'s pitch \u00B7 " + plural(pitch.slides, "slide", "slides");
     } else {
       // No slides yet: show where the pitch video or slides will go.
       media.classList.add("no-thumbs");
       media.appendChild(el("div", { class: "viewer-stage viewer-empty", text: pitch.mediaType === "slides" ? "\u25B6  Pitch slides" : "\u25B6  Video of the pitch" }));
-      byId("pitch-summary").textContent = pitch.pitcher + "'s pitch" + (pitch.length ? " \u00B7 " + pitch.length + " video" : "");
     }
 
     byId("meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch), plural(pitch.reviews.length, "friend review", "friend reviews")].join(" \u00B7 ");

@@ -299,7 +299,6 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 .profile-top { display: flex; flex-direction: column; gap: var(--space-s); padding-bottom: var(--space-m); }
 .profile-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-m); }
 .profile-heading h1 { font-size: 3rem; line-height: 1.1; }
-.profile-pitch-meta { text-align: right; color: var(--ink-soft); white-space: nowrap; }
 .name-block { display: inline-block; margin: 0 0.15em; padding: 0.02em 0.25em; background: var(--ink); color: var(--on-ink); font-family: var(--font-letters); font-style: normal; font-weight: 900; font-size: 0.85em; letter-spacing: 0.02em; text-transform: uppercase; transform: rotate(-1.5deg); }
 .viewer { --chrome: 23rem; --stage-h: min(calc((100cqw - 7.25rem) * 9 / 16), calc(100svh - var(--chrome))); container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) 6.75rem; gap: var(--space-xs); }
 .viewer.no-thumbs { --stage-h: min(calc(100cqw * 9 / 16), calc(100svh - var(--chrome))); grid-template-columns: minmax(0, 1fr); }
@@ -333,7 +332,6 @@ fieldset > legend { float: left; width: 100%; margin: 0; padding: 0; }
 @media (max-width: 56rem) {
   .profile-heading { flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
   .profile-heading h1 { font-size: 2.25rem; }
-  .profile-pitch-meta { text-align: left; white-space: normal; }
   .viewer { --chrome: 34rem; --stage-h: min(calc(100cqw * 9 / 16), calc(100svh - var(--chrome))); grid-template-columns: minmax(0, 1fr); }
   .viewer-thumbs { max-height: none; }
   .viewer-thumbs { flex-direction: row; overflow-x: auto; align-items: center; }
