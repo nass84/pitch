@@ -1,33 +1,77 @@
-/* Have you met Gannon? Grey-box styles for testing.
-   Every colour, font and radius lives in this first block, so the real
-   look can be added later without touching the pages. */
+/* Have you met Gannon? Design tokens v1 (gannon-tokens.css).
+   Every colour, font and radius lives in this first block. The older names
+   below the brand tokens point at them, so the pages pick up the brand. */
 :root {
-  --ink: #222222;
-  --ink-soft: #4d4d4d;
-  --muted: #6b6b6b;
-  --line: #a8a8a8;
-  --line-soft: #d6d6d6;
-  --fill: #dedede;
-  --panel: #f0f0f0;
-  --bar: #e6e6e6;
-  --bg: #ffffff;
-  --on-ink: #ffffff;
-  --on-ink-soft: #d9d9d9;
-  --error: #a32020;
-  --radius-pill: 100px;
-  --radius-card: 8px;
-  --radius-input: 6px;
-  /* Spacing: use these steps everywhere so gaps stay consistent */
-  --space-xs: 0.5rem;   /* inside a field: label, hint, box, error */
-  --space-s: 1rem;      /* between items in a group */
-  --space-m: 1.5rem;    /* between form fields and page blocks */
-  --space-l: 2.5rem;    /* between big page sections */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-letters: "Arial Rounded MT Bold", "Helvetica Rounded", "Arial Black", system-ui, sans-serif;
-  --font-hand: Georgia, "Times New Roman", serif;
-  --tile-0: #3d3d3d; --tile-1: #bdbdbd; --tile-2: #8c8c8c; --tile-3: #9a9a9a; --tile-4: #5a5a5a; --tile-5: #c8c8c8;
-  /* Photos and slides are shown in grey while testing. Set to none for colour. */
-  --media-filter: grayscale(1);
+  /* Brand: one tile colour per letter. Teal is the action colour; wine is
+     the question mark, used once per screen and for errors, never as a fill. */
+  --g-ink: #2b2b2b;
+  --g-navy: #2f4858;
+  --g-mustard: #f0b35a;
+  --g-sage: #6aab8c;
+  --g-coral: #e8694a;
+  --g-teal: #1f7a78;
+  --g-teal-hover: #19625f;
+  --g-butter: #f2cf6b;
+  --g-wine: #8e1b2a;
+  /* Soft tints carry chips and hover fills */
+  --g-navy-soft: #dde4e8;
+  --g-mustard-soft: #fbe9cf;
+  --g-sage-soft: #ddeee5;
+  --g-coral-soft: #fadcd3;
+  --g-teal-soft: #d2e6e5;
+  --g-butter-soft: #fbf1d2;
+  --g-wine-soft: #f1d6da;
+  /* Warm neutrals: paper, not screen grey */
+  --g-paper: #fdfcfa;
+  --g-paper-2: #f5f3ee;
+  --g-paper-3: #e9e6df;
+  --g-line: #e3dfd6;
+  --g-line-strong: #c9c4b8;
+  --g-text-3: #8c8a85;
+  --g-text-2: #5b5a57;
+  /* Type: Anton only inside a tile, Instrument Serif italic is the voice,
+     Space Grotesk does everything else, Space Mono for eyebrows. */
+  --g-font-tile: Anton, "Arial Black", sans-serif;
+  --g-font-serif: "Instrument Serif", Georgia, serif;
+  --g-font-sans: "Space Grotesk", system-ui, sans-serif;
+  --g-font-mono: "Space Mono", ui-monospace, monospace;
+  /* Shape, shadow and motion */
+  --g-r-sm: 4px;
+  --g-r-md: 8px;
+  --g-r-pill: 999px;
+  --g-r-tile: 14px 10px 16px 9px;
+  --g-shadow-card: 0 1px 2px rgba(43, 43, 43, 0.08), 0 4px 14px rgba(43, 43, 43, 0.08);
+  --g-shadow-polaroid: 0 6px 20px rgba(43, 43, 43, 0.18);
+  --g-shadow-pop: 0 20px 60px rgba(43, 43, 43, 0.28);
+  --g-ease: 250ms ease;
+
+  /* Older names, now pointing at the brand */
+  --ink: var(--g-ink);
+  --ink-soft: var(--g-text-2);
+  --muted: var(--g-text-2);
+  --line: var(--g-line-strong);
+  --line-soft: var(--g-line);
+  --fill: var(--g-paper-3);
+  --panel: var(--g-paper-2);
+  --bar: var(--g-navy);
+  --bg: var(--g-paper);
+  --on-ink: var(--g-paper);
+  --on-ink-soft: #d4d1ca;
+  --error: var(--g-wine);
+  --radius-pill: var(--g-r-pill);
+  --radius-card: var(--g-r-md);
+  --radius-input: var(--g-r-sm);
+  /* Spacing: 4px base. 1-4 inside components, 5-6 between, 7-9 between sections */
+  --space-xs: 0.5rem;   /* 8 */
+  --space-s: 1rem;      /* 16 */
+  --space-m: 1.5rem;    /* 24 */
+  --space-l: 2.5rem;    /* 40, the page gutter */
+  --font: var(--g-font-sans);
+  --font-letters: var(--g-font-tile);
+  --font-hand: var(--g-font-serif);
+  --tile-0: var(--g-navy); --tile-1: var(--g-mustard); --tile-2: var(--g-sage); --tile-3: var(--g-coral); --tile-4: var(--g-teal); --tile-5: var(--g-butter);
+  /* Photos and slides now show in colour */
+  --media-filter: none;
 }
 
 * { box-sizing: border-box; }
@@ -561,3 +605,92 @@ main.wrap:has(.home-events) + .footer { margin-top: 0; }
   .who-cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-s); }
   .who-card { min-height: 0; }
 }
+
+/* ============================================================
+   Gannon design system v1: brand layer.
+   Applies the tokens above to type, buttons, tiles, cards and bands.
+   ============================================================ */
+body { line-height: 1.5; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline-color: var(--g-teal); }
+::selection { background: var(--g-butter); color: var(--g-ink); }
+
+/* Type: the serif italic is the site's speaking voice */
+h1 { font-family: var(--g-font-serif); font-style: italic; font-weight: 400; font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1; letter-spacing: -0.01em; }
+h2 { font-family: var(--g-font-serif); font-style: italic; font-weight: 400; font-size: 1.75rem; line-height: 1.25; }
+h3, .card h2 { font-family: var(--g-font-sans); font-style: normal; font-weight: 500; }
+.card h2 { font-size: 1.25rem; line-height: 1.3; }
+.list-details h2 { font-weight: 400; font-size: 2.25rem; line-height: 1.05; }
+.side h1, .browse-filters h1 { font-size: 2.25rem; }
+.modal h2 { font-size: 2.25rem; line-height: 1.1; }
+.lead { color: var(--g-text-2); font-size: 1.25rem; line-height: 1.5; }
+.meta, .small { color: var(--g-text-2); font-size: 0.875rem; }
+.landing-lead { color: var(--g-text-2); }
+.landing-lead-big { font-weight: 500; }
+
+/* Eyebrows: mono, spaced capitals */
+.how-kicker, .welcome-kicker, .pinboard-wall .polaroid figcaption, .note figcaption { font-family: var(--g-font-mono); font-size: 0.75rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; color: var(--g-text-3); }
+.home-events .how-kicker { color: var(--g-butter); }
+
+/* Wordmark: Anton lives only in the tiles; the question mark is the wine accent */
+.wordmark { font-style: normal; }
+.wordmark-top { font-family: var(--g-font-sans); font-weight: 700; letter-spacing: 0.14em; }
+.wordmark .tile, .np-tile { font-family: var(--g-font-tile); font-weight: 400; color: var(--g-paper); border-radius: var(--g-r-tile); clip-path: none; }
+.tile-1, .tile-5, .np-tile-1, .np-tile-5 { color: var(--g-navy) !important; }
+.wordmark .mark, .landing .wordmark.big.fit .mark, .name-preview .mark { color: var(--g-wine); font-family: var(--g-font-tile); font-weight: 400; }
+.name-block { font-family: var(--g-font-tile); font-weight: 400; border-radius: var(--g-r-tile); }
+
+/* Buttons: teal action, ink outline for the second choice */
+.btn { border-color: var(--g-teal); border-radius: var(--g-r-pill); background: var(--g-teal); color: var(--g-paper); font-weight: 500; transition: background-color var(--g-ease), border-color var(--g-ease), color var(--g-ease); }
+.btn:hover { border-color: var(--g-teal-hover); background: var(--g-teal-hover); }
+.btn.secondary { border-color: var(--g-ink); background: transparent; color: var(--g-ink); }
+.btn.secondary:hover { background: var(--g-paper-2); }
+.btn.on-dark { border-color: var(--g-paper); background: var(--g-paper); color: var(--g-ink); }
+.btn.on-dark:hover { border-color: var(--g-paper-2); background: var(--g-paper-2); }
+.link-btn, .back { color: var(--g-teal); }
+.deck-btn { transition: background-color var(--g-ease), color var(--g-ease); }
+
+/* Chips: soft tints, small radius */
+.tag { border-radius: var(--g-r-sm); background: var(--g-mustard-soft); color: var(--g-ink); font-weight: 500; }
+.tag.dark { background: var(--g-coral-soft); color: var(--g-ink); }
+
+/* Cards and surfaces: white on paper, warm line and shadow */
+.card, .list-card, .event-card { border-color: var(--g-line); background: #fff; box-shadow: var(--g-shadow-card); }
+.how-card { border: 1px solid var(--g-line); background: #fff; box-shadow: var(--g-shadow-card); }
+.how-icon, .who-arrow { background: var(--g-teal); color: var(--g-paper); }
+.date-tile { background: var(--g-butter-soft); color: var(--g-navy); }
+.date-tile b { font-family: var(--g-font-tile); font-weight: 400; color: var(--g-navy); }
+.who-card { border-color: var(--g-ink); border-radius: var(--g-r-md); }
+.who-card:hover { box-shadow: var(--g-shadow-polaroid); }
+.who-card-dark { border-color: var(--g-navy); background: var(--g-navy); }
+.who-card-dark .who-arrow { background: var(--g-butter); color: var(--g-navy); }
+
+/* Polaroids and the pinboard */
+.polaroid, .pinboard-wall .polaroid { background: #fff; box-shadow: var(--g-shadow-polaroid); }
+.polaroids .polaroid { border-color: var(--g-line); box-shadow: var(--g-shadow-polaroid); }
+.note { background: var(--g-butter); box-shadow: var(--g-shadow-polaroid); }
+.note:nth-child(3n + 2) { background: var(--g-mustard-soft); }
+.note:nth-child(3n) { background: var(--g-sage-soft); }
+.pin { background: var(--g-coral); box-shadow: 0 2px 3px rgba(43, 43, 43, 0.3); }
+
+/* Forms */
+input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="date"], input[type="time"], textarea, .dropdown-btn { border-color: var(--g-line-strong); background: #fff; }
+input:focus, textarea:focus, .dropdown-btn:focus { border-color: var(--g-teal); outline: 2px solid var(--g-teal-soft); outline-offset: 0; }
+input[type="range"], .check input, .choice input { accent-color: var(--g-teal); }
+.choice:has(input:checked) { border-color: var(--g-teal); background: var(--g-teal-soft); }
+.upload { border-color: var(--g-line-strong); background: var(--g-paper-2); }
+.upload:hover { border-color: var(--g-teal); background: var(--g-teal-soft); }
+.dropdown-list { border-color: var(--g-line); box-shadow: var(--g-shadow-card); }
+.dropdown-list li.active, .dropdown-list li:hover { background: var(--g-teal-soft); }
+
+/* Bars and bands */
+.topbar { background: var(--g-paper-2); border-bottom: 1px solid var(--g-line); }
+.nav a[aria-current="page"] { text-decoration-color: var(--g-teal); text-decoration-thickness: 2px; }
+.footer { background: var(--g-navy); color: var(--g-paper); }
+.footer a { color: var(--g-paper); }
+.footer .small, .footer .meta { color: var(--on-ink-soft); }
+.viewer-thumb.current { border-color: var(--g-butter); }
+.profile-bar.is-stuck { box-shadow: var(--g-shadow-card); }
+
+/* Pop-ups */
+.modal { border-radius: var(--g-r-md); background: var(--g-paper); box-shadow: var(--g-shadow-pop); }
+.modal::backdrop { background: rgba(43, 43, 43, 0.6); }
