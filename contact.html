@@ -22,10 +22,11 @@
       <label class="check"><input type="radio" name="reason" value="take-down"> Please take down my profile or my review</label>
       <label class="check"><input type="radio" name="reason" value="report"> I want to report someone</label>
       <label class="check"><input type="radio" name="reason" value="no-reply"> I sent something and have not heard back</label>
+      <label class="check"><input type="radio" name="reason" value="event-near-me"> I want an event near me</label>
       <label class="check"><input type="radio" name="reason" value="other"> Something else</label>
       <span class="error" role="alert"></span>
     </fieldset>
-    <div class="field">
+    <div class="field" id="which-field">
       <label for="which">Which profile is it about? (optional)</label>
       <input type="text" id="which" name="which" placeholder="e.g. Gannon, 34">
     </div>
@@ -41,7 +42,7 @@
       <span class="error" role="alert"></span>
     </div>
     <div class="field" data-check data-required-message="Fill this in to carry on.">
-      <label for="what">Tell us what happened</label>
+      <label for="what" id="what-label">Tell us what happened</label>
       <span class="hint" id="what-hint">As much detail as you can.</span>
       <textarea id="what" name="what" aria-describedby="what-hint"></textarea>
       <span class="error" role="alert"></span>

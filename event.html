@@ -15,10 +15,14 @@
   <a class="back" href="events.html">All events</a>
   <div class="profile">
     <div class="profile-main">
-      <div class="placeholder media">Photo or poster for the night</div>
+      <div class="placeholder media" id="event-photo">Photo or poster for the night</div>
       <h1 id="event-name"></h1>
       <h2>What to expect</h2>
-      <p id="event-about"></p>
+      <div class="event-about" id="event-about"></div>
+      <section class="event-pitchers" id="event-pitchers" hidden aria-labelledby="pitchers-title">
+        <h2 id="pitchers-title">Key info for pitchers</h2>
+        <ul id="event-pitcher-info"></ul>
+      </section>
     </div>
     <aside class="side">
       <h2 id="event-date"></h2>
@@ -26,16 +30,13 @@
       <p id="event-venue"></p>
       <p id="event-tags"></p>
       <p class="info" id="event-past" hidden>This night has happened. <a href="events.html">See what is coming up</a>.</p>
-      <a class="btn block" id="event-pitch" href="events.html" target="_blank" rel="noopener" data-icon="megaphone">Pitch a pal at this event</a>
-      <a class="btn secondary block" id="event-watch" href="events.html" target="_blank" rel="noopener" data-icon="eye">Come and watch</a>
-      <p class="small" id="event-external">Both buttons open the organiser's own website in a new tab.</p>
-      <div class="share" id="share"></div>
-      <p class="small"><span id="event-organiser"></span> &middot; <a href="contact.html">Contact the organiser</a></p>
+      <a class="btn block" id="event-tickets" href="events.html" target="_blank" rel="noopener" data-icon="calendar">Buy tickets here</a>
+      <button type="button" class="btn secondary block" id="event-share" data-icon="share">Share this night</button>
+      <p class="small"><span id="event-organiser"></span> &middot; <a id="event-contact" href="contact.html">Contact the organiser</a></p>
     </aside>
   </div>
 </main>
 <footer id="site-footer"></footer>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.js"></script>
 <script src="pitches.js"></script>
 <script src="app.js"></script>
 </body>

@@ -16,8 +16,49 @@
     <a class="back" href="pitches.html">Back</a>
     <h1>Pitch your friend</h1>
     <div class="banner-dark" id="event-banner" hidden><strong id="event-banner-title"></strong><span id="event-banner-detail"></span></div>
-    <form data-thanks="pitch" novalidate>
-    <h2>About you</h2>
+    <section class="pitch-intro" id="pitch-intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">How it works</h2>
+      <video class="intro-video" src="video/pitch-your-friend.webm" poster="video/poster.jpg" controls playsinline preload="metadata" aria-describedby="intro-video-text"></video>
+      <p class="visually-hidden" id="intro-video-text">Make a short slide deck or video about your friend and paste the link. Add up to three photos. Tell us who they are and why they are a catch. Preview it and send it. A real person checks it, and we ask your friend for a yes. Then share it so their friends can add reviews.</p>
+      <div class="draft-found" id="draft-found" hidden>
+        <p><strong>You have a saved draft</strong> <span id="draft-found-when"></span></p>
+        <div class="draft-found-actions">
+          <button type="button" class="btn" id="draft-continue" data-icon="edit">Carry on with your draft</button>
+          <button type="button" class="link-btn" id="draft-discard">Start again</button>
+        </div>
+      </div>
+      <div class="intro-actions" id="start-pitch">
+        <a class="btn secondary" href="pitches.html" data-icon="eye">Browse pitches first</a>
+        <button type="button" class="btn" id="write-pitch">Write pitch <span data-icon="arrow"></span></button>
+      </div>
+    </section>
+    <form data-thanks="pitch" data-preview data-draft="hymg-pitch-draft" novalidate hidden>
+    <ol class="step-progress" id="step-progress" aria-label="Your progress"></ol>
+    <section class="form-step" data-step-title="Your pitch" hidden>
+    <h2 tabindex="-1">Your pitch</h2>
+    <p class="hint">Start with the fun part. Make a short slide deck or video about your friend, the kind you could stand up and present, then add it here.</p>
+    <div class="field" data-check data-required-message="Paste a link to your slides or video.">
+      <label for="pitch-link">Link to your slides or video</label>
+      <span class="hint" id="pitch-link-hint">A presentation link (Google Slides, Canva and so on) or a video on YouTube.</span>
+      <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Add at least one photo of your friend.">
+      <span class="legend" id="friend-photos-legend">Photos (up to 3)</span>
+      <label class="upload">
+        <input class="visually-hidden" type="file" id="friend-photos" name="friend-photos" accept="image/*" multiple aria-labelledby="friend-photos-legend">
+        <span data-upload-text>+ Add photos</span>
+      </label>
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="step-nav">
+      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
+      <button type="button" class="btn" data-step-next data-icon="next">Next: about you</button>
+    </div>
+    <p class="draft-status" data-draft-status role="status"></p>
+    </section>
+    <section class="form-step" data-step-title="About you" hidden>
+    <h2 tabindex="-1">About you</h2>
     <div class="field" data-check data-required-message="Fill this in to carry on.">
       <label for="your-name">Your name</label>
       <input type="text" id="your-name" name="your-name" placeholder="e.g. Becki">
@@ -29,7 +70,15 @@
       <input type="email" id="your-email" name="your-email" placeholder="name@email.com" aria-describedby="your-email-hint">
       <span class="error" role="alert"></span>
     </div>
-    <h2>About your friend</h2>
+    <div class="step-nav">
+      <button type="button" class="btn secondary" data-step-back data-icon="prev">Back</button>
+      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
+      <button type="button" class="btn" data-step-next data-icon="next">Next: about your friend</button>
+    </div>
+    <p class="draft-status" data-draft-status role="status"></p>
+    </section>
+    <section class="form-step" data-step-title="About your friend" hidden>
+    <h2 tabindex="-1">About your friend</h2>
     <div class="row">
     <div class="field" data-check data-required-message="Fill this in to carry on.">
       <label for="friend-name">Their first name</label>
@@ -90,43 +139,89 @@
       <input type="text" id="quote" name="quote" maxlength="50" placeholder="e.g. Will beat you at pub quiz" aria-describedby="quote-hint">
       <span class="error" role="alert"></span>
     </div>
-    <h2>The pitch</h2>
-    <div class="field" data-check data-required-message="Paste a link to your slides or video.">
-      <label for="pitch-link">Link to your slides or video</label>
-      <span class="hint" id="pitch-link-hint">A YouTube, Vimeo or Google Slides link.</span>
-      <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
-      <span class="error" role="alert"></span>
+    <div class="step-nav">
+      <button type="button" class="btn secondary" data-step-back data-icon="prev">Back</button>
+      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
+      <button type="button" class="btn" data-step-next data-icon="next">Next: sending it</button>
     </div>
-    <fieldset class="field" data-check data-required-message="Choose when it should go live.">
-      <legend class="legend">When should the pitch go live?</legend>
+    <p class="draft-status" data-draft-status role="status"></p>
+    </section>
+    <section class="form-step" data-step-title="Sending it" hidden>
+    <h2 tabindex="-1">Sending it to your friend</h2>
+    <fieldset class="field" data-check data-required-message="Choose when we should email your friend.">
+      <legend class="legend">When would you like us to email your friend your pitch so they can approve it?</legend>
       <div class="options">
-        <label class="check"><input type="radio" name="go-live" value="asap" checked> As soon as it is approved</label>
-        <label class="check"><input type="radio" name="go-live" value="after"> After a date</label>
+        <label class="check"><input type="radio" name="go-live" value="asap" checked> As soon as we have checked it</label>
+        <label class="check"><input type="radio" name="go-live" value="after"> On a date I choose</label>
       </div>
       <span class="error" role="alert"></span>
     </fieldset>
-    <div class="field" id="go-live-field" data-check data-required-message="Choose the date it can go live." hidden>
-      <label for="go-live-date">Go live after</label>
+    <div class="field" id="go-live-field" data-check data-required-message="Choose the date we should email them." hidden>
+      <label for="go-live-date">Email them on</label>
       <span class="hint" id="go-live-date-hint">Handy if you are pitching at an event first, or want it to be a surprise on their birthday.</span>
       <input type="date" id="go-live-date" name="go-live-date" aria-describedby="go-live-date-hint">
       <span class="error" role="alert"></span>
     </div>
-    <div class="field" data-check data-required-message="Add at least one photo of your friend.">
-      <span class="legend" id="friend-photos-legend">Photos (up to 3)</span>
-      <label class="upload">
-        <input class="visually-hidden" type="file" id="friend-photos" name="friend-photos" accept="image/*" multiple aria-labelledby="friend-photos-legend">
-        <span data-upload-text>+ Add photos</span>
-      </label>
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="field" data-check data-required-message="We can only publish a pitch if your friend has said yes.">
-      <label class="check"><input type="checkbox" name="consent"> My friend knows about this and has said yes</label>
-      <span class="error" role="alert"></span>
-    </div>
     <p class="info">Before it goes live we ask your friend for a quick selfie, and a real person checks the pitch.</p>
-    <button class="btn block" type="submit" data-icon="send">Send the pitch</button>
+    <div class="field" data-check data-required-message="Tick this to carry on.">
+      <label class="check"><input type="checkbox" name="consent"> I understand my friend will be asked for permission before this goes live</label>
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="step-nav">
+      <button type="button" class="btn secondary" data-step-back data-icon="prev">Back</button>
+      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
+      <button class="btn" type="submit" data-icon="eye">Preview the pitch</button>
+    </div>
+    <p class="draft-status" data-draft-status role="status"></p>
+    </section>
     </form>
   </div>
+  <section class="pitch-preview" id="pitch-preview" hidden aria-labelledby="preview-title">
+    <div class="preview-head">
+      <div class="stack-sm">
+        <p class="welcome-kicker">Preview</p>
+        <h1 id="preview-title" tabindex="-1">This is how it will look</h1>
+        <p class="lead">Check it over. You can still change anything before you send it.</p>
+      </div>
+      <div class="preview-actions">
+        <button type="button" class="btn secondary" data-preview-edit data-icon="edit">Edit</button>
+        <button type="button" class="btn" data-preview-send data-icon="send">Send the pitch</button>
+      </div>
+    </div>
+    <div class="preview-frame">
+      <section class="profile-hero">
+        <div class="profile-top">
+          <div class="profile-heading"><h1 class="script" id="pv-title"></h1></div>
+          <div class="viewer no-thumbs" id="pv-media"></div>
+        </div>
+      </section>
+      <section class="profile-bar">
+        <div class="profile-bar-inner"><p class="meta" id="pv-meta"></p></div>
+      </section>
+      <section class="profile-body">
+        <div class="profile-why">
+          <h2 class="script" id="pv-why-title"></h2>
+          <div class="stack-sm" id="pv-why"></div>
+        </div>
+        <div class="profile-photos" id="pv-photos"></div>
+      </section>
+      <section class="pinboard preview-reviews">
+        <h2 class="script" id="pv-reviews-title"></h2>
+        <p class="meta">Reviews from their friends show here once the pitch is live.</p>
+      </section>
+    </div>
+    <div class="preview-card">
+      <div class="stack-sm">
+        <h2>Their card</h2>
+        <p class="meta">This is how they show on the front page.</p>
+      </div>
+      <div id="pv-card"></div>
+    </div>
+    <div class="preview-actions preview-foot">
+      <button type="button" class="btn secondary" data-preview-edit data-icon="edit">Edit</button>
+      <button type="button" class="btn" data-preview-send data-icon="send">Send the pitch</button>
+    </div>
+  </section>
 </main>
 <footer id="site-footer"></footer>
 <script src="pitches.js"></script>

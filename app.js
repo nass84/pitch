@@ -48,6 +48,16 @@
       .sort(function (x, y) { return parseDate(x.date) - parseDate(y.date); });
   }
 
+  /* A friend's write-up: plain strings are paragraphs, { heading } starts a section
+     and { point } is a short subheading, such as "He's kind", over the paragraph after it. */
+  function writeUp(host, parts) {
+    parts.forEach(function (part) {
+      if (typeof part === "string") host.appendChild(el("p", { text: part }));
+      else if (part.heading) host.appendChild(el("h3", { class: "why-heading", text: part.heading }));
+      else if (part.point) host.appendChild(el("h4", { class: "why-point", text: part.point }));
+    });
+  }
+
   function withId(page, id) { return page + "?id=" + encodeURIComponent(id); }
 
   function lookingForText(pitch) {
@@ -96,28 +106,6 @@
     document.querySelectorAll("[data-pitch-link]").forEach(function (node) {
       node.setAttribute("href", withId(node.getAttribute("data-pitch-link"), pitch.id));
     });
-  }
-
-  /* A share link and QR code for the page you are on, made by the page itself. */
-  function shareBox(host, title) {
-    if (!host) return;
-    var url = window.location.href.split("#")[0];
-    var copy = el("button", { type: "button", class: "link-btn", text: "Copy link" });
-    copy.addEventListener("click", function () {
-      var done = function () { copy.textContent = "Copied"; window.setTimeout(function () { copy.textContent = "Copy link"; }, 2000); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { copy.textContent = "Copy it from the box"; });
-      else copy.textContent = "Copy it from the box";
-    });
-    host.appendChild(el("h3", { text: title }));
-    host.appendChild(el("div", { class: "link-row" }, [el("span", { text: url }), copy]));
-    if (window.QRCode && window.QRCode.toDataURL) {
-      window.QRCode.toDataURL(url, { margin: 1, width: 240 }).then(function (dataUrl) {
-        host.appendChild(el("div", { class: "review-who" }, [
-          el("img", { class: "qr", src: dataUrl, alt: "QR code for this page" }),
-          el("p", { class: "small", text: "Scan to open this page. Right-click the code to save it for slides or posters." })
-        ]));
-      }, function () {});
-    }
   }
 
   /* Line icons drawn in the text colour, added to any element with data-icon="name". */
@@ -261,6 +249,29 @@
     return el("a", { class: "polaroid", href: withId("profile.html", pitch.id) }, children);
   }
 
+  /* The "Next up" ticket on the front page: the date as tiles, then the night and how to book. */
+  function showTicket(event) {
+    var date = parseDate(event.date);
+    var tiles = byId("ticket-date");
+    (date.getDate() + date.toLocaleDateString("en-GB", { month: "short" }).toUpperCase()).split("").forEach(function (letter) {
+      tiles.appendChild(el("span", { text: letter }));
+    });
+    var page = withId("event.html", event.id);
+    byId("ticket-page").textContent = event.name;
+    byId("ticket-page").setAttribute("href", page);
+    byId("ticket-when").textContent = formatDate(event.date) + " \u00b7 " + (event.ends ? event.doors + " to " + event.ends : eventTimes(event));
+    byId("ticket-meta").textContent = [event.price, event.venue.split(",")[0]].filter(Boolean).join(" \u00b7 ");
+    var link = byId("ticket-link");
+    if (event.link) link.setAttribute("href", event.link);
+    else { link.removeAttribute("target"); link.setAttribute("href", page); }
+    byId("next-event").hidden = false;
+  }
+
+  /* "Doors 7pm, pitches from 7:30pm, finishes 9:30pm", from whatever times the night has. */
+  function eventTimes(event) {
+    return ["Doors " + event.doors, event.pitches && "pitches from " + event.pitches, event.ends && "finishes " + event.ends].filter(Boolean).join(", ");
+  }
+
   function renderLanding() {
     var modal = byId("welcome");
     var stepWho = byId("step-who");
@@ -282,9 +293,14 @@
 
       var actions = byId("landing-actions");
       actions.textContent = "";
-      // Browsing the pitches leads; pitching a friend sits beside it as the secondary choice.
-      actions.appendChild(iconLink({ class: "btn", href: "pitches.html" }, "eye", "Browse the pitches"));
-      actions.appendChild(iconLink({ class: "btn secondary", href: "pitch-your-friend.html" + (visitor.who === "friend" && !visitor.skipped ? "?name=" + encodeURIComponent(visitor.name) : "") }, "megaphone", "Pitch your friend"));
+      // The card they picked decides which button leads: "A friend" puts
+      // pitching first, "Me" (or skipping) puts browsing first.
+      var pitchingFriend = visitor.who === "friend" && !visitor.skipped;
+      var browse = iconLink({ class: "btn" + (pitchingFriend ? " secondary" : ""), href: "pitches.html" }, "eye", "Browse the pitches");
+      var pitch = iconLink({ class: "btn" + (pitchingFriend ? "" : " secondary"), href: "pitch-your-friend.html" + (pitchingFriend ? "?name=" + encodeURIComponent(visitor.name) : "") }, "megaphone", "Pitch your friend");
+      actions.appendChild(pitchingFriend ? pitch : browse);
+      actions.appendChild(pitchingFriend ? browse : pitch);
+
       byId("start-again").textContent = visitor.skipped
         ? "Looking for yourself or a friend? Tell us and we will put their name up here"
         : "Not looking for " + visitor.name + "? Start again";
@@ -335,12 +351,9 @@
       if (modal.open) modal.close();
     }
 
-    // The black "In real life" band names the next night, if there is one.
+    // The "In real life" band shows the next night as a ticket, if there is one.
     var next = upcomingEvents()[0];
-    if (next && byId("next-event")) {
-      byId("next-event").textContent = "Next: " + next.name + ", " + formatDate(next.date);
-      byId("next-event").hidden = false;
-    }
+    if (next && byId("next-event")) showTicket(next);
 
     var row = byId("polaroids");
     pitches.filter(function (p) { return !p.taken; }).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
@@ -708,7 +721,7 @@
       el("figcaption", { text: review.name + " \u00B7 " + review.how })
     ];
     var card = review.photo
-      ? el("figure", { class: "polaroid" }, [el("img", { src: review.photo, alt: review.name + "'s picture with " + pitch.name, loading: "lazy" })].concat(words))
+      ? el("figure", { class: "polaroid" }, [el("img", { class: review.photoShape === "wide" ? "wide" : "", src: review.photo, alt: review.name + "'s picture with " + pitch.name, loading: "lazy" })].concat(words))
       : el("figure", { class: "note" }, [el("span", { class: "pin", "aria-hidden": "true" })].concat(words));
     card.style.setProperty("--tilt", TILTS[index % TILTS.length] + "deg");
     return card;
@@ -736,8 +749,8 @@
   }
 
   /* "Have you met" with the name in a black block, as on the posters. */
-  function profileTitle(pitch) {
-    var title = byId("title");
+  function profileTitle(pitch, title) {
+    title = title || byId("title");
     title.textContent = "Have you met ";
     title.appendChild(el("span", { class: "name-block", text: pitch.name }));
     title.appendChild(document.createTextNode("?"));
@@ -767,8 +780,7 @@
     shareLink(byId("share-link"), "Have you met " + pitch.name + "?");
     if (pitch.taken) byId("share-link").hidden = true;
 
-    var why = byId("why");
-    pitch.why.forEach(function (text) { why.appendChild(el("p", { text: text })); });
+    writeUp(byId("why"), pitch.why);
 
     // The photos go in a row of three under the write-up.
     var photos = byId("photos");
@@ -799,7 +811,9 @@
 
   function renderTaken() {
     var list = byId("taken-list");
-    pitches.filter(function (p) { return p.taken; }).forEach(function (pitch) {
+    var taken = pitches.filter(function (p) { return p.taken; });
+    byId("no-taken").hidden = taken.length > 0;
+    taken.forEach(function (pitch) {
       list.appendChild(el("article", { class: "card" }, [
         cover(pitch),
         el("h2", {}, [document.createTextNode(pitch.name + ", " + ageOf(pitch) + " "), el("span", { class: "tag dark", text: "Taken" })]),
@@ -809,29 +823,36 @@
     });
   }
 
+  /* The Events page: one row per night, with the date as big type on the left. */
   function renderEvents() {
     var list = byId("event-list");
     var coming = upcomingEvents();
     coming.forEach(function (event) {
       var date = parseDate(event.date);
-      var tags = el("div", { class: "tags" });
-      event.tags.forEach(function (tag) { tags.appendChild(el("span", { class: "tag", text: tag })); });
-      list.appendChild(el("article", { class: "event-card" }, [
-        el("div", { class: "date-tile" }, [
-          el("span", { text: date.toLocaleDateString("en-GB", { weekday: "short" }) }),
-          el("b", { text: String(date.getDate()) }),
-          el("span", { text: date.toLocaleDateString("en-GB", { month: "short", year: "numeric" }) })
+      var page = withId("event.html", event.id);
+      var tickets = event.link
+        ? el("a", { class: "btn secondary btn-sm", href: event.link, target: "_blank", rel: "noopener", text: "Tickets" })
+        : el("a", { class: "btn secondary btn-sm", href: page, text: "Details" });
+      list.appendChild(el("li", { class: "event-row" }, [
+        el("p", { class: "event-when" }, [
+          el("span", { class: "event-day" }, [document.createTextNode(String(date.getDate())), el("sup", { text: ordinal(date.getDate()) })]),
+          el("span", { class: "event-month", text: date.toLocaleDateString("en-GB", { month: "short" }).toUpperCase() }),
+          el("span", { class: "event-weekday", text: date.toLocaleDateString("en-GB", { weekday: "long" }) })
         ]),
-        el("div", { class: "stack-sm" }, [
-          el("h2", { text: event.name }),
-          el("p", { text: event.venue }),
-          el("p", { text: formatDate(event.date) + ", doors " + event.doors + ", pitches from " + event.pitches }),
-          tags
+        el("div", { class: "event-what" }, [
+          el("h3", {}, [el("a", { href: page, text: event.name })]),
+          el("p", { text: [event.place || event.venue.split(",")[0], "Doors " + event.doors, event.pitches && "pitches " + event.pitches].filter(Boolean).join(" \u00b7 ") })
         ]),
-        iconLink({ class: "btn", href: withId("event.html", event.id) }, "calendar", "See the event")
+        event.price ? el("p", { class: "event-price", text: event.price }) : null,
+        tickets
       ]));
     });
     byId("no-events").hidden = coming.length > 0;
+  }
+
+  function ordinal(day) {
+    if (day % 100 >= 11 && day % 100 <= 13) return "th";
+    return { 1: "st", 2: "nd", 3: "rd" }[day % 10] || "th";
   }
 
   function renderEvent() {
@@ -839,27 +860,32 @@
     if (!event) return;
     document.title = event.name;
     byId("event-name").textContent = event.name;
-    byId("event-about").textContent = event.about;
+    var about = byId("event-about");
+    [].concat(event.about).forEach(function (text) { about.appendChild(el("p", { text: text })); });
+    if (event.pitcherInfo && event.pitcherInfo.length) {
+      var info = byId("event-pitcher-info");
+      event.pitcherInfo.forEach(function (text) { info.appendChild(el("li", { text: text })); });
+      byId("event-pitchers").hidden = false;
+    }
+    if (event.photo) {
+      var photo = el("img", { class: "media-img event-photo", src: event.photo, alt: event.photoAlt || "" });
+      if (event.photoPosition) photo.style.objectPosition = event.photoPosition;
+      byId("event-photo").replaceWith(photo);
+    }
     byId("event-date").textContent = formatDate(event.date);
-    byId("event-times").textContent = "Doors " + event.doors + ", pitches from " + event.pitches;
+    byId("event-times").textContent = eventTimes(event);
     byId("event-venue").textContent = event.venue;
     byId("event-tags").textContent = event.tags.join(" · ");
     byId("event-organiser").textContent = "Run by " + event.organiser;
-    // Booking a place, to pitch or to watch, happens on the organiser's own website.
-    var pitchLink = byId("event-pitch");
-    var watchLink = byId("event-watch");
-    if (event.link) {
-      pitchLink.setAttribute("href", event.link);
-      watchLink.setAttribute("href", event.link);
-    }
-    pitchLink.hidden = !event.link;
-    watchLink.hidden = !event.link;
-    byId("event-external").hidden = !event.link;
+    if (event.contact) byId("event-contact").setAttribute("href", "mailto:" + event.contact);
 
+    // Tickets, to pitch or to watch, are booked on the organiser's own website.
+    var tickets = byId("event-tickets");
+    if (event.link) tickets.setAttribute("href", event.link);
     var past = parseDate(event.date) < startOfToday();
     byId("event-past").hidden = !past;
-    if (past) { pitchLink.hidden = true; watchLink.hidden = true; byId("event-external").hidden = true; }
-    shareBox(byId("share"), "Share this night");
+    tickets.hidden = past || !event.link;
+    shareLink(byId("event-share"), event.name);
   }
 
   // ---------------------------------------------------------------
@@ -877,6 +903,7 @@
       change: { title: "Request sent", body: "We will check your selfie, make the change within two days and email you when it is done.", emails: "changing" },
       selfie: { title: "Selfie sent. Thank you!", body: "We will check it against your photos, delete it, and put your profile live. Your friend gets the link to share.", emails: "pitching" }
     };
+    if (params.get("type") === "pitch" || params.get("type") === "apply") { renderSent(params.get("type")); return; }
     var chosen = copy[params.get("type")] || copy.apply;
     byId("title").textContent = chosen.title;
     byId("body").textContent = chosen.body;
@@ -888,6 +915,46 @@
     var link = byId("emails-link");
     if (chosen.emails) link.setAttribute("href", "emails.html#" + chosen.emails);
     else link.hidden = true;
+  }
+
+  /* The Sent page after a pitch: what happens next, in order, with the friend's name in it. */
+  /* The Sent page after a pitch or a date application: what happens next, in order, with names in it. */
+  function renderSent(type) {
+    var name = (params.get("name") || "").trim();
+    var id = params.get("id");
+    var him = { man: "him", woman: "her" }[params.get("gender")] || "them";
+    var his = { man: "his", woman: "her" }[params.get("gender")] || "their";
+    var he = { man: "he", woman: "she" }[params.get("gender")] || "they";
+    var who = name || (type === "apply" ? "They" : "Your friend");
+    var copy = {
+      pitch: {
+        title: (name ? name + "\u2019s" : "Your friend\u2019s") + " pitch is in.",
+        lead: "You\u2019ve done the hard bit. Real people check every pitch, so it can take a little while. We\u2019ll email you when it\u2019s live.",
+        steps: [["Pitch sent", "Just now"], ["A real person reads it", "Not a robot. Someone with a cup of tea."],
+          [who + " says yes", "We email " + him + " your pitch to approve, and ask for a quick selfie so we know the photos are really " + him + "."],
+          ["It goes live", "You get the link. Share it with " + his + " friends so they can add their own reviews and photos."]],
+        actions: [["Watch more pitches", "pitches.html", "eye"], ["Pitch someone else", "pitch-your-friend.html", "megaphone"]]
+      },
+      apply: {
+        title: "Your application is in.",
+        lead: "Fingers crossed. Real people read every application first, so it can take a little while.",
+        steps: [["Application sent", "Just now"], ["A real person reads it", "Not a robot. Someone with a cup of tea."],
+          ["We pass it to " + (name || "them"), "If it checks out, we send it straight on. Your email stays private until " + he + " replies."],
+          [who + " gets in touch", "If " + he + " like" + (he === "they" ? "" : "s") + " your date idea, " + he + "\u2019ll email you. If not, no news is the polite kind."]],
+        actions: [["Watch more pitches", "pitches.html", "eye"], id ? ["Back to " + (name ? name + "\u2019s" : "their") + " pitch", withId("profile.html", id), "prev"] : null]
+      }
+    }[type];
+    byId("thanks-generic").hidden = true;
+    byId("sent").hidden = false;
+    byId("sent-title").textContent = copy.title;
+    byId("sent-lead").textContent = copy.lead;
+    copy.steps.forEach(function (step, index) {
+      byId("sent-steps").appendChild(el("li", { class: index === 0 ? "done" : index === 1 ? "current" : "" }, [el("strong", { text: step[0] }), el("span", { text: step[1] })]));
+    });
+    copy.actions.forEach(function (action, index) {
+      if (action) byId("sent-actions").appendChild(el("a", { class: "btn" + (index ? " secondary" : ""), href: action[1], "data-icon": action[2], text: action[0] }));
+    });
+    document.title = (type === "apply" ? "Application sent" : "Pitch sent") + " | Have you met Gannon?";
   }
 
   // ---------------------------------------------------------------
@@ -915,7 +982,9 @@
     var fields = [];
     var seen = {};
     form.querySelectorAll("input[name], textarea[name]").forEach(function (input) {
-      if (input.type === "file" || seen[input.name] || input.closest("[hidden]")) return;
+      // Skip only questions that do not apply (a hidden .field). The whole form is hidden while
+      // the preview shows, and steps hide each other, so a wider check would drop every answer.
+      if (input.type === "file" || seen[input.name] || input.closest(".field[hidden]")) return;
       var value;
       if (input.type === "checkbox" || input.type === "radio") {
         seen[input.name] = true;
@@ -988,13 +1057,21 @@
 
   function goToThanks(form) {
     var next = "thanks.html?type=" + encodeURIComponent(form.getAttribute("data-thanks"));
-    if (params.get("id")) next += "&name=" + encodeURIComponent(findPitch().name);
+    if (params.get("id")) {
+      var pitch = findPitch();
+      next += "&name=" + encodeURIComponent(pitch.name) + "&id=" + encodeURIComponent(pitch.id) + "&gender=" + encodeURIComponent(pitch.gender);
+    }
+    // A pitch names the friend on the Sent page, so it can say "Gannon's pitch is in".
+    var friend = form.elements["friend-name"];
+    var gender = form.querySelector('input[name="gender"]:checked');
+    if (friend && friend.value.trim()) next += "&name=" + encodeURIComponent(friend.value.trim().slice(0, 40));
+    if (gender) next += "&gender=" + encodeURIComponent(gender.value);
     window.location.href = next;
   }
 
-  function sendForm(form) {
-    if (!FORM_ENDPOINT) { goToThanks(form); return; }
-    var button = form.querySelector("button[type=submit]");
+  function sendForm(form, sendButton) {
+    if (!FORM_ENDPOINT) { forgetDraft(form); goToThanks(form); return; }
+    var button = sendButton || form.querySelector("button[type=submit]");
     var buttonText = button.textContent;
     var problem = form.querySelector(".form-error") || el("p", { class: "form-error", role: "alert" });
     problem.textContent = "";
@@ -1016,6 +1093,7 @@
       });
     }).then(function (response) { return response.json(); }).then(function (result) {
       if (!result.ok) throw new Error(result.error || "not-sent");
+      forgetDraft(form);
       goToThanks(form);
     }).catch(function () {
       button.disabled = false;
@@ -1066,12 +1144,90 @@
     return "";
   }
 
+  /* A box that takes several photos shows them as thumbnails the person can reorder or remove.
+     The input's own file list is rebuilt after every change, so checking, preview and sending
+     all see the photos in the order shown. The first photo is the one on their card. */
+  function setUpPhotoList(input) {
+    var upload = input.closest(".upload");
+    var label = upload.querySelector("[data-upload-text]");
+    var empty = label.textContent;
+    var list = el("ul", { class: "photo-list", hidden: "" });
+    upload.parentNode.insertBefore(list, upload);
+    var files = [];
+    var urls = [];
+    var dragged = null;
+
+    function sync(focusIndex, focusAction) {
+      var transfer = new DataTransfer();
+      files.forEach(function (file) { transfer.items.add(file); });
+      input.files = transfer.files;
+      urls.forEach(function (url) { URL.revokeObjectURL(url); });
+      urls = files.map(function (file) { return URL.createObjectURL(file); });
+      list.textContent = "";
+      files.forEach(function (file, index) { list.appendChild(photoItem(index)); });
+      list.hidden = !files.length;
+      upload.classList.toggle("has-photos", files.length > 0);
+      upload.hidden = files.length >= MAX_PHOTOS;
+      label.textContent = files.length ? "+ Add another photo" : empty;
+      if (focusIndex !== undefined) {
+        var target = list.children[Math.min(focusIndex, files.length - 1)];
+        var button = target && (target.querySelector('[data-action="' + focusAction + '"]:not([disabled])') || target.querySelector("button:not([disabled])"));
+        (button || input).focus();
+      }
+    }
+
+    function move(from, to) {
+      if (to < 0 || to >= files.length || from === to) return;
+      files.splice(to, 0, files.splice(from, 1)[0]);
+    }
+
+    function photoButton(action, iconName, text, index, disabled) {
+      var button = el("button", { type: "button", class: "photo-btn", "data-action": action, "aria-label": text + ", photo " + (index + 1) }, [icon(iconName)]);
+      if (disabled) button.disabled = true;
+      button.addEventListener("click", function () {
+        if (action === "remove") files.splice(index, 1);
+        else move(index, action === "left" ? index - 1 : index + 1);
+        sync(action === "remove" ? index : (action === "left" ? index - 1 : index + 1), action);
+      });
+      return button;
+    }
+
+    function photoItem(index) {
+      var item = el("li", { class: "photo-item", draggable: "true" }, [
+        el("img", { src: urls[index], alt: "Photo " + (index + 1) }),
+        index === 0 ? el("span", { class: "photo-tag", text: "Main photo" }) : null,
+        el("div", { class: "photo-tools" }, [
+          photoButton("left", "prev", "Move earlier", index, index === 0),
+          photoButton("right", "next", "Move later", index, index === files.length - 1),
+          photoButton("remove", "close", "Remove", index, false)
+        ])
+      ]);
+      item.addEventListener("dragstart", function (event) { dragged = index; event.dataTransfer.effectAllowed = "move"; item.classList.add("is-dragging"); });
+      item.addEventListener("dragend", function () { item.classList.remove("is-dragging"); });
+      item.addEventListener("dragover", function (event) { if (dragged !== null) event.preventDefault(); });
+      item.addEventListener("drop", function (event) {
+        event.preventDefault();
+        if (dragged === null) return;
+        move(dragged, index);
+        dragged = null;
+        sync();
+      });
+      return item;
+    }
+
+    input.addEventListener("change", function () {
+      files = files.concat(Array.prototype.slice.call(input.files)).slice(0, MAX_PHOTOS);
+      sync();
+    });
+  }
+
   function setUpForm() {
     var form = document.querySelector("form[data-thanks]");
     if (!form) return;
     addSpamTrap(form);
 
     form.querySelectorAll("input[type=file]").forEach(function (input) {
+      if (input.multiple) { setUpPhotoList(input); return; }
       var label = input.closest(".upload").querySelector("[data-upload-text]");
       var empty = label.textContent;
       input.addEventListener("change", function () {
@@ -1087,21 +1243,290 @@
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var first = null;
-      form.querySelectorAll("[data-check]").forEach(function (field) {
-        if (field.hidden) return; // a question that does not apply, such as the ticket price for a free night
-        var problem = fieldProblem(field);
-        field.classList.toggle("invalid", Boolean(problem));
-        field.querySelector(".error").textContent = problem;
-        if (problem && !first) first = field;
-      });
+      var first = checkFields(form);
       if (first) {
-        first.scrollIntoView({ behavior: "smooth", block: "center" });
-        var target = first.querySelector("input, textarea");
-        if (target) target.focus({ preventScroll: true });
+        // On a form split into steps, the problem may be on an earlier step.
+        var step = first.closest(".form-step");
+        if (step && step.hidden && form.showStep) form.showStep(step);
+        pointTo(first);
         return;
       }
-      sendForm(form);
+      if (form.hasAttribute("data-preview")) showPreview(form);
+      else sendForm(form);
+    });
+  }
+
+  /* Checks every question in a form or one step of it, shows the errors, and returns the first field with a problem. */
+  function checkFields(container) {
+    var first = null;
+    container.querySelectorAll("[data-check]").forEach(function (field) {
+      if (field.hidden) return; // a question that does not apply, such as the ticket price for a free night
+      var problem = fieldProblem(field);
+      field.classList.toggle("invalid", Boolean(problem));
+      field.querySelector(".error").textContent = problem;
+      if (problem && !first) first = field;
+    });
+    return first;
+  }
+
+  function pointTo(field) {
+    field.scrollIntoView({ behavior: "smooth", block: "center" });
+    var target = field.querySelector("input, textarea");
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  // ---------------------------------------------------------------
+  // Pitch form in steps, with the explainer video first and drafts
+  // ---------------------------------------------------------------
+
+  /* Shows one step at a time. Next only checks the step you are on. */
+  function setUpSteps(form) {
+    var steps = Array.prototype.slice.call(form.querySelectorAll(".form-step"));
+    if (!steps.length) return;
+    var progress = byId("step-progress");
+    steps.forEach(function (step, index) {
+      progress.appendChild(el("li", { text: step.getAttribute("data-step-title") }));
+      step.querySelectorAll("[data-step-next]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var first = checkFields(step);
+          if (first) pointTo(first);
+          else show(index + 1);
+        });
+      });
+      step.querySelectorAll("[data-step-back]").forEach(function (button) {
+        button.addEventListener("click", function () { show(index - 1); });
+      });
+    });
+
+    function show(index) {
+      form.currentStep = index;
+      steps.forEach(function (step, i) { step.hidden = i !== index; });
+      Array.prototype.forEach.call(progress.children, function (item, i) {
+        item.classList.toggle("done", i < index);
+        if (i === index) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+      form.querySelectorAll("[data-draft-status]").forEach(function (status) { status.textContent = ""; });
+      form.closest(".narrow").scrollIntoView({ block: "start" });
+      var heading = steps[index].querySelector("h2");
+      if (heading) heading.focus({ preventScroll: true });
+    }
+    form.showStep = function (step) { show(typeof step === "number" ? step : steps.indexOf(step)); };
+    // Back from the preview: every step on one long page, so any answer is easy to change.
+    form.showAll = function () {
+      form.classList.add("all-steps");
+      steps.forEach(function (step) { step.hidden = false; });
+    };
+  }
+
+  /* The video first, then the form. A saved draft can be picked up where it was left. */
+  function setUpPitchIntro(form) {
+    var intro = byId("pitch-intro");
+    if (!intro || !form) return;
+    setUpSteps(form);
+    var start = function (step) {
+      var video = intro.querySelector("video");
+      if (video) video.pause();
+      intro.hidden = true;
+      form.hidden = false;
+      form.showStep(step || 0);
+    };
+    byId("write-pitch").addEventListener("click", function () { start(0); });
+    form.querySelectorAll("[data-save-draft]").forEach(function (button) {
+      button.addEventListener("click", function () { saveDraft(form, button); });
+    });
+
+    var draft = readDraft(form);
+    if (!draft) return;
+    byId("draft-found-when").textContent = "from " + draftTime(draft.savedAt) + ".";
+    byId("draft-found").hidden = false;
+    byId("start-pitch").hidden = true;
+    byId("draft-continue").addEventListener("click", function () {
+      applyDraft(form, draft).then(function () { start(draft.step || 0); });
+    });
+    byId("draft-discard").addEventListener("click", function () {
+      forgetDraft(form);
+      byId("draft-found").hidden = true;
+      byId("start-pitch").hidden = false;
+      byId("write-pitch").focus();
+    });
+  }
+
+  function draftTime(stamp) {
+    var when = new Date(stamp);
+    return when.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " +
+      when.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
+  }
+
+  function readDraft(form) {
+    try { return JSON.parse(localStorage.getItem(form.getAttribute("data-draft")) || "null"); } catch (error) { return null; }
+  }
+
+  function forgetDraft(form) {
+    var key = form.getAttribute("data-draft");
+    if (!key) return;
+    try { localStorage.removeItem(key); } catch (error) { /* nothing saved, nothing to forget */ }
+  }
+
+  /* Every answer except the photos, by field name. Ticked boxes are kept as a list. */
+  function draftValues(form) {
+    var values = {};
+    Array.prototype.forEach.call(form.elements, function (input) {
+      if (!input.name || input.type === "file" || input.name === "website" || input.tagName === "BUTTON") return;
+      if (input.type === "checkbox") {
+        values[input.name] = values[input.name] || [];
+        if (input.checked) values[input.name].push(input.value);
+      } else if (input.type === "radio") {
+        if (input.checked) values[input.name] = input.value;
+      } else {
+        values[input.name] = input.value;
+      }
+    });
+    return values;
+  }
+
+  /* Saves the answers in this browser. Photos are shrunk first; if they still do not fit, the words are saved without them. */
+  function saveDraft(form, button) {
+    var status = button.closest(".form-step").querySelector("[data-draft-status]");
+    status.textContent = "Saving...";
+    var input = form.querySelector("input[type=file][multiple]");
+    var files = input ? Array.prototype.slice.call(input.files) : [];
+    Promise.all(files.map(shrinkPhoto)).then(function (photos) {
+      var draft = { savedAt: Date.now(), step: form.currentStep || 0, values: draftValues(form), photos: photos };
+      var key = form.getAttribute("data-draft");
+      try {
+        localStorage.setItem(key, JSON.stringify(draft));
+        status.textContent = "Draft saved on this device at " + draftTime(draft.savedAt).split(", ")[1] + ". Come back to this page to carry on.";
+      } catch (error) {
+        try {
+          draft.photos = [];
+          localStorage.setItem(key, JSON.stringify(draft));
+          status.textContent = "Draft saved, but without the photos. They are too big to keep here, so add them again when you come back.";
+        } catch (again) {
+          status.textContent = "We could not save a draft in this browser. It may be in private mode.";
+        }
+      }
+    });
+  }
+
+  /* Puts a saved draft back into the form, photos included. */
+  function applyDraft(form, draft) {
+    var values = draft.values || {};
+    Array.prototype.forEach.call(form.elements, function (input) {
+      if (!input.name || !(input.name in values) || input.type === "file") return;
+      var saved = values[input.name];
+      if (input.type === "checkbox") input.checked = saved.indexOf(input.value) !== -1;
+      else if (input.type === "radio") input.checked = input.value === saved;
+      else input.value = saved;
+      if (input.type !== "radio" || input.checked) input.dispatchEvent(new Event(input.type === "radio" || input.type === "checkbox" ? "change" : "input"));
+    });
+    var input = form.querySelector("input[type=file][multiple]");
+    if (!input || !draft.photos || !draft.photos.length) return Promise.resolve();
+    var transfer = new DataTransfer();
+    draft.photos.forEach(function (photo) {
+      var bytes = Uint8Array.from(atob(photo.data), function (c) { return c.charCodeAt(0); });
+      transfer.items.add(new File([bytes], photo.name, { type: photo.mimeType }));
+    });
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change"));
+    return Promise.resolve();
+  }
+
+  // ---------------------------------------------------------------
+  // Pitch preview: the profile as it will look, before it is sent
+  // ---------------------------------------------------------------
+
+  var previewPhotos = [];
+
+  /* Turns a YouTube, Google Slides or Canva link into its embed address.
+     Only the ID is taken from what they typed, so nothing else reaches the page. */
+  function embedFor(link) {
+    var url;
+    try { url = new URL(link); } catch (error) { return ""; }
+    var host = url.hostname.replace(/^www\./, "");
+    var path = url.pathname;
+    var id = "";
+    if (host === "youtu.be") id = path.slice(1);
+    else if (host === "youtube.com" || host === "m.youtube.com") id = url.searchParams.get("v") || (path.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1] || "";
+    if (/^[\w-]{6,20}$/.test(id)) return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id);
+    var slides = host === "docs.google.com" && path.match(/^\/presentation\/d\/(e\/)?([\w-]+)/);
+    if (slides) return "https://docs.google.com/presentation/d/" + (slides[1] || "") + encodeURIComponent(slides[2]) + "/embed";
+    var canva = host === "canva.com" && path.match(/^\/design\/([\w-]+)\/([\w-]+)\/view/);
+    if (canva) return "https://www.canva.com/design/" + encodeURIComponent(canva[1]) + "/" + encodeURIComponent(canva[2]) + "/view?embed";
+    return "";
+  }
+
+  /* Builds a pitch from the form, in the same shape as the ones in pitches.js. */
+  function pitchFromForm(form) {
+    var value = function (name) { var input = form.elements[name]; return input && input.value ? input.value.trim() : ""; };
+    var checked = function (name) { return Array.prototype.filter.call(form.querySelectorAll('input[name="' + name + '"]'), function (box) { return box.checked; }).map(function (box) { return box.value; }); };
+    previewPhotos.forEach(function (url) { URL.revokeObjectURL(url); });
+    previewPhotos = Array.prototype.slice.call(byId("friend-photos").files, 0, MAX_PHOTOS).map(function (file) { return URL.createObjectURL(file); });
+    return {
+      id: "preview",
+      name: value("friend-name"),
+      born: Number(value("friend-born")),
+      gender: checked("gender")[0] || "non-binary",
+      town: value("friend-town"),
+      lookingFor: checked("looking-for"),
+      why: value("why").split(/\n\s*\n/).map(function (text) { return text.trim(); }).filter(Boolean),
+      quote: value("quote"),
+      pitcher: value("your-name"),
+      photos: previewPhotos,
+      reviews: []
+    };
+  }
+
+  function showPreview(form) {
+    var pitch = pitchFromForm(form);
+    var words = PRONOUNS[pitch.gender];
+    profileTitle(pitch, byId("pv-title"));
+
+    var media = byId("pv-media");
+    media.textContent = "";
+    var embed = embedFor(value(form, "pitch-link"));
+    media.appendChild(embed
+      ? el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" })
+      : el("div", { class: "viewer-stage viewer-empty", text: "\u25B6  Your slides or video" }));
+
+    byId("pv-meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch)].join(" \u00B7 ");
+    byId("pv-why-title").textContent = "Why " + pitch.pitcher + " thinks " + words.hes + " a catch";
+    byId("pv-reviews-title").textContent = "What " + words.his + " friends say";
+
+    byId("pv-why").textContent = "";
+    writeUp(byId("pv-why"), pitch.why);
+
+    var photos = byId("pv-photos");
+    photos.textContent = "";
+    pitch.photos.forEach(function (src) { photos.appendChild(el("img", { src: src, alt: "Photo of " + pitch.name })); });
+
+    var card = byId("pv-card");
+    card.textContent = "";
+    var front = polaroid(pitch, 0);
+    front.removeAttribute("href");
+    card.appendChild(front);
+
+    form.closest(".narrow").hidden = true;
+    byId("pitch-preview").hidden = false;
+    window.scrollTo(0, 0);
+    byId("preview-title").focus({ preventScroll: true });
+  }
+
+  function value(form, name) { var input = form.elements[name]; return input && input.value ? input.value.trim() : ""; }
+
+  function setUpPreview() {
+    var form = document.querySelector("form[data-preview]");
+    if (!form) return;
+    document.querySelectorAll("[data-preview-edit]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        byId("pitch-preview").hidden = true;
+        form.closest(".narrow").hidden = false;
+        if (form.showAll) form.showAll();
+        window.scrollTo(0, 0);
+      });
+    });
+    document.querySelectorAll("[data-preview-send]").forEach(function (button) {
+      button.addEventListener("click", function () { sendForm(form, button); });
     });
   }
 
@@ -1154,6 +1579,16 @@
     var reason = params.get("reason");
     var box = reason && document.querySelector('input[name="reason"][value="' + reason.replace(/[^a-z-]/g, "") + '"]');
     if (box) box.checked = true;
+    // Asking for a night nearby: no profile to name, and the question becomes "where".
+    var adapt = function () {
+      var picked = document.querySelector('input[name="reason"]:checked');
+      var nearby = picked && picked.value === "event-near-me";
+      byId("which-field").hidden = nearby;
+      byId("what-label").textContent = nearby ? "Where would you like one?" : "Tell us what happened";
+      byId("what-hint").textContent = nearby ? "Your town or city, and a venue if you know a good one." : "As much detail as you can.";
+    };
+    document.querySelectorAll('input[name="reason"]').forEach(function (radio) { radio.addEventListener("change", adapt); });
+    adapt();
   }
 
   // ---------------------------------------------------------------
@@ -1173,4 +1608,6 @@
   if (["review", "apply", "is-this-you", "selfie-check"].indexOf(page) !== -1) fillNames(findPitch());
   addIcons();
   setUpForm();
+  setUpPreview();
+  setUpPitchIntro(document.querySelector("form[data-draft]"));
 })();

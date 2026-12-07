@@ -13,7 +13,7 @@ This is the grey test version: no colour and no log in. Every form checks its fi
 - `is-this-you.html?id=gannon`: move a profile to Taken, or remove it
 - `selfie-check.html?id=gannon`: where the person pitched adds their selfie
 - `taken.html`: people who have met someone
-- `events.html`, `event.html?id=birmingham`, `add-event.html`: Pitch Your Pals nights
+- `events.html`, `event.html?id=valentines-birmingham`, `add-event.html`: Pitch Your Pals nights
 - `how-it-works.html`, `privacy.html`, `contact.html`
 - `thanks.html?type=...`: one confirmation page for every form
 - `emails.html`: test version only, a gallery of the emails each flow triggers

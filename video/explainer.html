@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch your friend: how it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Instrument+Serif:ital@0;1&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono&amp;display=swap">
+<style>
+/* A 40-second explainer for the pitch form, drawn at 1920x1080.
+   Every movement is a CSS animation on one 40s timeline, so the recorder can
+   pause the page and step to any frame (see seek() at the bottom). */
+:root {
+  --ink: #2b2b2b; --navy: #2f4858; --mustard: #f0b35a; --sage: #6aab8c; --coral: #e8694a;
+  --teal: #1f7a78; --butter: #f2cf6b; --wine: #8e1b2a; --paper: #fdfcfa; --paper-2: #f5f3ee;
+  --line: #e3dfd6; --text-2: #5b5a57; --text-3: #8c8a85;
+  --teal-soft: #d2e6e5; --coral-soft: #fadcd3; --butter-soft: #fbf1d2;
+  --tile: Anton, "Arial Black", sans-serif; --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Space Grotesk", system-ui, sans-serif; --mono: "Space Mono", ui-monospace, monospace;
+  --r-tile: 14px 10px 16px 9px;
+  --pop: cubic-bezier(.34, 1.56, .64, 1);
+  --out: cubic-bezier(.22, 1, .36, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; background: #111; overflow: hidden; }
+.stage { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--sans); transform-origin: 0 0; }
+.scene { position: absolute; inset: 0; }
+
+/* Shared moves */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes leaveUp { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-60px); } }
+@keyframes dropIn { 0% { opacity: 0; transform: translateY(-260px) rotate(var(--r, 0deg)) scale(1.1); } 100% { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)); } }
+@keyframes popIn { 0% { opacity: 0; transform: scale(.4) rotate(var(--r, 0deg)); } 100% { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes slideFromRight { from { opacity: 0; transform: translateX(240px) rotate(var(--r, 0deg)); } to { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+
+/* Captions: the voiceover lines, so the video works with the sound off */
+.caption { position: absolute; left: 0; right: 0; bottom: 180px; text-align: center; font-size: 58px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+.caption em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.15em; }
+
+/* Scene 1: Have you met Gannon? (0 to 4s) */
+.s1 { animation: leaveUp .45s ease-in 3.6s forwards; }
+.s1 .kicker { position: absolute; top: 250px; width: 100%; text-align: center; font-weight: 700; font-size: 46px; letter-spacing: .14em; animation: fadeIn .4s ease .15s both; }
+.s1 .tiles { position: absolute; top: 340px; width: 100%; display: flex; justify-content: center; gap: 14px; }
+.tile { display: inline-flex; align-items: center; justify-content: center; width: 150px; height: 190px; border-radius: var(--r-tile); font-family: var(--tile); font-size: 150px; line-height: 1; color: var(--paper); animation: dropIn .55s var(--pop) both; }
+.tile.q { width: auto; background: none; color: var(--wine); padding-left: 10px; }
+.c0 { background: var(--navy); } .c1 { background: var(--mustard); color: var(--navy); } .c2 { background: var(--sage); }
+.c3 { background: var(--coral); } .c4 { background: var(--teal); } .c5 { background: var(--butter); color: var(--navy); }
+.s1 .caption span { display: block; animation: riseIn .5s var(--out) both; }
+
+/* Scene 2: make your pitch (4 to 12s) */
+.s2 { animation: fadeIn .3s ease 4s both, leaveUp .45s ease-in 11.6s forwards; }
+.s2 .title { position: absolute; top: 90px; width: 100%; text-align: center; font-family: var(--serif); font-style: italic; font-size: 104px; line-height: 1; animation: riseIn .5s var(--out) 4.1s both; }
+.deck { position: absolute; left: 230px; top: 250px; width: 800px; height: 450px; }
+.slide { position: absolute; inset: 0; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.18); }
+.slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slide:nth-child(1) { --r: -3deg; animation: slideFromRight .55s var(--out) 4.6s both; }
+.slide:nth-child(2) { --r: 1.5deg; animation: slideFromRight .55s var(--out) 5.5s both; }
+.slide:nth-child(3) { --r: -1deg; animation: slideFromRight .55s var(--out) 6.4s both; }
+.chip { position: absolute; display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border-radius: 100px; font-size: 34px; font-weight: 700; color: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.15); animation: popIn .45s var(--pop) both; }
+.chip.slides { left: 150px; top: 205px; background: var(--mustard); color: var(--navy); --r: -4deg; animation-delay: 5s; }
+.chip.canva { left: 860px; top: 650px; background: var(--teal); --r: 3deg; animation-delay: 6s; }
+.or { position: absolute; left: 1088px; top: 420px; font-family: var(--serif); font-style: italic; font-size: 72px; color: var(--text-3); animation: fadeIn .4s ease 7.1s both; }
+.video { position: absolute; left: 1210px; top: 290px; width: 520px; height: 300px; border-radius: 16px; overflow: hidden; background: var(--ink); --r: 2deg; animation: popIn .5s var(--pop) 7.4s both; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.video img { width: 100%; height: 100%; object-fit: cover; opacity: .55; display: block; }
+.play { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: var(--coral); animation: popIn .45s var(--pop) 7.9s both; }
+.play::after { content: ""; position: absolute; left: 47px; top: 34px; border-style: solid; border-width: 26px 0 26px 40px; border-color: transparent transparent transparent #fff; }
+.chip.youtube { left: 1480px; top: 560px; background: var(--coral); --r: -3deg; animation-delay: 8.2s; }
+.linkbar { position: absolute; left: 330px; top: 740px; width: 1260px; height: 104px; display: flex; align-items: center; gap: 22px; padding: 0 34px; border: 3px solid var(--teal); border-radius: 12px; background: #fff; font-size: 38px; animation: riseIn .45s var(--out) 9s both; }
+.linkbar .label { font-weight: 700; white-space: nowrap; }
+.linkbar .typed { font-family: var(--mono); font-size: 32px; color: var(--teal); white-space: nowrap; animation: type 1.1s steps(25) 9.4s both; }
+.s2 .caption { bottom: 150px; font-size: 46px; color: var(--text-2); animation: fadeIn .4s ease 4.4s both; }
+
+/* Scene 3: photos (12 to 16s) */
+.s3 { animation: fadeIn .3s ease 12s both, leaveUp .45s ease-in 15.6s forwards; }
+.s3 .title { position: absolute; top: 110px; width: 100%; text-align: center; font-family: var(--serif); font-style: italic; font-size: 104px; line-height: 1; animation: riseIn .5s var(--out) 12.1s both; }
+.polaroids { position: absolute; top: 290px; width: 100%; display: flex; justify-content: center; gap: 60px; }
+.polaroid { width: 380px; padding: 18px 18px 64px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.2); animation: dropIn .6s var(--pop) both; }
+.polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 25%; }
+.polaroid:nth-child(1) { --r: -5deg; animation-delay: 12.5s; }
+.polaroid:nth-child(2) { --r: 2deg; animation-delay: 13s; }
+.polaroid:nth-child(3) { --r: 6deg; animation-delay: 13.5s; }
+.s3 .caption { animation: riseIn .5s var(--out) 12.6s both; }
+
+/* Scene 4: about them (16 to 20s) */
+.s4 { animation: fadeIn .3s ease 16s both, leaveUp .45s ease-in 19.6s forwards; }
+.form { position: absolute; left: 460px; top: 110px; width: 1000px; padding: 56px 64px; border-radius: 16px; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.12); animation: riseIn .5s var(--out) 16.05s both; }
+.form h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 72px; line-height: 1; margin-bottom: 34px; }
+.row { display: flex; gap: 24px; margin-bottom: 26px; }
+.f { flex: 1; }
+.f b { display: block; font-size: 26px; margin-bottom: 10px; }
+.f .box { height: 78px; display: flex; align-items: center; padding: 0 22px; border: 2px solid #c9c4b8; border-radius: 8px; font-size: 32px; }
+.f .box span { white-space: nowrap; animation: type .5s steps(10) both; }
+.f.tall .box { height: 150px; align-items: flex-start; padding-top: 18px; line-height: 1.35; }
+.f.tall .box span { white-space: nowrap; animation: type 1.2s steps(40) 17.9s both; }
+.s4 .caption { bottom: 200px; animation: riseIn .5s var(--out) 16.3s both; }
+
+/* Scene 5: Gannon gets the "is this OK?" text and replies (20 to 27s) */
+.s5 { animation: fadeIn .3s ease 20s both, leaveUp .45s ease-in 26.6s forwards; }
+.chat { position: absolute; left: 300px; top: 100px; width: 660px; display: flex; flex-direction: column; gap: 14px; }
+.chat .stamp { align-self: center; font-family: var(--mono); font-size: 18px; letter-spacing: .2em; color: var(--text-3); animation: fadeIn .4s ease 20.2s both; }
+.msg { max-width: 620px; padding: 20px 28px; border-radius: 26px; font-size: 29px; line-height: 1.4; animation: riseIn .45s var(--out) both; }
+.msg.in { align-self: flex-start; background: var(--paper-2); border: 1px solid var(--line); border-bottom-left-radius: 8px; animation-delay: 20.5s; }
+.msg.out { align-self: flex-end; background: var(--teal); color: #fff; border-bottom-right-radius: 8px; }
+.msg.out.m1 { animation-delay: 22.6s; }
+.msg.out.m2 { animation-delay: 23.6s; }
+.linkcard { align-self: flex-start; width: 300px; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(0,0,0,.08); animation: riseIn .45s var(--out) 21.2s both; }
+.linkcard img { display: block; width: 100%; height: 120px; object-fit: cover; object-position: center 30%; }
+.linkcard p { padding: 12px 16px 14px; font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1.1; }
+.linkcard small { display: block; margin-top: 4px; font-family: var(--sans); font-style: normal; font-size: 16px; color: var(--text-2); }
+.steps5 { position: absolute; left: 1100px; top: 250px; display: flex; flex-direction: column; gap: 40px; }
+.st { display: flex; align-items: center; gap: 26px; font-size: 40px; font-weight: 500; animation: riseIn .5s var(--out) both; }
+.st span { display: inline-flex; align-items: center; justify-content: center; width: 74px; height: 74px; border-radius: var(--r-tile); font-family: var(--tile); font-size: 50px; color: var(--paper); }
+.st:nth-child(1) { animation-delay: 20.6s; } .st:nth-child(1) span { background: var(--teal); transform: rotate(-3deg); }
+.st:nth-child(2) { animation-delay: 21.6s; } .st:nth-child(2) span { background: var(--mustard); transform: rotate(2deg); }
+.st:nth-child(3) { animation-delay: 22.4s; } .st:nth-child(3) span { background: var(--coral); transform: rotate(-2deg); }
+.s5 .caption { bottom: 110px; animation: riseIn .5s var(--out) 24.4s both; }
+.s5 .caption em, .s6 .caption em { padding: 0 10px; background: linear-gradient(transparent 52%, var(--butter) 52%, var(--butter) 92%, transparent 92%); }
+
+/* Scene 6: share (27 to 34s) and end card (34 to 40s) */
+.s6 { animation: fadeIn .3s ease 27s both; }
+.share { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; top: 70px; display: flex; align-items: center; gap: 22px; padding: 26px 60px; border-radius: 100px; background: var(--teal); color: #fff; font-size: 42px; font-weight: 700; box-shadow: 0 18px 40px rgba(31,122,120,.28); animation: popIn .45s var(--pop) 27.1s both; }
+.share::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--butter); }
+.reviews { position: absolute; top: 250px; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-start; gap: 34px; }
+.rv { position: relative; width: 440px; padding: 20px 20px 26px; background: #fff; box-shadow: 0 22px 50px rgba(0,0,0,.16); animation: dropIn .6s var(--pop) both; }
+.rv img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.rv q { display: block; margin-top: 22px; font-family: var(--serif); font-style: italic; font-size: 38px; line-height: 1.15; quotes: "\201C" "\201D"; }
+.rv b { display: block; margin-top: 14px; font-family: var(--mono); font-size: 22px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+.rv::before { content: ""; position: absolute; top: -18px; left: 50%; width: 120px; height: 36px; margin-left: -60px; background: var(--tape); opacity: .92; transform: rotate(var(--tr, 0deg)); }
+.rv.r1 { --r: -4deg; --tape: var(--butter); --tr: 1deg; animation-delay: 27.8s; }
+.rv.r2 { --r: 1deg; --tape: var(--coral); margin-top: 36px; animation-delay: 28.8s; }
+.rv.r3 { --r: 3deg; --tape: var(--sage); --tr: 2deg; animation-delay: 29.8s; }
+.s6 .caption { bottom: 70px; font-size: 54px; animation: riseIn .5s var(--out) 27.3s both, fadeOut .4s ease 33.6s forwards; }
+.s6 .caption em { display: block; width: fit-content; margin: 4px auto 0; padding: 0 10px; background: linear-gradient(transparent 52%, var(--butter) 52%, var(--butter) 92%, transparent 92%); }
+.end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; background: var(--paper); animation: fadeIn .6s ease 33.8s both; }
+.end .ask { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 130px; line-height: 1; animation: riseIn .6s var(--out) 34.2s both; }
+.end .ask span { color: var(--wine); }
+.end .btn { padding: 28px 64px; border-radius: 100px; background: var(--teal); color: #fff; font-size: 44px; font-weight: 700; animation: popIn .5s var(--pop) 35.4s both; }
+.end .url { font-family: var(--mono); font-size: 30px; color: var(--text-2); animation: fadeIn .5s ease 36.2s both; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <section class="scene s1">
+    <p class="kicker">HAVE YOU MET</p>
+    <div class="tiles">
+      <span class="tile c0" style="--r:-4deg; animation-delay:.4s">G</span>
+      <span class="tile c1" style="--r:3deg; animation-delay:.55s">A</span>
+      <span class="tile c2" style="--r:-2deg; animation-delay:.7s">N</span>
+      <span class="tile c3" style="--r:2deg; animation-delay:.85s">N</span>
+      <span class="tile c4" style="--r:-3deg; animation-delay:1s">O</span>
+      <span class="tile c5" style="--r:4deg; animation-delay:1.15s">N</span>
+      <span class="tile q" style="animation-delay:1.35s">?</span>
+    </div>
+    <p class="caption"><span style="animation-delay:1.7s">Know someone brilliant who&rsquo;s still single?</span> <span style="animation-delay:2.5s"><em>Pitch them.</em></span></p>
+  </section>
+
+  <section class="scene s2">
+    <h2 class="title">First, make your pitch</h2>
+    <div class="deck">
+      <div class="slide"><img src="../pitches/gannon/slide-01.jpg" alt=""></div>
+      <div class="slide"><img src="../pitches/gannon/slide-02.jpg" alt=""></div>
+      <div class="slide"><img src="../pitches/gannon/slide-03.jpg" alt=""></div>
+    </div>
+    <span class="chip slides">Google Slides</span>
+    <span class="chip canva">Canva</span>
+    <span class="or">or</span>
+    <div class="video"><img src="../pitches/gannon/slide-04.jpg" alt=""><span class="play"></span></div>
+    <span class="chip youtube">YouTube</span>
+    <div class="linkbar"><span class="label">Link to your slides or video</span><span class="typed">https://docs.google.com/…</span></div>
+    <p class="caption">A slide deck or a video about your friend. Just paste the link.</p>
+  </section>
+
+  <section class="scene s3">
+    <h2 class="title">Add up to three photos</h2>
+    <div class="polaroids">
+      <div class="polaroid"><img src="../pitches/gannon/photo-1.jpg" alt=""></div>
+      <div class="polaroid"><img src="../pitches/gannon/photo-2.jpg" alt=""></div>
+      <div class="polaroid"><img src="../pitches/gannon/photo-3.jpg" alt=""></div>
+    </div>
+  </section>
+
+  <section class="scene s4">
+    <div class="form">
+      <h2>About your friend</h2>
+      <div class="row">
+        <div class="f"><b>Their first name</b><div class="box"><span style="animation-delay:16.6s">Gannon</span></div></div>
+        <div class="f"><b>Year they were born</b><div class="box"><span style="animation-delay:16.9s">1984</span></div></div>
+        <div class="f"><b>Where they live</b><div class="box"><span style="animation-delay:17.2s">Birmingham</span></div></div>
+      </div>
+      <div class="f tall"><b>Why are they a catch?</b><div class="box"><span>Kind, generous and always up for a gig.</span></div></div>
+    </div>
+    <p class="caption">Tell us who they are, and <em>why they&rsquo;re a catch.</em></p>
+  </section>
+
+  <section class="scene s5">
+    <div class="chat">
+      <p class="stamp">TODAY 14:02</p>
+      <p class="msg in">Hi Gannon &#128075; Becki&rsquo;s written you a dating profile. Have a look before it goes anywhere.</p>
+      <div class="linkcard"><img src="../pitches/gannon/photo-1.jpg" alt=""><p>Have you met Gannon?<small>42 &middot; Birmingham</small></p></div>
+      <p class="msg out m1">Oh god. Fine. Yes.</p>
+      <p class="msg out m2">Can you lose the bit about the karaoke</p>
+    </div>
+    <div class="steps5">
+      <p class="st"><span>1</span>Preview it, then send it</p>
+      <p class="st"><span>2</span>A real person checks it</p>
+      <p class="st"><span>3</span>We ask your friend for a yes</p>
+    </div>
+    <p class="caption">We check it with them <em>before it goes live.</em></p>
+  </section>
+
+  <section class="scene s6">
+    <div class="share">Share profile</div>
+    <div class="reviews">
+      <figure class="rv r1"><img src="../pitches/gannon/review-5.jpg" alt=""><q>Easiest, loudest laugh I know.</q><b>Amy &middot; Friend</b></figure>
+      <figure class="rv r2"><img src="../pitches/gannon/review-4.jpg" alt="" style="object-position:center 30%"><q>A very nice boy.</q><b>Mary &middot; Becki&rsquo;s Mom</b></figure>
+      <figure class="rv r3"><img src="../pitches/gannon/review-1.jpg" alt=""><q>Super kind and lovely, like a teddy bear.</q><b>Tania &middot; Friend</b></figure>
+    </div>
+    <p class="caption">Share it. Every friend who adds a review is another <em>witness for the defence.</em></p>
+    <div class="end">
+      <h2 class="ask">So, who would you pitch<span>?</span></h2>
+      <span class="btn">Pitch your friend</span>
+      <span class="url">haveyoumetgannon.com</span>
+    </div>
+  </section>
+
+</div>
+<script>
+  // Fit the 1920x1080 stage to the window when watching in a browser.
+  var stage = document.getElementById("stage");
+  function fit() {
+    var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = "translate(" + (window.innerWidth - 1920 * scale) / 2 + "px," + (window.innerHeight - 1080 * scale) / 2 + "px) scale(" + scale + ")";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  // For recording: pause everything and jump to an exact time in milliseconds.
+  window.seek = function (ms) {
+    document.getAnimations().forEach(function (a) { a.pause(); a.currentTime = ms; });
+  };
+  // ?t=12.5 freezes on that second, handy for checking a single moment.
+  var t = new URLSearchParams(location.search).get("t");
+  if (t !== null) document.fonts.ready.then(function () { window.seek(Number(t) * 1000); });
+</script>
+</body>
+</html>

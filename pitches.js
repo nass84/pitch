@@ -15,75 +15,203 @@
    quoteBy:    who said it, if not the friend who pitched them (optional)
    reviews:    photo is optional: the path of a picture the reviewer added
 
-   Gannon's profile is real and comes from Becki's pitch slides.
-   Everyone else is made up, to fill the page for testing. Their photos are free
-   Unsplash pictures of strangers (unsplash.com/license), loaded straight from
-   Unsplash. Swap them for real profiles before the site goes public. */
+   The live profiles are real and come from the friend's own pitch slides.
+   Every profile here, Taken ones included, is real and comes from the friend's own pitch slides. */
 window.PITCHES = [
   {
     id: "gannon", quote: "I like Gannon, he is OK. You can quote me on that.", quoteBy: "Tim", name: "Gannon", born: 1984, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 14,
     facts: ["No kids, but likes them", "Great with dogs", "Loves to travel", "Festivals and gigs", "Takes a good photo", "Has all his own teeth"],
-    why: ["I’ve been Gannon’s wing woman since at least 2010. That’s a long time in the job and I’m still waiting on my promotion. I even came up with a whole dating app because of him. That’s dedication.", "He’s fun. Festival? He’s in. Gig? He’s in. Will he dance? Yes, and nobody can stop him.", "He’s kind. When a mate snapped his shin, Gannon went to hospital with him and stayed until his wife got there. Proper friend behaviour.", "He’s generous. He shaved his head for charity. Don’t panic, it grew back.", "No kids, but he’s brilliant with them. He’s brilliant with dogs too, and that’s the real test.", "He reads actual books, with pages. He’s a feminist, an LGBTQ+ ally and he’s employed. He has hair (see above) and all his own teeth. Honestly, what more do you want?"],
+    why: [
+      "I’ve known Gannon for over 20 years. He’s a great friend and was even the bride’s boy at my wedding.",
+      "We have one of those friendships where we can say mean things to each other, and it’s brilliant, because I can be an absolute nightmare and he just turns it straight back on me. Like the time he went round telling people he was my new stepdad.",
+      { heading: "Why I’m doing this" },
+      "One of my biggest fears is that Gannon will meet a boring girl who won’t want to come dancing, and we’ll see him less.",
+      "So one of my hobbies is wing-womaning. I’m atrocious at it. Every time I meet a fun new girl I ask her, “Can you marry Gannon?” Unsurprisingly, this puts her off because I’m far too keen, and by the time she realises how lovely he is, she’s already got a new boyfriend.",
+      "So I built him a dating app for his birthday and put his face on a big screen in front of a room full of tech bros. Also not very successful.",
+      "So here we are.",
+      { heading: "What his friends say" },
+      "I’m not very good at saying nice things about Gannon, so I put the main characters in his life into a group chat and asked them. This is what they said.",
+      { point: "He’s great fun" },
+      "He’s always up for a festival, a gig or a game.",
+      { point: "He’s kind" },
+      "When a mate broke his leg on a bouncy castle assault course in a friend’s garden this summer, Gannon was the one who went to the hospital with him. More importantly, he sent us all photos of him off his face on painkillers, which was wonderful to see.",
+      { point: "He’s brilliant with kids" },
+      "He doesn’t have kids of his own, but he’s helped look after his niece since she was a baby and they have the loveliest relationship. He recently sent us a very proud screenshot of her refusing to dissect a chicken in class.",
+      { point: "And with dogs" },
+      "For those of you who are child-free: this is my dog Kili, a cocker spaniel. Kili regularly chooses to sit with Gannon over me. I’m definitely not jealous about that.",
+      { point: "He’s one of the good ones" },
+      "Most importantly, he speaks up when someone’s being a knob. He’s not the kind of man who sinks into the background and says nothing when something’s wrong. He’ll always stand up for what’s right.",
+      { point: "He loves to travel" },
+      "He’s always off on holiday, and he speaks fluent Japanese. He did stupidly get an Irish passport, so now whenever we go away together he has to stand in the longest queue. Brexit means Brexit, Gannon.",
+      { point: "He’s generous" },
+      "He always supports his friends and he’s definitely bought far more rounds in the pub than my husband has. He also grew his hair out and let me shave it all off to make wigs for children who’d lost their hair, raising hundreds of pounds.",
+      { point: "He actually leaves the house" },
+      "He skis, he’s a wonderful photographer, he loves a wrestling show, he reads loads and he can hold a proper debate. A genuinely interesting person to hang out with.",
+      "Oh, and he goes trampolining.",
+      { heading: "So, who’s going to fall head over heels for Gannon?" },
+      "If you fancy a life with more dancing, more adventures and a man who’ll actually buy his round, get in touch."
+    ],
     photos: ["pitches/gannon/photo-1.jpg", "pitches/gannon/photo-2.jpg", "pitches/gannon/photo-3.jpg"],
     reviews: [
-      { name: "Amy", how: "Friend", text: "Easiest, loudest laugh I know. Buys really great presents too: he's had me twice for Secret Santa and has always done an excellent job.", photo: "pitches/gannon/review-1.jpg" },
-      { name: "Piers", how: "Friend", text: "Came with me to the hospital when I snapped my shin, stayed until my wife arrived and bought me supplies when I needed them. What a guy!" },
+      { name: "Amy", how: "Friend", text: "Easiest, loudest laugh I know. Buys really great presents too: he's had me twice for Secret Santa and has always done an excellent job.", photo: "pitches/gannon/review-5.jpg", photoShape: "wide" },
+      { name: "Piers", how: "Friend", text: "Came with me to the hospital when I snapped my shin, stayed until my wife arrived and bought me supplies when I needed them. What a guy!", photo: "pitches/gannon/review-3.jpg" },
       { name: "Tom", how: "Friend", text: "Knows enough Japanese that I don't need to learn any. Very good photographer as well.", photo: "pitches/gannon/review-2.jpg" },
       { name: "Raych", how: "Friend", text: "Feminist! And he shaved his head to save the children." },
-      { name: "Tim", how: "Friend", text: "I like Gannon, he is OK. You can quote me on that." }
+      { name: "Tim", how: "Friend", text: "I like Gannon, he is OK. You can quote me on that." },
+      { name: "Jess", how: "Friend", text: "Gannon is a good combination of strong, smart, and squishy. He could probably kick ass if the occasion called for it but also seems like he could cuddle as well. He can give good bants and serious chats in equal measure. His hearty laugh warms the room and I can't imagine anyone being disappointed after spending time with Gannon. He always shows up and makes an effort and he's an all round good egg. 10/10." },
+      { name: "Tania", how: "Friend", text: "He's super kind and lovely like a teddy bear.", photo: "pitches/gannon/review-1.jpg", photoShape: "wide" },
+      { name: "Mary", how: "Becki's Mom", text: "A very nice boy.", photo: "pitches/gannon/review-4.jpg" }
     ]
   },
-  { id: "amelia", quote: "Will beat you at pub quiz", name: "Amelia", born: 1990, town: "London", gender: "woman", lookingFor: ["men"], pitcher: "Sarah", mediaType: "slides", slides: 0,
-    facts: ["Pub quiz captain", "Dog person"], why: ["Amelia and I met on our first day at uni, queuing for the wrong lecture. Fifteen years later she still finds the right room before anyone else.", "She captains our pub quiz team and takes it far too seriously, in the best way. She is also the friend who remembers your mum's operation and texts to ask how it went.", "She loves long walks with her dog Biscuit, terrible reality TV and a proper Sunday lunch. She wants someone kind, curious and happy to lose at Trivial Pursuit."], photos: ["https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1769766161063-0291751c9cf0?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1558210598-89ba75b1724e?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Priya", how: "Colleague", text: "The first person you would want on your pub quiz team." }, { name: "Tom", how: "Old housemate", text: "Left a lasagne on my doorstep when I broke my leg. Didn't even tell me, just left it." }, { name: "Jess", how: "School friend", text: "Loyal, sharp and funnier than she lets on." }] },
-  { id: "sam", quote: "Genuinely the kindest person", name: "Sam", born: 1995, town: "Birmingham", gender: "non-binary", lookingFor: ["everyone"], pitcher: "Jo", mediaType: "video", length: "1:52", slides: 0,
-    facts: ["Climber", "Never late"], why: ["Sam is the calmest person I know. I have seen them talk a stranger down from a panic attack on a train and then carry on reading their book.", "They climb three times a week, cook a mean dal and are never, ever late. They will also notice if you are quiet and ask, properly, how you are.", "Sam would love someone who likes being outdoors, laughs easily and doesn't mind the odd weekend in a tent in the Peak District."], photos: ["https://images.unsplash.com/photo-1611695434369-a8f5d76ceb7b?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1659666287295-7da26c3f80d4?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1599056407101-7c557a4a0144?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Mo", how: "Climbing partner", text: "Calm, funny and never late. A rare combination." }, { name: "Elsie", how: "Sister", text: "The one everybody rings when something goes wrong." }, { name: "Kai", how: "Friend", text: "Makes you feel like the most interesting person in the room." }] },
-  { id: "john", quote: "Makes a legendary Sunday roast", name: "John", born: 1984, town: "Birmingham", gender: "man", lookingFor: ["men"], pitcher: "Peter", mediaType: "slides", slides: 0,
-    facts: ["Makes a mean roast"], why: ["John has been feeding our friendship group for twenty years. His Sunday roasts are legendary and he will not tell anyone what goes in the gravy.", "He is a primary school teacher, so he is patient, very good at explaining things and can do a brilliant Gruffalo voice on request.", "He wants someone who appreciates a good meal, a long chat and the occasional musical. He has seen Les Mis eleven times and is not sorry."], photos: ["https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1635897411141-7bd2b9c6ab16?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1562329265-95a6d7a83440?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Dee", how: "Old flatmate", text: "Makes the best Sunday roast in the Midlands and will tell you so." }, { name: "Amir", how: "Colleague", text: "The kids adore him. So do the staff." }, { name: "Ruth", how: "Friend", text: "Always the first to offer a lift, a bed or a casserole." }] },
-  { id: "rebecca", quote: "Knows every word at karaoke", name: "Rebecca", born: 1997, town: "Leeds", gender: "woman", lookingFor: ["women", "non-binary"], pitcher: "Hannah", mediaType: "video", length: "2:30", slides: 0,
-    facts: ["Karaoke regular"], why: ["Rebecca is the person who gets everyone up dancing at a wedding, including the vicar. She has more energy than the rest of us put together.", "She works as a nurse on a children's ward, so under all the karaoke she is steady, brave and very good in a crisis.", "She is looking for someone warm and silly who will sing the harmony to her Whitney. Bonus points if you can handle her playlist on a long drive."], photos: ["https://images.unsplash.com/photo-1548382131-e0ebb1f0cdea?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1521424159246-e4a66f267e4b?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1510076857177-7470076d4098?w=1200&h=900&fit=crop&q=80"], reviews: [{ name: "Hannah", how: "Best friend", text: "Knows every word to every song and makes you feel like you do too." }, { name: "Grace", how: "Colleague", text: "The calmest person on the ward when it matters." }, { name: "Lou", how: "Friend", text: "Turns an ordinary Tuesday into a night out." }] },
-  { id: "tom", quote: "His jokes are actually funny", name: "Tom", born: 1988, town: "Manchester", gender: "man", lookingFor: ["women"], pitcher: "Kate", mediaType: "video", length: "1:48", slides: 0,
-    facts: ["Runs marathons, slowly"], why: ["Tom is the friend who turns up. Moving house, broken boiler, bad day: he is there with a van, a toolkit or a takeaway.", "He runs marathons, slowly, and tells the same three jokes, which somehow get funnier every time. He is a big reader and will lend you a book you actually like.", "He would love to meet someone who likes a pint, a parkrun and a lazy Sunday with the papers."], photos: ["https://images.unsplash.com/photo-1583264277168-58ceba4b84e7?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1667781838690-5f32ea0ccea6?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1594035900144-17151c9910af?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Kate", how: "Best mate", text: "Will drive two hours to help you move a sofa." }, { name: "Dev", how: "Running club", text: "Finishes last and still gets the biggest cheer." }, { name: "Sophie", how: "Cousin", text: "Proper, decent, and he does the washing up without being asked." }] },
-  { id: "aisha", quote: "Bakes for the whole office", name: "Aisha", born: 1993, town: "Bristol", gender: "woman", lookingFor: ["men"], pitcher: "Zara", mediaType: "slides", slides: 0,
-    facts: ["Bakes", "Wild swimmer"], why: ["Aisha bakes for the whole office every Friday, and every Friday someone asks her to open a shop. She won't. She would rather give it away.", "She swims in lakes all year round, including January, and she will try to convince you it is lovely. It isn't, but you will go anyway.", "She is looking for someone brave enough for cold water and kind enough to hold her towel."], photos: ["https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1645995575875-ea6511c9d127?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1759434192768-fe3facebd5f6?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Zara", how: "Sister", text: "Funniest person in any room, including this one." }, { name: "Ben", how: "Colleague", text: "Her cardamom buns have got me through three restructures." }, { name: "Nia", how: "Swim buddy", text: "Gets in first, every time, and laughs the whole way." }] },
-  { id: "dan", quote: "Cycles 40 miles every Sunday", name: "Dan", born: 1953, town: "Shrewsbury", gender: "man", lookingFor: ["women"], pitcher: "Rob", mediaType: "video", length: "2:05", slides: 0,
-    facts: ["Dad jokes"], why: ["Dan is seventy-three, cycles forty miles every Sunday and makes the best bacon sandwich in Shropshire. He was widowed five years ago and is ready to share his weekends again.", "He volunteers at the local hospice, fixes everyone's bikes and tells a dad joke at every opportunity. He is also a brilliant listener.", "He would love to meet a woman who likes the outdoors, good conversation and a trip to the seaside now and then."], photos: ["https://images.unsplash.com/photo-1566761284295-af58908238bb?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1609868941975-9c530f135608?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1619096252214-ef06c45683e3?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Rob", how: "Friend for 30 years", text: "Solid gold. Terrible at pool." }, { name: "Margaret", how: "Neighbour", text: "Mended my gate, my bike and my mood, all in one afternoon." }, { name: "Sue", how: "Hospice volunteer", text: "Gentle, reliable and very funny." }] },
-  { id: "grace", quote: "Plays fiddle at every ceilidh", name: "Grace", born: 1999, town: "Edinburgh", gender: "woman", lookingFor: ["everyone"], pitcher: "Isla", mediaType: "slides", slides: 0,
-    facts: ["Plays the fiddle"], why: ["Grace plays the fiddle at every ceilidh in Edinburgh and dances at the ones she isn't playing. She is happiest in a crowded room with music on.", "By day she is a vet, so she is also the person you call when your cat eats a hair tie at midnight. She will answer.", "She would love someone who doesn't mind animals, late nights and being spun round a village hall."], photos: ["https://images.unsplash.com/photo-1562337404-3044c84ac061?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1721428360480-0d4121f629c4?w=1200&h=900&fit=crop&q=80"], reviews: [{ name: "Isla", how: "Bandmate", text: "Plays like an angel and dances like nobody's watching." }, { name: "Euan", how: "Flatmate", text: "Brings home every injured hedgehog in Leith." }, { name: "Morag", how: "Friend", text: "Kind to her bones." }] },
-  { id: "marcus", quote: "Remembers everyone’s birthday", name: "Marcus", born: 1949, town: "London", gender: "man", lookingFor: ["men", "women"], pitcher: "Yemi", mediaType: "video", length: "3:10", slides: 0,
-    facts: ["Gardener"], why: ["Marcus grows tomatoes for the whole street and remembers everyone's birthday. He retired from the buses ten years ago and has never been busier.", "He runs the allotment society, cooks a Sunday curry for his neighbours and can tell you the history of every building in Brixton.", "He would love to meet someone who enjoys a stroll, a good story and a plate of food that is far too big."], photos: ["https://images.unsplash.com/photo-1608649672519-e8797a9560cf?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1561136594-7f68413baa99?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1611843467160-25afb8df1074?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Yemi", how: "Neighbour", text: "Grows tomatoes for the whole street." }, { name: "Lorraine", how: "Allotment society", text: "The heart of our street. Everyone knows Marcus." }, { name: "Kwame", how: "Nephew", text: "Still beats me at dominoes every Christmas." }] },
-  { id: "ellie", quote: "Knows every hill in Shropshire", name: "Ellie", born: 1992, town: "Church Stretton", gender: "woman", lookingFor: ["men"], pitcher: "Fran", mediaType: "slides", slides: 0,
-    facts: ["Hill walker", "Has a spaniel"], why: ["Ellie has walked every hill in Shropshire, usually with her spaniel Pickle, and will happily do them all again with you.", "She is a primary school teacher, so she is patient and organised and has endless stickers. She also makes a very good flapjack.", "She is looking for someone who loves the outdoors, a pub with a fire and muddy boots by the door."], photos: ["https://images.unsplash.com/photo-1570840934347-4dc56c98b8ef?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1654192501429-303c5149e427?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1550436566-df63e63a1585?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Fran", how: "Housemate", text: "Makes every walk an adventure." }, { name: "Hattie", how: "Colleague", text: "The kids think she is a superhero. She is." }, { name: "Will", how: "Walking group", text: "Always has a spare snack and a better route." }] },
-  { id: "priya", quote: "Brilliant company and a demon at karaoke.", name: "Priya", born: 1975, town: "Shrewsbury", gender: "woman", lookingFor: ["men"], pitcher: "Anita", mediaType: "slides", slides: 0, taken: true,
-    facts: [], why: ["Priya is brilliant company and a demon at karaoke. She runs her own florist and knows the meaning of every flower, which is dangerous at Valentine's.", "She is the friend who throws the parties, remembers the birthdays and still finds time to text when you are down.", "She met someone at our Shrewsbury night, so she is off the market. We are thrilled for her."], photos: ["https://images.unsplash.com/photo-1749189516333-168cfd97de0b?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1672319522765-96d25be7cf82?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1760598742492-7ad941e658e5?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Carol", how: "Neighbour", text: "Brilliant company and a demon at karaoke." }] },
-  { id: "leo", quote: "Better than he thinks he is.", name: "Leo", born: 1981, town: "Edinburgh", gender: "man", lookingFor: ["everyone"], pitcher: "Fin", mediaType: "video", length: "2:20", slides: 0, taken: true,
-    facts: [], why: ["Leo is better than he thinks he is, which is why I had to pitch him myself. He is a carpenter and builds furniture that will outlast all of us.", "He is quiet at first, then very funny, and he will drive across Scotland if you need him.", "He met someone lovely at an Edinburgh night, so he is taken. His brother takes full credit."], photos: ["https://images.unsplash.com/photo-1656338997878-279d71d48f6e?w=900&h=1100&fit=crop&crop=faces&q=80", "https://images.unsplash.com/photo-1590880795696-20c7dfadacde?w=1200&h=900&fit=crop&q=80", "https://images.unsplash.com/photo-1651145447227-0f25b95f119a?w=1200&h=900&fit=crop&q=80"],
-    reviews: [{ name: "Fin", how: "Brother", text: "Better than he thinks he is." }] }
+  {
+    id: "ricky", quote: "He organises everything", quoteBy: "his sister", name: "Ricky", born: 1982, town: "Birmingham", gender: "man", lookingFor: ["women"],
+    pitcher: "his sister", mediaType: "slides", slides: 10,
+    facts: ["Aston Villa fan", "Brilliant dad", "Always up for a plan", "Organises everything", "Loves a good steak"],
+    why: [
+      "Let’s get the obvious out of the way. He’s bald, he’s over 40 and he thinks a hike starts in the pub. Still reading? Good, you’re exactly his type.",
+      "Ricky is the family organiser, mainly because he doesn’t trust anyone else to do it. He’ll book the table, move the table, then ask three times whether he’s paid for the table. He’s 99.9% sure he has. He hasn’t checked.",
+      "He’s loyal. He’s supported Aston Villa his whole life, so he’s used to disappointment and he won’t give up on you easily either.",
+      "He’s cultured. He went to Rome to see the Colosseum, and his first stop for Italian culture was Wetherspoons at Birmingham Airport.",
+      "He’s adventurous. He climbed Scafell Pike, and he still tells people walking is boring. We think someone carried him.",
+      "He’s fun. He went into a London cocktail bar dressed as a Christmas tree, and it’s the most festive his love life has looked in years.",
+      "He has great taste in food. He’ll order the tomahawk, finish yours and then tell you he’s trying to lose his belly.",
+      "He takes a selfie the way most people take a mugshot. Our mum has publicly begged him to smile. He does have a nice smile, we’ve just not seen it since 2019.",
+      "Honestly, he’s a good one. He’s a brilliant dad, he looks after everyone and he’d do anything for the people he loves. Please take him, he keeps eating my roast potatoes."
+    ],
+    photos: ["pitches/ricky/photo-1.jpg", "pitches/ricky/photo-2.jpg", "pitches/ricky/photo-3.jpg"],
+    reviews: [
+      { name: "Wetherspoons", how: "Birmingham Airport", text: "The only man who starts a culture trip with a pint at 9am. Five stars, would pour again." }
+    ]
+  },
+  {
+    // Age and who she is looking for are not in the slides yet: placeholders to confirm.
+    id: "agata", quote: "She plays fair", quoteBy: "Becki", name: "Agata", born: 1988, town: "Birmingham", gender: "woman", lookingFor: ["men"],
+    pitcher: "Becki", mediaType: "slides", slides: 8,
+    facts: ["Skated roller derby for Team Poland", "Works for the NHS", "Polish and a proud British citizen", "Up for anything", "Actually texts back"],
+    why: [
+      "I’ve known a lot of lovely people, and Agata is right up there. She’s Polish, a proud British citizen, and has skated roller derby for Team Poland, so she’s tougher than she looks and a proper team player.",
+      "She plays fair. If she’s getting to know you, she’ll be honest and kind with you, even when it’s awkward. No games and no disappearing acts, and she expects the same back.",
+      "She’s funny, up for anything (ghost costumes in pumpkin fields and foam sword fights included), and the kind of friend who tells you to leave the house because you’ll be missed, then checks in the next morning.",
+      "She knows her worth. She wants someone kind, fun and decent who actually texts back and plans a good date.",
+      "Ask her about her cleaning company idea. You won’t regret it."
+    ],
+    photos: ["pitches/agata/photo-1.jpg", "pitches/agata/photo-2.jpg", "pitches/agata/photo-3.jpg"],
+    reviews: []
+  },
+  {
+    // Who he is looking for is not in the slides yet: placeholder to confirm.
+    id: "shaun", quote: "Will lie down in a field to make friends with any dog", quoteBy: "Becki", name: "Shaun", born: 1987, town: "Birmingham", gender: "man", lookingFor: ["women"],
+    pitcher: "Becki", mediaType: "slides", slides: 6,
+    facts: ["Proud Nickelback fan", "Comes with Luna the dog", "Festival ready", "Says yes to every daft plan"],
+    why: [
+      "Step right up and meet Shaun, the best day out you’ll ever have.",
+      "At Download Festival, I made him miss the last bus back to the campsite. We walked for three hours while I sang Craig David at the security guards. He still talks to me. If that’s not loyalty, I don’t know what is.",
+      "He’s a proud Nickelback fan and will not be apologising for it. This is how you remind me he’s a catch.",
+      "He says yes to every daft plan, from spray-painting walls to wearing a tin foil hat in public (please don’t ask). He will lie down in a field to say hello to any dog.",
+      "Top prize: Luna, the best and softest dog in the world. She comes as part of the package.",
+      "One ticket, all rides included. Form an orderly queue."
+    ],
+    photos: ["pitches/shaun/photo-1.jpg", "pitches/shaun/photo-2.jpg", "pitches/shaun/photo-3.jpg"],
+    reviews: []
+  },
+  {
+    id: "emma", quote: "Knows Pat Sharp. Can sort you dinner.", quoteBy: "Becki", name: "Emma", born: 1991, town: "Birmingham", gender: "woman", lookingFor: ["men", "women"],
+    pitcher: "Becki", mediaType: "slides", slides: 9,
+    facts: ["Queen of dressing up", "Legendary birthdays", "Trained counsellor", "Solo traveller", "Learning burlesque"],
+    why: [
+      "Right, let me tell you about Emma.",
+      "She knows Pat Sharp. Yes, that Pat Sharp. She can sort you dinner.",
+      "Her birthdays are legendary. Bottomless brunch dressed as dead cowboys, burlesque nights, limos. If you get an invite, cancel everything else.",
+      "She’s the queen of dressing up and her makeup is unreal. Ice queen, scary clown, whatever the theme she smashes it. She’s learning burlesque now too, so you’ll need to up your game.",
+      "She’ll tell the work hair policy where to go just to look like a G, and she’ll sign you and your best mate up to get married by Mr T before you’ve even said yes.",
+      "She loves travelling and isn’t scared to go off on adventures on her own.",
+      "She’s got a degree in English and Theatre, an MA in Writing for Children, and she’s a trained counsellor, so she actually listens. Professionally.",
+      "Plan a proper date or don’t bother. She’s worth the effort ❤️"
+    ],
+    photos: ["pitches/emma/photo-1.jpg", "pitches/emma/photo-2.jpg", "pitches/emma/photo-3.jpg"],
+    reviews: []
+  },
+  {
+    id: "jon", quote: "Built a pub in his garden", quoteBy: "Becki", name: "Jon", born: 1982, town: "Birmingham", gender: "man", lookingFor: ["women"],
+    pitcher: "Becki", mediaType: "slides", slides: 10, taken: true,
+    facts: ["Built a pub in his garden", "Landscape gardener", "Cooks and washes up", "Stuck in the 80s", "Comes with Kili the dog"],
+    why: [
+      "Right, let me tell you about Jon.",
+      "He built a pub in his garden. An actual pub, The Iso Bar, with a sign and everything. Date him and your local is ten steps from the back door.",
+      "He’s a professional landscape gardener, so yes, he’ll get your bush trimmed.",
+      "He cooks AND washes up, and he’ll bring you a cup of tea in the morning. I’ll wait while you pick yourself up off the floor.",
+      "Once Jäger Jon arrives, the night gets better. He once rolled a wheelchair into the middle of a campsite and staged the most dramatic fall anyone has ever seen. Nobody there has recovered.",
+      "He’s stuck in the 80s because it was a better time back then, and honestly, he’s got a point.",
+      "He comes with Kili, the best dog in the world. Belly rubs are part of the deal.",
+      "If you fancy a man who’s handy, daft and makes a very fit pirate, Jon’s your man ❤️"
+    ],
+    photos: ["pitches/jon/photo-1.jpg", "pitches/jon/photo-2.jpg", "pitches/jon/photo-3.jpg"],
+    reviews: []
+  }
 ];
 
-/* EVENTS: the in-person Pitch Your Pals nights. These three are made up for testing.
-   date is YYYY-MM-DD.
-   link is the organiser's own website or booking page. The buttons on the event page open it.
-   The example.com links are placeholders. */
+/* EVENTS: the in-person Pitch Your Friend nights.
+   date is YYYY-MM-DD. venue starts with the place's name, then a comma and the address.
+   link is the organiser's own booking page. The buttons on the event page open it.
+   price is optional and shows on the "Next up" card on the front page. */
+/* The organiser's checklist for pitchers, shared by nights that use the same wording. */
+var VALENTINES_PITCHER_INFO = [
+      "Please arrive close to 7pm so we can introduce you to the equipment and run through any issues.",
+      "Make your slides in whatever you like (Canva, PowerPoint, Keynote, Google Slides). Send them to hello@garethlewis.co at least 24 hours before the event, as Google Slides or PowerPoint.",
+      "Be mindful of your friend's privacy. Don't include anything they'd be mortified to see, and check with them which contact details are OK to share. An Instagram handle might be fine, a home address is not!",
+      "Questions or accessibility needs? Email hello@garethlewis.co."
+];
+
 window.EVENTS = [
-  { id: "birmingham", link: "https://example.com/pitch-your-pals-birmingham", name: "Pitch Your Pals Birmingham", date: "2027-01-14", doors: "7pm", pitches: "7:30pm",
-    venue: "The Jam House, St Paul's Square, Birmingham", tags: ["Free to attend", "18+"], organiser: "Becki",
-    about: "Sample text from the organiser. A few lines about the night: how many pitches, how long each one is, and what happens afterwards." },
-  { id: "shrewsbury", link: "https://example.com/pitch-your-pals-shrewsbury", name: "Pitch Your Pals Shrewsbury", date: "2027-01-27", doors: "7pm", pitches: "7:30pm",
-    venue: "Venue name, Shrewsbury", tags: ["Tickets £5", "LGBTQ+ friendly"], organiser: "Anita",
-    about: "Sample text from the organiser." },
-  { id: "church-stretton", link: "https://example.com/pitch-your-pals-church-stretton", name: "Pitch Your Pals Church Stretton", date: "2027-02-09", doors: "6:30pm", pitches: "7pm",
-    venue: "Venue name, Church Stretton", tags: ["Free to attend"], organiser: "Fran",
-    about: "Sample text from the organiser." }
+  { id: "cambridge", link: "https://www.eventbrite.co.uk/e/pitch-your-friend-irl-dating-night-in-cambridge-tickets-2004116502408",
+    name: "Pitch Your Friend Cambridge", date: "2027-01-21", doors: "7pm", pitches: "8pm", ends: "10pm", price: "From £10",
+    photo: "events/cambridge.jpg", photoPosition: "center 42%", photoAlt: "Someone pitching their friend into a microphone at an earlier Pitch Your Friend night, with the room laughing along",
+    venue: "The Tivoli, Cambridge", tags: ["From £10", "In person"],
+    organiser: "Gareth Lewis Marketing & Events", contact: "hello@garethlewis.co",
+    about: [
+      "Friends pitch their single friends live on stage to an audience of singles. A dating event in Cambridge like no other. Who would you pitch?",
+      "Cuffing season is here, and the apps just aren't providing. Join us at The Tivoli in Cambridge for a live dating night unlike anything else out there.",
+      "Friends take to the stage with a 3 to 5 minute slide presentation, making the case for their single friend to a room full of people ready to be convinced. It's warm, funny and surprisingly moving. Part live show, part matchmaking, part brilliant night out.",
+      "Whether you're single, pitching a friend, or just after a fun evening and some new faces, there's a place for you. There are social mixers between each set of pitches and after the show, so plenty of time to meet people.",
+      "Want to pitch your friend? Make a short slide deck (Google Slides, Canva, PowerPoint) showing off the best things about them, take the mic and deliver your pitch. Pitcher tickets include a spot for you and up to two guests.",
+      "Joining the audience? Sit back and enjoy the show, then meet someone new in the mixers, whether you're single or not.",
+      "Ladies, bringing a wingman? If you've got a single male friend who needs a nudge, get him to book alongside you and email hello@garethlewis.co. They'll refund £5 off your order."
+    ],
+    pitcherInfo: [
+      "Please arrive close to 7pm so we can run through the tech.",
+      "Send your slides to hello@garethlewis.co by 10pm the day before, as Google Slides or PowerPoint.",
+      "Be mindful of your friend's privacy. Check with them what to share, and don't include anything they'd be mortified by!",
+      "Questions or accessibility needs? Email hello@garethlewis.co."
+    ] },
+  { id: "valentines-birmingham", link: "https://www.eventbrite.co.uk/e/valentines-pitch-your-friend-in-birmingham-tickets-2004952975321",
+    name: "Valentine's Pitch Your Friend Birmingham", date: "2027-02-04", doors: "7pm", pitches: "7:30pm", ends: "9:30pm", price: "From £10",
+    photo: "events/valentines-birmingham.jpg", photoAlt: "A full room watching someone pitch their friend on stage at an earlier Pitch Your Friend night",
+    venue: "BOX Brindleyplace, 1-2 The Waters Edge, Brindley Place, Birmingham B1 2HL", tags: ["From £10", "In person"],
+    organiser: "Gareth Lewis Marketing & Events", contact: "hello@garethlewis.co",
+    about: [
+      "Dating in 2027 can be a slog. Pitch Your Friend is a laugh! Hype up your bestie and meet new people.",
+      "Who doesn't have app fatigue? Join us at BOX Brindleyplace for a Valentine's dating experience like no other. You get the chance to pitch your friend to a room full of awesome other singles.",
+      "If you're pitching, all you need is a 3 to 5 minute slide deck (Google Slides, PowerPoint, whatever you prefer) that shows off the best things about your friend. Then take the mic and give your pitch to the room. You might just be playing cupid!",
+      "There's time for mingling in the break and after the pitches, so plenty of time to work your charm if someone catches your eye.",
+      "Not pitching? No worries. There are plenty of spots in the audience, and you still get to join in with the mingling.",
+      "Please note the event space is up a flight of stairs."
+    ],
+    pitcherInfo: VALENTINES_PITCHER_INFO },
+  { id: "valentines-london", link: "https://www.eventbrite.co.uk/e/valentines-pitch-your-friend-in-london-tickets-2006001000994",
+    name: "Valentine's Pitch Your Friend London", date: "2027-02-05", doors: "7pm", pitches: "7:30pm", ends: "10pm", price: "From £10",
+    photo: "events/valentines-london.jpg", photoAlt: "A packed room at The London Art Bar watching the pitches at an earlier Pitch Your Friend night",
+    venue: "The London Art Bar, 300 High Holborn, London WC1V 7JH", place: "The London Art Bar, Holborn", tags: ["From £10", "In person"],
+    organiser: "Gareth Lewis Marketing & Events", contact: "hello@garethlewis.co",
+    about: [
+      "Dating in 2027 can be a slog. Pitch Your Friend is a laugh! Hype up your bestie and meet new people.",
+      "Who doesn't have app fatigue? Join us at The London Art Bar for a Valentine's dating experience like no other. You get the chance to pitch your friend to a room full of awesome other singles. It's a great way to meet new people, make new friends, and who knows what else could happen!",
+      "If you're pitching, all you need is a 3 to 5 minute slide deck (Google Slides, PowerPoint, whatever you prefer) that shows off the best things about your friend. Then take the mic and give your pitch to the room. You might just be playing cupid!",
+      "There's time for mingling in the break and after the pitches, so plenty of time to work your charm if someone catches your eye.",
+      "Not pitching? No worries. There are plenty of spots in the audience, and you still get to join in with the mingling.",
+      "Please note the event space is up a flight of stairs. Refunds are available up to 7 days before the event."
+    ],
+    pitcherInfo: VALENTINES_PITCHER_INFO }
 ];
 
 /* PLACES: where each profile's town is, so the home page can work out distances.

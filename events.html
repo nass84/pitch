@@ -12,21 +12,21 @@
 <body data-page="events" data-nav="events">
 <header id="site-header"></header>
 <main class="wrap">
-  <section class="hero">
+  <section class="events-head">
     <div class="stack-sm">
-      <h1>Pitch Your Pals, live</h1>
-      <p class="lead">Nights where people stand up and pitch their single friends to a room, with slides. Come and watch, or pitch a pal of your own.</p>
+      <h1 class="events-title">Watch live</h1>
+      <p class="lead">People stand up and pitch their single friends to a room, with slides. Come and watch, or pitch a pal of your own.</p>
     </div>
-    <div class="panel">
+    <aside class="running-card">
       <h2>Running a night?</h2>
-      <p class="small">Add your event here and we will give you a link for your presenters.</p>
-      <a class="btn block" href="add-event.html" data-icon="plus">Add your event</a>
-    </div>
+      <p>Add it here and we&rsquo;ll give you a link for your presenters.</p>
+      <a class="btn on-dark block" href="add-event.html" data-icon="plus">Add your event</a>
+    </aside>
   </section>
-  <h2>Coming up</h2>
-  <div class="stack" id="event-list"></div>
+  <h2 class="visually-hidden">Coming up</h2>
+  <ol class="event-rows" id="event-list"></ol>
   <p class="lead" id="no-events" hidden>No nights are booked in yet.</p>
-  <p class="lead">Nothing near you? <a href="contact.html">Tell us where you would like one</a>.</p>
+  <p class="events-more">Nothing near you? <a href="contact.html?reason=event-near-me">Tell us where you&rsquo;d like one.</a></p>
 </main>
 <footer id="site-footer"></footer>
 <script src="pitches.js"></script>

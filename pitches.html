@@ -51,10 +51,19 @@
       <div class="sort"><span id="sort-label">Sort:</span><div class="dropdown dropdown-plain" id="sort" data-labelled-by="sort-label"></div></div>
     </div>
     <div class="list" id="pitch-list"></div>
-    <div class="panel" id="no-results" hidden>
-      <h2>No pitches match</h2>
-      <p>Try widening your filters.</p>
-      <div><button type="button" class="link-btn" data-clear-filters>Clear filters</button></div>
+    <div class="no-matches" id="no-results" hidden>
+      <figure class="empty-polaroid" aria-hidden="true">
+        <span class="empty-photo">?</span>
+        <figcaption>Could be your mate</figcaption>
+      </figure>
+      <div class="no-matches-text">
+        <h2>We&rsquo;re out of matches for now</h2>
+        <p>Why not pitch some of your mates? Every single friend you pitch is one more person on here.</p>
+        <div class="no-matches-actions">
+          <a class="btn" href="pitch-your-friend.html" data-icon="megaphone">Pitch a mate</a>
+          <button type="button" class="link-btn" data-clear-filters>Clear filters</button>
+        </div>
+      </div>
     </div>
     <div class="center"><button type="button" class="btn secondary" id="see-more" data-icon="eye">See more pitches</button></div>
   </main>

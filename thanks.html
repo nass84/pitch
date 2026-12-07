@@ -12,7 +12,19 @@
 <body data-page="thanks" data-nav="">
 <header id="site-header"></header>
 <main class="wrap">
-  <div class="narrow">
+  <section class="sent" id="sent" hidden aria-labelledby="sent-title">
+    <div class="sent-main">
+      <p class="sent-tiles" aria-hidden="true"><span>S</span><span>E</span><span>N</span><span>T</span><span class="mark">!</span></p>
+      <h1 class="sent-title" id="sent-title"></h1>
+      <p class="lead" id="sent-lead"></p>
+      <div class="sent-actions" id="sent-actions"></div>
+    </div>
+    <aside class="sent-next" aria-labelledby="sent-next-title">
+      <h2 class="sent-kicker" id="sent-next-title">What happens next</h2>
+      <ol class="timeline" id="sent-steps"></ol>
+    </aside>
+  </section>
+  <div class="narrow" id="thanks-generic">
     <div class="placeholder art">Illustration</div>
     <h1 id="title"></h1>
     <p class="lead" id="body"></p>
