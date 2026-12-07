@@ -76,8 +76,7 @@ window.PITCHES = [
       "He’s adventurous. He climbed Scafell Pike, and he still tells people walking is boring. We think someone carried him.",
       "He’s fun. He went into a London cocktail bar dressed as a Christmas tree, and it’s the most festive his love life has looked in years.",
       "He has great taste in food. He’ll order the tomahawk, finish yours and then tell you he’s trying to lose his belly.",
-      "He takes a selfie the way most people take a mugshot. Our mum has publicly begged him to smile. He does have a nice smile, we’ve just not seen it since 2019.",
-      "Honestly, he’s a good one. He’s a brilliant dad, he looks after everyone and he’d do anything for the people he loves. Please take him, he keeps eating my roast potatoes."
+      "Honestly, he’s a good one. He’s a brilliant dad, he looks after everyone and he’d do anything for the people he loves."
     ],
     photos: ["pitches/ricky/photo-1.jpg", "pitches/ricky/photo-2.jpg", "pitches/ricky/photo-3.jpg"],
     reviews: [
