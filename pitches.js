@@ -85,8 +85,7 @@ window.PITCHES = [
     ]
   },
   {
-    // Age and who she is looking for are not in the slides yet: placeholders to confirm.
-    id: "agata", quote: "She plays fair", quoteBy: "Becki", name: "Agata", born: 1988, town: "Birmingham", gender: "woman", lookingFor: ["men"],
+    id: "agata", quote: "She's alright", quoteBy: "Jon", name: "Agata", born: 1988, town: "Birmingham", gender: "woman", lookingFor: ["men"],
     pitcher: "Becki", mediaType: "slides", slides: 8,
     facts: ["Skated roller derby for Team Poland", "Works for the NHS", "Polish and a proud British citizen", "Up for anything", "Actually texts back"],
     why: [
@@ -97,7 +96,9 @@ window.PITCHES = [
       "Ask her about her cleaning company idea. You won’t regret it."
     ],
     photos: ["pitches/agata/photo-1.jpg", "pitches/agata/photo-2.jpg", "pitches/agata/photo-3.jpg"],
-    reviews: []
+    reviews: [
+      { name: "Jon", how: "Friend", text: "She's alright." }
+    ]
   },
   {
     // Who he is looking for is not in the slides yet: placeholder to confirm.

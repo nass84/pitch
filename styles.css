@@ -947,3 +947,38 @@ body > .browse { width: 100%; flex: 1 0 auto; }
   .event-what { grid-column: 1 / -1; }
   .event-what h3 { font-size: 1.625rem; }
 }
+
+/* Welcome pop-up on phones: compact cards so both choices fit on screen without scrolling. */
+@media (max-width: 560px) {
+  .modal { max-height: calc(100dvh - 2rem); }
+  .modal.welcome { padding: 1.5rem 1.5rem 1.75rem; }
+  .welcome-logo { margin-bottom: var(--space-xs); }
+  .modal.welcome h2 { font-size: 1.75rem; }
+  .welcome-sub { font-size: 0.875rem; }
+  .who-cards { margin: var(--space-s) 0 var(--space-xs); }
+  .who-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.375rem 0.75rem; padding: 1rem; }
+  .who-big { font-size: 2.5rem; }
+  .who-card strong { grid-column: 1 / -1; font-size: 1rem; }
+  .who-text { display: none; }
+  .who-foot { grid-column: 2; grid-row: 1; width: auto; margin: 0; padding: 0; border: 0; font-size: 0; }
+  .name-preview { flex-wrap: wrap; gap: 0.25rem; margin: var(--space-s) 0 var(--space-xs); font-size: 1.75rem; }
+}
+
+/* Welcome pop-up: always scrollable inside, with a close button so nobody gets stuck behind it. */
+.modal.welcome { overflow-y: auto; overscroll-behavior: contain; }
+.modal-close { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 100px; background: var(--g-paper-2); color: var(--g-ink); cursor: pointer; }
+.modal-close:hover { background: var(--g-paper-3); }
+.modal-close:focus-visible { outline: 3px solid var(--g-teal); outline-offset: 2px; }
+.modal-close .icon { margin: 0; width: 1.125rem; height: 1.125rem; }
+
+/* Pitches page filters: a "Filters" button folds them away whenever the sidebar stacks above the results. */
+.filter-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-s); }
+.filter-toggle { display: none; flex: none; }
+.filter-body { display: flex; flex-direction: column; gap: var(--space-m); }
+@media (max-width: 56rem) {
+  .filter-toggle { display: inline-flex; }
+  .browse-filters { gap: 0; }
+  .browse-filters .filter-head h1 { font-size: 1.75rem; }
+  .browse-filters:not(.open) .filter-body { display: none; }
+  .browse-filters.open .filter-body { margin-top: var(--space-m); }
+}

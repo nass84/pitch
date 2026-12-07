@@ -382,6 +382,14 @@
     /* Skipping, or closing the pop-up with Escape, keeps the site's own name in the heading. */
     byId("skip").addEventListener("click", function () { finish(SKIPPED); });
     byId("skip-name").addEventListener("click", function () { finish(SKIPPED); });
+    // A way out on phones too: the cross, or a tap on the dark area around the pop-up.
+    byId("welcome-close").addEventListener("click", function () { finish(SKIPPED); });
+    modal.addEventListener("click", function (event) {
+      if (event.target !== modal) return;
+      var box = modal.getBoundingClientRect();
+      var outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+      if (outside) finish(SKIPPED);
+    });
     modal.addEventListener("cancel", function () { saveVisitor(SKIPPED); show(SKIPPED); });
     byId("welcome-logo").appendChild(wordmark("Gannon", "small"));
     byId("name-go").appendChild(icon("arrow"));
@@ -526,6 +534,19 @@
     var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 3958.8 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+
+  /* On phones the filters fold away behind a "Filters" button, so the pitches come first. */
+  function setUpFilterToggle() {
+    var toggle = byId("filter-toggle");
+    if (!toggle) return;
+    var aside = toggle.closest(".browse-filters");
+    toggle.addEventListener("click", function () {
+      var open = !aside.classList.contains("open");
+      aside.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.lastChild.textContent = open ? "Hide filters" : "Filters";
+    });
   }
 
   function renderHome() {
@@ -1596,7 +1617,7 @@
   var page = document.body.getAttribute("data-page");
   renderChrome();
   if (page === "landing") renderLanding();
-  if (page === "home") renderHome();
+  if (page === "home") { renderHome(); setUpFilterToggle(); }
   if (page === "profile") renderProfile();
   if (page === "taken") renderTaken();
   if (page === "events") renderEvents();

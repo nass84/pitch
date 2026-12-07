@@ -13,7 +13,11 @@
 <header id="site-header"></header>
 <div class="browse">
   <aside class="browse-filters" aria-label="Filter the pitches">
-    <h1 class="script">Who are you after?</h1>
+    <div class="filter-head">
+      <h1 class="script">Who are you after?</h1>
+      <button type="button" class="btn secondary btn-sm filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-body" data-icon="search">Filters</button>
+    </div>
+    <div class="filter-body" id="filter-body">
     <fieldset class="field">
       <legend class="legend">Show me</legend>
       <label class="check"><input type="radio" name="gender" value="" checked> Everyone</label>
@@ -44,6 +48,7 @@
     </div>
     <p class="info" id="near-unknown" hidden></p>
     <div><button type="button" class="link-btn" data-clear-filters>Clear filters</button></div>
+    </div>
   </aside>
   <main class="browse-results">
     <div class="results-bar">
