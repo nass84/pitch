@@ -282,8 +282,9 @@
 
       var actions = byId("landing-actions");
       actions.textContent = "";
-      // One way forward from the front page: browsing the pitches.
+      // Browsing the pitches leads; pitching a friend sits beside it as the secondary choice.
       actions.appendChild(iconLink({ class: "btn", href: "pitches.html" }, "eye", "Browse the pitches"));
+      actions.appendChild(iconLink({ class: "btn secondary", href: "pitch-your-friend.html" + (visitor.who === "friend" && !visitor.skipped ? "?name=" + encodeURIComponent(visitor.name) : "") }, "megaphone", "Pitch your friend"));
       byId("start-again").textContent = visitor.skipped
         ? "Looking for yourself or a friend? Tell us and we will put their name up here"
         : "Not looking for " + visitor.name + "? Start again";
