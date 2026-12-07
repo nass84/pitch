@@ -101,7 +101,7 @@ window.PITCHES = [
   },
   {
     // Who he is looking for is not in the slides yet: placeholder to confirm.
-    id: "shaun", quote: "Will lie down in a field to make friends with any dog", quoteBy: "Becki", name: "Shaun", born: 1987, town: "Birmingham", gender: "man", lookingFor: ["women"],
+    id: "shaun", quote: "Will lie down in a field to make friends with any dog", quoteBy: "Becki", name: "Shaun", born: 1990, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 6,
     facts: ["Proud Nickelback fan", "Comes with Luna the dog", "Festival ready", "Says yes to every daft plan"],
     why: [
