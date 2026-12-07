@@ -302,7 +302,7 @@
       actions.appendChild(pitchingFriend ? browse : pitch);
 
       byId("start-again").textContent = visitor.skipped
-        ? "Looking for yourself or a friend? Tell us and we will put their name up here"
+        ? "Change who is looking for love"
         : "Not looking for " + visitor.name + "? Start again";
     }
 
@@ -414,7 +414,7 @@
         if (item[2] === current) link.setAttribute("aria-current", "page");
         nav.appendChild(link);
       });
-      nav.appendChild(iconLink({ class: "btn small-btn", href: "pitch-your-friend.html" }, "megaphone", "Pitch your friend"));
+      nav.appendChild(iconLink({ class: "btn small-btn nav-cta", href: "pitch-your-friend.html" }, "megaphone", "Pitch your friend"));
       header.className = "topbar";
       var logo = el("a", { class: "logo", href: "index.html", "aria-label": "Have you met Gannon? Home" });
       logo.appendChild(wordmark("Gannon", "small"));

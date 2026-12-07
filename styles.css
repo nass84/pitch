@@ -645,8 +645,8 @@ h3, .card h2 { font-family: var(--g-font-sans); font-style: normal; font-weight:
 /* Buttons: deep red action, ink outline for the second choice */
 .btn { border-color: var(--g-cta); border-radius: var(--g-r-pill); background: var(--g-cta); color: var(--g-paper); font-weight: 500; transition: background-color var(--g-ease), border-color var(--g-ease), color var(--g-ease); }
 .btn:hover { border-color: var(--g-cta-hover); background: var(--g-cta-hover); }
-.btn.secondary { border-color: var(--g-ink); background: transparent; color: var(--g-ink); }
-.btn.secondary:hover { background: var(--g-paper-2); }
+.btn.secondary { border-color: var(--g-teal); background: transparent; color: var(--g-teal); }
+.btn.secondary:hover { border-color: var(--g-teal-hover); background: var(--g-teal-soft); color: var(--g-teal-hover); }
 .btn.on-dark { border-color: var(--g-paper); background: var(--g-paper); color: var(--g-ink); }
 .btn.on-dark:hover { border-color: var(--g-paper-2); background: var(--g-paper-2); }
 .link-btn, .back { color: var(--g-teal); }
@@ -982,3 +982,13 @@ body > .browse { width: 100%; flex: 1 0 auto; }
   .browse-filters:not(.open) .filter-body { display: none; }
   .browse-filters.open .filter-body { margin-top: var(--space-m); }
 }
+
+/* Top bar "Pitch your friend": pushed to the right edge. */
+.nav .btn.nav-cta { margin-left: auto; }
+@media (max-width: 56rem) { .topbar .nav { width: 100%; } }
+/* The front-page photo deck arrows match the green outline buttons. */
+.deck-btn { border-color: var(--g-teal); color: var(--g-teal); }
+.deck-btn:hover { background: var(--g-teal); color: var(--g-paper); }
+/* How it works: an icon in each coloured tile instead of a number. */
+.how-num .icon { width: 2rem; height: 2rem; margin: 0; stroke-width: 2.25; }
+@media (max-width: 480px) { .how-num .icon { width: 1.375rem; height: 1.375rem; } }

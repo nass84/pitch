@@ -84,6 +84,23 @@ window.PITCHES = [
     ]
   },
   {
+    id: "emma", quote: "Queen of fun", quoteBy: "Becki", name: "Emma", born: 1991, town: "Birmingham", gender: "woman", lookingFor: ["men", "women"],
+    pitcher: "Becki", mediaType: "slides", slides: 9,
+    facts: ["Queen of dressing up", "Legendary birthdays", "Trained counsellor", "Solo traveller", "Learning burlesque"],
+    why: [
+      "Right, let me tell you about Emma.",
+      "She knows Pat Sharp. Yes, that Pat Sharp. She can sort you dinner.",
+      "Her birthdays are legendary. Bottomless brunch dressed as dead cowboys, burlesque nights, limos. If you get an invite, cancel everything else.",
+      "She’s the queen of dressing up and her makeup is unreal. Ice queen, scary clown, whatever the theme she smashes it. She’s learning burlesque now too, so you’ll need to up your game.",
+      "She’ll tell the work hair policy where to go just to look like a G, and she’ll sign you and your best mate up to get married by Mr T before you’ve even said yes.",
+      "She loves travelling and isn’t scared to go off on adventures on her own.",
+      "She’s got a degree in English and Theatre, an MA in Writing for Children, and she’s a trained counsellor, so she actually listens. Professionally.",
+      "Plan a proper date or don’t bother. She’s worth the effort ❤️"
+    ],
+    photos: ["pitches/emma/photo-1.jpg", "pitches/emma/photo-2.jpg", "pitches/emma/photo-3.jpg"],
+    reviews: []
+  },
+  {
     id: "agata", quote: "She's alright", quoteBy: "Jon", name: "Agata", born: 1988, town: "Birmingham", gender: "woman", lookingFor: ["men"],
     pitcher: "Becki", mediaType: "slides", slides: 8,
     facts: ["Skated roller derby for Team Poland", "Works for the NHS", "Polish and a proud British citizen", "Up for anything", "Actually texts back"],
@@ -101,7 +118,7 @@ window.PITCHES = [
   },
   {
     // Who he is looking for is not in the slides yet: placeholder to confirm.
-    id: "shaun", quote: "Will lie down in a field to make friends with any dog", quoteBy: "Becki", name: "Shaun", born: 1990, town: "Birmingham", gender: "man", lookingFor: ["women"],
+    id: "shaun", quote: "Don't let him navigate", quoteBy: "Becki", name: "Shaun", born: 1990, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 6,
     facts: ["Proud Nickelback fan", "Comes with Luna the dog", "Festival ready", "Says yes to every daft plan"],
     why: [
@@ -113,23 +130,6 @@ window.PITCHES = [
       "One ticket, all rides included. Form an orderly queue."
     ],
     photos: ["pitches/shaun/photo-1.jpg", "pitches/shaun/photo-2.jpg", "pitches/shaun/photo-3.jpg"],
-    reviews: []
-  },
-  {
-    id: "emma", quote: "Knows Pat Sharp. Can sort you dinner.", quoteBy: "Becki", name: "Emma", born: 1991, town: "Birmingham", gender: "woman", lookingFor: ["men", "women"],
-    pitcher: "Becki", mediaType: "slides", slides: 9,
-    facts: ["Queen of dressing up", "Legendary birthdays", "Trained counsellor", "Solo traveller", "Learning burlesque"],
-    why: [
-      "Right, let me tell you about Emma.",
-      "She knows Pat Sharp. Yes, that Pat Sharp. She can sort you dinner.",
-      "Her birthdays are legendary. Bottomless brunch dressed as dead cowboys, burlesque nights, limos. If you get an invite, cancel everything else.",
-      "She’s the queen of dressing up and her makeup is unreal. Ice queen, scary clown, whatever the theme she smashes it. She’s learning burlesque now too, so you’ll need to up your game.",
-      "She’ll tell the work hair policy where to go just to look like a G, and she’ll sign you and your best mate up to get married by Mr T before you’ve even said yes.",
-      "She loves travelling and isn’t scared to go off on adventures on her own.",
-      "She’s got a degree in English and Theatre, an MA in Writing for Children, and she’s a trained counsellor, so she actually listens. Professionally.",
-      "Plan a proper date or don’t bother. She’s worth the effort ❤️"
-    ],
-    photos: ["pitches/emma/photo-1.jpg", "pitches/emma/photo-2.jpg", "pitches/emma/photo-3.jpg"],
     reviews: []
   },
   {
