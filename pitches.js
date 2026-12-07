@@ -142,7 +142,7 @@ window.PITCHES = [
       "He’s a professional landscape gardener, so yes, he’ll get your bush trimmed.",
       "He cooks AND washes up, and he’ll bring you a cup of tea in the morning. I’ll wait while you pick yourself up off the floor.",
       "Once Jäger Jon arrives, the night gets better. He once rolled a wheelchair into the middle of a campsite and staged the most dramatic fall anyone has ever seen. Nobody there has recovered.",
-      "He’s stuck in the 80s because it was a better time back then, and honestly, he’s got a point.",
+      "He’s stuck in the 80s because it was a better time back then.",
       "He comes with Kili, the best dog in the world. Belly rubs are part of the deal.",
       "If you fancy a man who’s handy, daft and makes a very fit pirate, Jon’s your man ❤️"
     ],
