@@ -36,17 +36,30 @@
     <ol class="step-progress" id="step-progress" aria-label="Your progress"></ol>
     <section class="form-step" data-step-title="Your pitch" hidden>
     <h2 tabindex="-1">Your pitch</h2>
-    <p class="hint">Start with the fun part. Make a short slide deck or video about your friend, the kind you could stand up and present, then add it here.</p>
+    <p class="hint">Start with the fun part. Make a short slide deck or video about your friend, the kind you could stand up and present, then add it here with a few words about them.</p>
     <div class="field" data-check data-required-message="Paste a link to your slides or video.">
       <label for="pitch-link">Link to your slides or video</label>
       <span class="hint" id="pitch-link-hint">A presentation link (Google Slides, Canva and so on) or a video on YouTube.</span>
       <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
       <span class="error" role="alert"></span>
     </div>
-    <div class="field" data-check data-required-message="Add at least one photo of your friend.">
+    <div class="field" data-check data-required-message="Tell people why your friend is a catch.">
+      <label for="why">Why are they a catch?</label>
+      <span class="hint" id="why-hint">At least 50 words. What are they like to be around? <span data-count>0 words</span></span>
+      <textarea id="why" name="why" data-min-words="50" aria-describedby="why-hint"></textarea>
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Sum them up in one line.">
+      <label for="quote">Sum them up in one line</label>
+      <span class="hint" id="quote-hint">This goes on their card, e.g. "Cooks a ridiculous curry". Up to 50 characters.</span>
+      <input type="text" id="quote" name="quote" maxlength="50" placeholder="e.g. Will beat you at pub quiz" aria-describedby="quote-hint">
+      <span class="error" role="alert"></span>
+    </div>
+    <div class="field" data-check data-required-message="Add at least one photo of your friend, ideally a smiling headshot.">
       <span class="legend" id="friend-photos-legend">Photos (up to 3)</span>
+      <span class="hint" id="friend-photos-hint">Add at least one headshot: no hat and a smile works best. Then a full-length photo and one of them doing something they love. No nudity, and nothing they wouldn&rsquo;t want their mum to see!</span>
       <label class="upload">
-        <input class="visually-hidden" type="file" id="friend-photos" name="friend-photos" accept="image/*" multiple aria-labelledby="friend-photos-legend">
+        <input class="visually-hidden" type="file" id="friend-photos" name="friend-photos" accept="image/*" multiple aria-labelledby="friend-photos-legend" aria-describedby="friend-photos-hint">
         <span data-upload-text>+ Add photos</span>
       </label>
       <span class="error" role="alert"></span>
@@ -127,26 +140,14 @@
       <input type="email" id="friend-email" name="friend-email" placeholder="name@email.com" aria-describedby="friend-email-hint">
       <span class="error" role="alert"></span>
     </div>
-    <div class="field" data-check data-required-message="Tell people why your friend is a catch.">
-      <label for="why">Why are they a catch?</label>
-      <span class="hint" id="why-hint">At least 50 words. What are they like to be around? <span data-count>0 words</span></span>
-      <textarea id="why" name="why" data-min-words="50" aria-describedby="why-hint"></textarea>
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="field" data-check data-required-message="Sum them up in one line.">
-      <label for="quote">Sum them up in one line</label>
-      <span class="hint" id="quote-hint">This goes on their card, e.g. "Cooks a ridiculous curry". Up to 50 characters.</span>
-      <input type="text" id="quote" name="quote" maxlength="50" placeholder="e.g. Will beat you at pub quiz" aria-describedby="quote-hint">
-      <span class="error" role="alert"></span>
-    </div>
     <div class="step-nav">
       <button type="button" class="btn secondary" data-step-back data-icon="prev">Back</button>
       <button type="button" class="link-btn" data-save-draft>Save as draft</button>
-      <button type="button" class="btn" data-step-next data-icon="next">Next: sending it</button>
+      <button type="button" class="btn" data-step-next data-icon="next">Next: preview</button>
     </div>
     <p class="draft-status" data-draft-status role="status"></p>
     </section>
-    <section class="form-step" data-step-title="Sending it" hidden>
+    <section class="form-step" data-step-title="Preview" hidden>
     <h2 tabindex="-1">Sending it to your friend</h2>
     <fieldset class="field" data-check data-required-message="Choose when we should email your friend.">
       <legend class="legend">When would you like us to email your friend your pitch so they can approve it?</legend>

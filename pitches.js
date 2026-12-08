@@ -65,7 +65,7 @@ window.PITCHES = [
     ]
   },
   {
-    id: "ricky", quote: "He organises everything", quoteBy: "his sister", name: "Ricky", born: 1982, town: "Birmingham", gender: "man", lookingFor: ["women"],
+    id: "ricky", quote: "He organises everything", quoteBy: "his sister", name: "Ricky", born: 1983, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "his sister", mediaType: "slides", slides: 10,
     facts: ["Aston Villa fan", "Brilliant dad", "Always up for a plan", "Organises everything", "Loves a good steak"],
     why: [
@@ -101,7 +101,7 @@ window.PITCHES = [
     reviews: []
   },
   {
-    id: "agata", quote: "She's alright", quoteBy: "Jon", name: "Agata", born: 1988, town: "Birmingham", gender: "woman", lookingFor: ["men"],
+    id: "agata", quote: "She's alright", quoteBy: "Jon", name: "Agata", born: 1983, town: "Birmingham", gender: "woman", lookingFor: ["men"],
     pitcher: "Becki", mediaType: "slides", slides: 8,
     facts: ["Skated roller derby for Team Poland", "Works for the NHS", "Polish and a proud British citizen", "Up for anything", "Actually texts back"],
     why: [
