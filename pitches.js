@@ -133,6 +133,21 @@ window.PITCHES = [
     reviews: []
   },
   {
+    id: "ed", quote: "I'm not weird. I am limited edition.", quoteBy: "Ed", name: "Ed", born: 1981, town: "Wolverhampton", gender: "man", lookingFor: ["women"],
+    pitcher: "Becki", mediaType: "slides", slides: 10,
+    facts: ["Exhibited artist", "Rock and metal fan", "Festival favourite", "Dogs adore him"],
+    why: [
+      "Ed started out as one of my husband’s mates. I stole him, made him my own, and I’ve never looked back.",
+      "He is a genuinely great human. Whenever we go to festivals and gigs, he brings so much joy to the whole group. Everyone has a better time when Ed is there.",
+      "He’s properly creative. He’s had his work on show at Wolverhampton Art Gallery with his artist group, EPIK, and he shares poetry and ocean photography. Date Ed and you may end up in one of his paintings.",
+      "Music is his happy place. Pantera T-shirts, Alice in Chains, sunglasses on and mohawk up. Take him to a gig and you’ve made his year. Fancy dress party? He goes all out.",
+      "He’s the friend who checks in on you. Loyal, thoughtful and an absolute sweetheart. Even the dogs adore him.",
+      "He’s looking for a kind, fun girl who loves gigs, art and a good laugh, and nights in as much as nights out. Limited edition, only one in circulation."
+    ],
+    photos: ["pitches/ed/photo-1.jpg", "pitches/ed/photo-2.jpg", "pitches/ed/photo-3.jpg"],
+    reviews: []
+  },
+  {
     id: "jon", quote: "Built a pub in his garden", quoteBy: "Becki", name: "Jon", born: 1982, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 10, taken: true,
     facts: ["Built a pub in his garden", "Landscape gardener", "Cooks and washes up", "Stuck in the 80s", "Comes with Kili the dog"],
