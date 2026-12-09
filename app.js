@@ -356,7 +356,14 @@
     if (next && byId("next-event")) showTicket(next);
 
     var row = byId("polaroids");
-    pitches.filter(function (p) { return !p.taken; }).forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
+    // The deck opens on the first card, with the second on its right and the last on its left,
+    // so Agata goes second and Emma last to sit either side of Gannon.
+    var deck = pitches.filter(function (p) { return !p.taken; });
+    var right = deck.filter(function (p) { return p.id === "agata"; });
+    var left = deck.filter(function (p) { return p.id === "emma"; });
+    var middle = deck.filter(function (p) { return p.id !== "agata" && p.id !== "emma"; });
+    deck = middle.slice(0, 1).concat(right, middle.slice(1), left);
+    deck.forEach(function (pitch, index) { row.appendChild(polaroid(pitch, index)); });
     setUpDeck(row);
 
     stepWho.querySelectorAll("[data-who]").forEach(function (card) {
