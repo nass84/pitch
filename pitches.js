@@ -148,6 +148,19 @@ window.PITCHES = [
     reviews: []
   },
   {
+    id: "mikee", quote: "A fun, honest gentleman", quoteBy: "Jon", name: "Mikee", born: 1978, town: "Walsall", gender: "man", lookingFor: ["women"],
+    pitcher: "Jon", mediaType: "slides", slides: 9,
+    facts: ["Saddler for life", "Writes a travel blog", "Am dram star", "Hard-Fi superfan"],
+    why: [
+      "Mikee is one of the good ones. He’s a fun, honest gentleman, and you don’t come across that combination very often.",
+      "He’s Walsall through and through and has followed the Saddlers since he was a lad. He’ll probably be in the ground before the players are. He writes a brilliant blog about the places he visits, so a day out with Mikee always turns into a story. He’s done am dram, he loves a gig, and if there’s a silly costume going he’ll be first in it. He still talks about his elf outfit.",
+      "What I like most about him is that he’s the same person whoever he’s with. He’s kind, loyal and quick with a joke, usually at his own expense. People like being around him, and once he’s in your corner he stays there.",
+      "If you want someone who’ll make you laugh, treat you properly and take you somewhere new, have a chat with Mikee."
+    ],
+    photos: ["pitches/mikee/photo-1.jpg", "pitches/mikee/photo-2.jpg", "pitches/mikee/photo-3.jpg"],
+    reviews: []
+  },
+  {
     id: "jon", quote: "Built a pub in his garden", quoteBy: "Becki", name: "Jon", born: 1982, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 10, taken: true,
     facts: ["Built a pub in his garden", "Landscape gardener", "Cooks and washes up", "Stuck in the 80s", "Comes with Kili the dog"],
