@@ -1205,7 +1205,9 @@
     var upload = input.closest(".upload");
     var label = upload.querySelector("[data-upload-text]");
     var empty = label.textContent;
-    var list = el("ul", { class: "photo-list", hidden: "" });
+    // data-slots names each photo, as "Title|Note;Title|Note". Then every slot shows, empty ones as buttons.
+    var slots = (input.getAttribute("data-slots") || "").split(";").filter(Boolean).map(function (slot) { return slot.split("|"); });
+    var list = el("ul", { class: slots.length ? "photo-list photo-slots" : "photo-list", hidden: "" });
     upload.parentNode.insertBefore(list, upload);
     var files = [];
     var urls = [];
@@ -1219,9 +1221,10 @@
       urls = files.map(function (file) { return URL.createObjectURL(file); });
       list.textContent = "";
       files.forEach(function (file, index) { list.appendChild(photoItem(index)); });
-      list.hidden = !files.length;
+      for (var slot = files.length; slot < slots.length; slot++) list.appendChild(emptySlot(slot));
+      list.hidden = !files.length && !slots.length;
       upload.classList.toggle("has-photos", files.length > 0);
-      upload.hidden = files.length >= MAX_PHOTOS;
+      upload.hidden = slots.length > 0 || files.length >= MAX_PHOTOS;
       label.textContent = files.length ? "+ Add another photo" : empty;
       if (focusIndex !== undefined) {
         var target = list.children[Math.min(focusIndex, files.length - 1)];
@@ -1246,10 +1249,23 @@
       return button;
     }
 
+    function emptySlot(index) {
+      var first = index === files.length;
+      var button = el("button", { type: "button", class: "photo-slot" + (index === 0 ? " is-needed" : ""), "aria-describedby": input.getAttribute("aria-describedby") }, [
+        el("span", { class: "slot-plus", text: "+", "aria-hidden": "true" }),
+        el("strong", { text: slots[index][0] }),
+        el("span", { class: "slot-note", text: slots[index][1] || "" })
+      ]);
+      button.setAttribute("aria-label", "Add photo: " + slots[index][0] + (slots[index][1] ? ". " + slots[index][1] : ""));
+      if (!first) button.tabIndex = -1;
+      button.addEventListener("click", function () { input.click(); });
+      return el("li", {}, [button]);
+    }
+
     function photoItem(index) {
       var item = el("li", { class: "photo-item", draggable: "true" }, [
         el("img", { src: urls[index], alt: "Photo " + (index + 1) }),
-        index === 0 ? el("span", { class: "photo-tag", text: "Main photo" }) : null,
+        slots[index] ? el("span", { class: "photo-tag", text: slots[index][0] }) : (index === 0 ? el("span", { class: "photo-tag", text: "Main photo" }) : null),
         el("div", { class: "photo-tools" }, [
           photoButton("left", "prev", "Move earlier", index, index === 0),
           photoButton("right", "next", "Move later", index, index === files.length - 1),
@@ -1273,6 +1289,40 @@
       files = files.concat(Array.prototype.slice.call(input.files)).slice(0, MAX_PHOTOS);
       sync();
     });
+    if (slots.length) sync();
+  }
+
+  /* "Upload a file" or "Paste a link": two buttons that swap which panel shows.
+     A restored draft with a link opens on the link. */
+  function setUpSegments(group) {
+    var buttons = Array.prototype.slice.call(group.querySelectorAll("[data-panel]"));
+    function pick(chosen) {
+      buttons.forEach(function (button) {
+        var on = button === chosen;
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+        byId(button.getAttribute("data-panel")).hidden = !on;
+      });
+    }
+    buttons.forEach(function (button) { button.addEventListener("click", function () { pick(button); }); });
+    var linkButton = buttons[buttons.length - 1];
+    var link = byId(linkButton.getAttribute("data-panel")).querySelector("input");
+    link.addEventListener("input", function () { if (link.value.trim()) pick(linkButton); });
+  }
+
+  /* Lets people drop a file on the upload box as well as click it. */
+  function setUpDropzone(zone) {
+    var input = zone.querySelector("input[type=file]");
+    zone.addEventListener("dragover", function (event) { event.preventDefault(); zone.classList.add("is-over"); });
+    zone.addEventListener("dragleave", function () { zone.classList.remove("is-over"); });
+    zone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      zone.classList.remove("is-over");
+      if (!event.dataTransfer.files.length) return;
+      var transfer = new DataTransfer();
+      transfer.items.add(event.dataTransfer.files[0]);
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change"));
+    });
   }
 
   function setUpForm() {
@@ -1291,10 +1341,27 @@
       });
     });
 
+    form.querySelectorAll("[data-char-count]").forEach(function (counter) {
+      var input = counter.closest(".field").querySelector("input, textarea");
+      var max = input.getAttribute("maxlength");
+      input.addEventListener("input", function () { counter.textContent = input.value.length + " / " + max; });
+    });
+    form.querySelectorAll(".seg").forEach(setUpSegments);
+    form.querySelectorAll(".dropzone").forEach(setUpDropzone);
+
     form.querySelectorAll("textarea[data-min-words]").forEach(function (area) {
       var counter = area.closest(".field").querySelector("[data-count]");
       if (!counter) return;
-      area.addEventListener("input", function () { counter.textContent = plural(countWords(area.value), "word", "words"); });
+      var min = Number(area.getAttribute("data-min-words"));
+      var bar = area.closest(".field").querySelector("[data-word-bar]");
+      area.addEventListener("input", function () {
+        var words = countWords(area.value);
+        counter.textContent = bar ? words + " / " + min + " words minimum" : plural(words, "word", "words");
+        if (bar) {
+          bar.style.width = Math.min(100, words / min * 100) + "%";
+          bar.classList.toggle("is-done", words >= min);
+        }
+      });
     });
 
     form.addEventListener("submit", function (event) {
@@ -1341,7 +1408,13 @@
     if (!steps.length) return;
     var progress = byId("step-progress");
     steps.forEach(function (step, index) {
-      progress.appendChild(el("li", { text: step.getAttribute("data-step-title") }));
+      progress.appendChild(el("li", {}, [
+        el("span", { class: "step-num", text: String(index + 1) }),
+        el("span", { class: "step-text" }, [
+          el("span", { class: "step-name", text: step.getAttribute("data-step-title") }),
+          step.getAttribute("data-step-sub") ? el("span", { class: "step-sub", text: step.getAttribute("data-step-sub") }) : null
+        ])
+      ]));
       step.querySelectorAll("[data-step-next]").forEach(function (button) {
         button.addEventListener("click", function () {
           var first = checkFields(step);
@@ -1350,12 +1423,18 @@
         });
       });
       step.querySelectorAll("[data-step-back]").forEach(function (button) {
-        button.addEventListener("click", function () { show(index - 1); });
+        button.addEventListener("click", function () {
+          if (index === 0) form.dispatchEvent(new CustomEvent("back-to-intro"));
+          else show(index - 1);
+        });
       });
     });
 
     function show(index) {
       form.currentStep = index;
+      form.setAttribute("data-step", String(index));
+      var count = byId("step-count");
+      if (count) count.textContent = "Step " + (index + 1) + " of " + steps.length + (index === 0 ? " \u00B7 about 10 minutes" : "");
       steps.forEach(function (step, i) { step.hidden = i !== index; });
       Array.prototype.forEach.call(progress.children, function (item, i) {
         item.classList.toggle("done", i < index);
@@ -1363,7 +1442,7 @@
         else item.removeAttribute("aria-current");
       });
       form.querySelectorAll("[data-draft-status]").forEach(function (status) { status.textContent = ""; });
-      form.closest(".narrow").scrollIntoView({ block: "start" });
+      window.scrollTo(0, 0);
       var heading = steps[index].querySelector("h2");
       if (heading) heading.focus({ preventScroll: true });
     }
@@ -1385,9 +1464,17 @@
       if (video) video.pause();
       intro.hidden = true;
       form.hidden = false;
+      form.closest(".narrow").classList.add("writing");
       form.showStep(step || 0);
     };
     byId("write-pitch").addEventListener("click", function () { start(0); });
+    form.addEventListener("back-to-intro", function () {
+      form.hidden = true;
+      intro.hidden = false;
+      form.closest(".narrow").classList.remove("writing");
+      window.scrollTo(0, 0);
+      byId("write-pitch").focus({ preventScroll: true });
+    });
     form.querySelectorAll("[data-save-draft]").forEach(function (button) {
       button.addEventListener("click", function () { saveDraft(form, button); });
     });
@@ -1443,7 +1530,7 @@
 
   /* Saves the answers in this browser. Photos are shrunk first; if they still do not fit, the words are saved without them. */
   function saveDraft(form, button) {
-    var status = button.closest(".form-step").querySelector("[data-draft-status]");
+    var status = form.querySelector("[data-draft-status]");
     status.textContent = "Saving...";
     var input = form.querySelector("input[type=file][multiple]");
     var files = input ? Array.prototype.slice.call(input.files) : [];

@@ -32,163 +32,192 @@
         <button type="button" class="btn" id="write-pitch">Write pitch <span data-icon="arrow"></span></button>
       </div>
     </section>
-    <form data-thanks="pitch" data-preview data-draft="hymg-pitch-draft" novalidate hidden>
-    <ol class="step-progress" id="step-progress" aria-label="Your progress"></ol>
-    <section class="form-step" data-step-title="Your pitch" hidden>
-    <h2 tabindex="-1">Your pitch</h2>
-    <p class="hint">Start with the fun part. Make a short slide deck or video about your friend, the kind you could stand up and present, then add it here with a few words about them.</p>
-    <div class="field" data-check data-either data-required-message="Upload your slides or video, or paste a link to them.">
-      <span class="legend" id="pitch-file-legend">Your slides or video</span>
-      <span class="hint" id="pitch-file-hint">Upload a video, or slides as PowerPoint or PDF, up to 30 MB.</span>
-      <label class="upload pitch-upload">
-        <input class="visually-hidden" type="file" id="pitch-file" name="pitch-file" accept="video/*,.pdf,.ppt,.pptx,.key,application/pdf" aria-labelledby="pitch-file-legend" aria-describedby="pitch-file-hint">
-        <span data-upload-text>+ Upload slides or video</span>
-      </label>
-      <label for="pitch-link" class="or-link">Or paste a link instead</label>
-      <span class="hint" id="pitch-link-hint">Google Slides, Canva, YouTube or Google Drive. Best for big videos.</span>
-      <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
-      <span class="error" role="alert"></span>
-      <details class="info pitch-help">
-        <summary>Need help making it?</summary>
-        <p>Two easy ways in:</p>
-        <ul>
-          <li><strong>Let Gamma build it.</strong> Tell <a href="https://gamma.app" target="_blank" rel="noopener">Gamma</a> a bit about your friend and it will make the slides for you. Download them as PowerPoint or PDF and upload them here.</li>
-          <li><strong>Just record a video.</strong> Film yourself on your phone saying how wonderful they are, and upload it here.</li>
-        </ul>
-      </details>
-    </div>
-    <div class="field" data-check data-required-message="Tell people why your friend is a catch.">
-      <label for="why">Why are they a catch?</label>
-      <span class="hint" id="why-hint">At least 50 words. What are they like to be around? <span data-count>0 words</span></span>
-      <textarea id="why" name="why" data-min-words="50" aria-describedby="why-hint"></textarea>
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="field" data-check data-required-message="Sum them up in one line.">
-      <label for="quote">Sum them up in one line</label>
-      <span class="hint" id="quote-hint">This goes on their card, e.g. "Cooks a ridiculous curry". Up to 50 characters.</span>
-      <input type="text" id="quote" name="quote" maxlength="50" placeholder="e.g. Will beat you at pub quiz" aria-describedby="quote-hint">
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="field" data-check data-required-message="Add at least one photo of your friend, ideally a smiling headshot.">
-      <span class="legend" id="friend-photos-legend">Photos (up to 3)</span>
-      <span class="hint" id="friend-photos-hint">Add at least one headshot: no hat and a smile works best. Then a full-length photo and one of them doing something they love. No nudity, and nothing they wouldn&rsquo;t want their mum to see!</span>
-      <label class="upload">
-        <input class="visually-hidden" type="file" id="friend-photos" name="friend-photos" accept="image/*" multiple aria-labelledby="friend-photos-legend" aria-describedby="friend-photos-hint">
-        <span data-upload-text>+ Add photos</span>
-      </label>
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="step-nav">
+    <form class="pitch-form" data-thanks="pitch" data-preview data-draft="hymg-pitch-draft" novalidate hidden>
+    <aside class="form-side">
+      <p class="form-title">Pitch your friend</p>
+      <p class="form-count" id="step-count"></p>
+      <ol class="step-progress" id="step-progress" aria-label="Your progress"></ol>
+      <p class="side-help"><strong>Stuck on the deck?</strong> Tell <a href="https://gamma.app" target="_blank" rel="noopener">Gamma</a> about your friend and it will build the slides. Or just film a 60-second video on your phone.</p>
       <button type="button" class="link-btn" data-save-draft>Save as draft</button>
-      <button type="button" class="btn" data-step-next data-icon="next">Next: about you</button>
-    </div>
-    <p class="draft-status" data-draft-status role="status"></p>
-    </section>
-    <section class="form-step" data-step-title="About you" hidden>
-    <h2 tabindex="-1">About you</h2>
-    <div class="field" data-check data-required-message="Fill this in to carry on.">
-      <label for="your-name">Your name</label>
-      <input type="text" id="your-name" name="your-name" placeholder="e.g. Becki">
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="field" data-check data-required-message="Fill this in to carry on.">
-      <label for="your-email">Your email</label>
-      <span class="hint" id="your-email-hint">So we can tell you when the profile is live.</span>
-      <input type="email" id="your-email" name="your-email" placeholder="name@email.com" aria-describedby="your-email-hint">
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="step-nav">
-      <button type="button" class="btn secondary" data-step-back data-icon="prev">Back</button>
-      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
-      <button type="button" class="btn" data-step-next data-icon="next">Next: about your friend</button>
-    </div>
-    <p class="draft-status" data-draft-status role="status"></p>
-    </section>
-    <section class="form-step" data-step-title="About your friend" hidden>
-    <h2 tabindex="-1">About your friend</h2>
-    <div class="row">
-    <div class="field" data-check data-required-message="Fill this in to carry on.">
-      <label for="friend-name">Their first name</label>
-      <input type="text" id="friend-name" name="friend-name" placeholder="e.g. Gannon">
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="field" data-check data-required-message="Add the year they were born." data-range-message="Check the year. Your friend must be 18 or over.">
-      <label for="friend-born">Year they were born</label>
-      <input type="number" id="friend-born" name="friend-born" placeholder="e.g. 1984" min="1900">
-      <span class="error" role="alert"></span>
-    </div>
-    </div>
-    <div class="field" data-check data-required-message="Fill this in to carry on.">
-      <label for="friend-town">Where they live</label>
-      <span class="hint" id="friend-town-hint">Town or city. This is what shows on the profile.</span>
-      <input type="text" id="friend-town" name="friend-town" placeholder="e.g. Birmingham" aria-describedby="friend-town-hint">
-      <span class="error" role="alert"></span>
-    </div>
-    <div class="field" data-check data-required-message="Add the first half of their postcode.">
-      <label for="friend-postcode">First half of their postcode</label>
-      <span class="hint" id="friend-postcode-hint">For example B18. It is never shown. It lets people search by distance.</span>
-      <input type="text" id="friend-postcode" name="friend-postcode" placeholder="e.g. B18" aria-describedby="friend-postcode-hint">
-      <span class="error" role="alert"></span>
-    </div>
-    <fieldset class="field" data-check data-required-message="Choose one to carry on.">
-      <legend class="legend">Their gender</legend>
-      <div class="options">
-        <label class="check"><input type="radio" name="gender" value="man"> Man</label>
-        <label class="check"><input type="radio" name="gender" value="woman"> Woman</label>
-        <label class="check"><input type="radio" name="gender" value="non-binary"> Non-binary</label>
+      <p class="draft-status" data-draft-status role="status"></p>
+    </aside>
+    <div class="form-main">
+    <section class="form-step" data-step-title="Your pitch" data-step-sub="Deck, words and photos" hidden>
+    <h2 class="visually-hidden" tabindex="-1">Your pitch</h2>
+    <p class="step-lead">Start with the fun part. Make a short deck or video about your friend, the kind you could stand up and present, then add a few words about them.</p>
+    <div class="form-card">
+      <div class="card-head"><h3 id="pitch-file-legend">The pitch itself</h3><span class="card-meta">Slides or video</span></div>
+      <div class="field" data-check data-either data-required-message="Upload your slides or video, or paste a link to them.">
+        <div class="seg" role="group" aria-label="How to add your pitch">
+          <button type="button" class="seg-btn" aria-pressed="true" data-panel="pitch-upload-panel">Upload a file</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-panel="pitch-link-panel">Paste a link</button>
+        </div>
+        <div id="pitch-upload-panel">
+          <label class="upload dropzone">
+            <input class="visually-hidden" type="file" id="pitch-file" name="pitch-file" accept="video/*,.pdf,.ppt,.pptx,.key,application/pdf" aria-labelledby="pitch-file-legend" aria-describedby="pitch-file-hint">
+            <span class="drop-icon" data-icon="share" aria-hidden="true"></span>
+            <strong data-upload-text>Drop your slides or video here</strong>
+            <span class="drop-hint" id="pitch-file-hint">PowerPoint, PDF or video &middot; up to 30 MB &middot; bigger videos? Paste a link instead</span>
+          </label>
+        </div>
+        <div class="link-panel" id="pitch-link-panel" hidden>
+          <label for="pitch-link">Link to your slides or video</label>
+          <span class="hint" id="pitch-link-hint">Google Slides, Canva, YouTube or Google Drive.</span>
+          <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
+        </div>
+        <span class="error" role="alert"></span>
       </div>
-      <span class="error" role="alert"></span>
-    </fieldset>
-    <fieldset class="field" data-check data-required-message="Tick at least one.">
-      <legend class="legend">Who are they looking for? Tick all that apply.</legend>
-      <div class="options">
-        <label class="check"><input type="checkbox" name="looking-for" value="men"> Men</label>
-        <label class="check"><input type="checkbox" name="looking-for" value="women"> Women</label>
-        <label class="check"><input type="checkbox" name="looking-for" value="non-binary"> Non-binary people</label>
+    </div>
+    <div class="form-card">
+      <div class="card-head"><h3>In your words</h3></div>
+      <div class="field" data-check data-required-message="Tell people why your friend is a catch.">
+        <div class="label-row"><label for="why">Why are they a catch?</label><span class="count" data-count>0 / 50 words minimum</span></div>
+        <span class="hint" id="why-hint">What are they like to be around? Specific beats flattering.</span>
+        <textarea id="why" name="why" data-min-words="50" placeholder="They&rsquo;re the person everyone ends up sitting next to at a wedding..." aria-describedby="why-hint"></textarea>
+        <span class="word-bar" aria-hidden="true"><span data-word-bar></span></span>
+        <span class="error" role="alert"></span>
       </div>
-      <span class="error" role="alert"></span>
-    </fieldset>
-    <div class="field" data-check data-required-message="Fill this in to carry on.">
-      <label for="friend-email">Their email</label>
-      <span class="hint" id="friend-email-hint">We email them to confirm they want the profile live, and for a quick selfie. Reviews to approve and date applications go to them too.</span>
-      <input type="email" id="friend-email" name="friend-email" placeholder="name@email.com" aria-describedby="friend-email-hint">
-      <span class="error" role="alert"></span>
+      <div class="field" data-check data-required-message="Sum them up in one line.">
+        <div class="label-row"><label for="quote">Sum them up in one line</label><span class="count" data-char-count>0 / 50</span></div>
+        <span class="hint" id="quote-hint">Goes on their card, e.g. &ldquo;Cooks a ridiculous curry&rdquo;.</span>
+        <input type="text" id="quote" name="quote" maxlength="50" placeholder="Will beat you at pub quiz" aria-describedby="quote-hint">
+        <span class="error" role="alert"></span>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="card-head"><h3 id="friend-photos-legend">Photos</h3><span class="card-meta">At least one, up to three</span></div>
+      <div class="field" data-check data-required-message="Add at least one photo of your friend, ideally a smiling headshot.">
+        <label class="upload" hidden>
+          <input class="visually-hidden" type="file" id="friend-photos" name="friend-photos" accept="image/*" multiple aria-labelledby="friend-photos-legend" aria-describedby="friend-photos-hint" data-slots="Headshot|No hat, a smile. Required.;Full length|Optional;Doing something they love|Optional">
+          <span data-upload-text>+ Add photos</span>
+        </label>
+        <span class="hint" id="friend-photos-hint">Nothing they wouldn&rsquo;t want their mum to see.</span>
+        <span class="error" role="alert"></span>
+      </div>
     </div>
     <div class="step-nav">
-      <button type="button" class="btn secondary" data-step-back data-icon="prev">Back</button>
-      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
-      <button type="button" class="btn" data-step-next data-icon="next">Next: preview</button>
+      <button type="button" class="link-btn" data-step-back data-icon="prev">Back</button>
+      <button type="button" class="btn" data-step-next>Next: about you <span data-icon="arrow"></span></button>
     </div>
-    <p class="draft-status" data-draft-status role="status"></p>
     </section>
-    <section class="form-step" data-step-title="Preview" hidden>
-    <h2 tabindex="-1">Sending it to your friend</h2>
-    <fieldset class="field" data-check data-required-message="Choose when we should email your friend.">
-      <legend class="legend">When would you like us to email your friend your pitch so they can approve it?</legend>
-      <div class="options">
-        <label class="check"><input type="radio" name="go-live" value="asap" checked> As soon as we have checked it</label>
-        <label class="check"><input type="radio" name="go-live" value="after"> On a date I choose</label>
+    <section class="form-step" data-step-title="About you" data-step-sub="So we can keep you posted" hidden>
+    <h2 class="visually-hidden" tabindex="-1">About you</h2>
+    <p class="step-lead">Just enough to tell you when your friend&rsquo;s profile is live.</p>
+    <div class="form-card">
+      <div class="card-head"><h3>About you</h3></div>
+      <div class="field" data-check data-required-message="Fill this in to carry on.">
+        <label for="your-name">Your name</label>
+        <input type="text" id="your-name" name="your-name" placeholder="e.g. Becki">
+        <span class="error" role="alert"></span>
       </div>
-      <span class="error" role="alert"></span>
-    </fieldset>
-    <div class="field" id="go-live-field" data-check data-required-message="Choose the date we should email them." hidden>
-      <label for="go-live-date">Email them on</label>
-      <span class="hint" id="go-live-date-hint">Handy if you are pitching at an event first, or want it to be a surprise on their birthday.</span>
-      <input type="date" id="go-live-date" name="go-live-date" aria-describedby="go-live-date-hint">
-      <span class="error" role="alert"></span>
-    </div>
-    <p class="info">Before it goes live we ask your friend for a quick selfie, and a real person checks the pitch.</p>
-    <div class="field" data-check data-required-message="Tick this to carry on.">
-      <label class="check"><input type="checkbox" name="consent"> I understand my friend will be asked for permission before this goes live</label>
-      <span class="error" role="alert"></span>
+      <div class="field" data-check data-required-message="Fill this in to carry on.">
+        <label for="your-email">Your email</label>
+        <span class="hint" id="your-email-hint">So we can tell you when the profile is live.</span>
+        <input type="email" id="your-email" name="your-email" placeholder="name@email.com" aria-describedby="your-email-hint">
+        <span class="error" role="alert"></span>
+      </div>
     </div>
     <div class="step-nav">
-      <button type="button" class="btn secondary" data-step-back data-icon="prev">Back</button>
-      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
+      <button type="button" class="link-btn" data-step-back data-icon="prev">Back</button>
+      <button type="button" class="btn" data-step-next>Next: about your friend <span data-icon="arrow"></span></button>
+    </div>
+    </section>
+    <section class="form-step" data-step-title="About your friend" data-step-sub="Who they are and who they&rsquo;re after" hidden>
+    <h2 class="visually-hidden" tabindex="-1">About your friend</h2>
+    <p class="step-lead">The basics for their profile. Their email and postcode are never shown.</p>
+    <div class="form-card">
+      <div class="card-head"><h3>Who they are</h3></div>
+      <div class="row">
+      <div class="field" data-check data-required-message="Fill this in to carry on.">
+        <label for="friend-name">Their first name</label>
+        <input type="text" id="friend-name" name="friend-name" placeholder="e.g. Gannon">
+        <span class="error" role="alert"></span>
+      </div>
+      <div class="field" data-check data-required-message="Add the year they were born." data-range-message="Check the year. Your friend must be 18 or over.">
+        <label for="friend-born">Year they were born</label>
+        <input type="number" id="friend-born" name="friend-born" placeholder="e.g. 1984" min="1900">
+        <span class="error" role="alert"></span>
+      </div>
+      </div>
+      <div class="field" data-check data-required-message="Fill this in to carry on.">
+        <label for="friend-town">Where they live</label>
+        <span class="hint" id="friend-town-hint">Town or city. This is what shows on the profile.</span>
+        <input type="text" id="friend-town" name="friend-town" placeholder="e.g. Birmingham" aria-describedby="friend-town-hint">
+        <span class="error" role="alert"></span>
+      </div>
+      <div class="field" data-check data-required-message="Add the first half of their postcode.">
+        <label for="friend-postcode">First half of their postcode</label>
+        <span class="hint" id="friend-postcode-hint">For example B18. It is never shown. It lets people search by distance.</span>
+        <input type="text" id="friend-postcode" name="friend-postcode" placeholder="e.g. B18" aria-describedby="friend-postcode-hint">
+        <span class="error" role="alert"></span>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="card-head"><h3>Who they&rsquo;re after</h3></div>
+      <fieldset class="field" data-check data-required-message="Choose one to carry on.">
+        <legend class="legend">Their gender</legend>
+        <div class="options">
+          <label class="check"><input type="radio" name="gender" value="man"> Man</label>
+          <label class="check"><input type="radio" name="gender" value="woman"> Woman</label>
+          <label class="check"><input type="radio" name="gender" value="non-binary"> Non-binary</label>
+        </div>
+        <span class="error" role="alert"></span>
+      </fieldset>
+      <fieldset class="field" data-check data-required-message="Tick at least one.">
+        <legend class="legend">Who are they looking for? Tick all that apply.</legend>
+        <div class="options">
+          <label class="check"><input type="checkbox" name="looking-for" value="men"> Men</label>
+          <label class="check"><input type="checkbox" name="looking-for" value="women"> Women</label>
+          <label class="check"><input type="checkbox" name="looking-for" value="non-binary"> Non-binary people</label>
+        </div>
+        <span class="error" role="alert"></span>
+      </fieldset>
+    </div>
+    <div class="form-card">
+      <div class="card-head"><h3>How we reach them</h3></div>
+      <div class="field" data-check data-required-message="Fill this in to carry on.">
+        <label for="friend-email">Their email</label>
+        <span class="hint" id="friend-email-hint">We email them to confirm they want the profile live, and for a quick selfie. Reviews to approve and date applications go to them too.</span>
+        <input type="email" id="friend-email" name="friend-email" placeholder="name@email.com" aria-describedby="friend-email-hint">
+        <span class="error" role="alert"></span>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button type="button" class="link-btn" data-step-back data-icon="prev">Back</button>
+      <button type="button" class="btn" data-step-next>Next: preview <span data-icon="arrow"></span></button>
+    </div>
+    </section>
+    <section class="form-step" data-step-title="Preview" data-step-sub="Check it and send it" hidden>
+    <h2 class="visually-hidden" tabindex="-1">Sending it to your friend</h2>
+    <p class="step-lead">Nearly there. Choose when we email your friend, then preview the pitch before you send it.</p>
+    <div class="form-card">
+      <div class="card-head"><h3>Sending it to your friend</h3></div>
+      <fieldset class="field" data-check data-required-message="Choose when we should email your friend.">
+        <legend class="legend">When would you like us to email your friend your pitch so they can approve it?</legend>
+        <div class="options">
+          <label class="check"><input type="radio" name="go-live" value="asap" checked> As soon as we have checked it</label>
+          <label class="check"><input type="radio" name="go-live" value="after"> On a date I choose</label>
+        </div>
+        <span class="error" role="alert"></span>
+      </fieldset>
+      <div class="field" id="go-live-field" data-check data-required-message="Choose the date we should email them." hidden>
+        <label for="go-live-date">Email them on</label>
+        <span class="hint" id="go-live-date-hint">Handy if you are pitching at an event first, or want it to be a surprise on their birthday.</span>
+        <input type="date" id="go-live-date" name="go-live-date" aria-describedby="go-live-date-hint">
+        <span class="error" role="alert"></span>
+      </div>
+      <p class="info">Before it goes live we ask your friend for a quick selfie, and a real person checks the pitch.</p>
+      <div class="field" data-check data-required-message="Tick this to carry on.">
+        <label class="check"><input type="checkbox" name="consent"> I understand my friend will be asked for permission before this goes live</label>
+        <span class="error" role="alert"></span>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button type="button" class="link-btn" data-step-back data-icon="prev">Back</button>
       <button class="btn" type="submit" data-icon="eye">Preview the pitch</button>
     </div>
-    <p class="draft-status" data-draft-status role="status"></p>
     </section>
+    </div>
     </form>
   </div>
   <section class="pitch-preview" id="pitch-preview" hidden aria-labelledby="preview-title">
