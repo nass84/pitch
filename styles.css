@@ -1334,3 +1334,7 @@ html.slide-full-open, html.slide-full-open body { overflow: hidden; }
 .link-preview-frame.is-ready { display: block; }
 /* The deck tip sits in "The pitch itself" card, under the link box. */
 .deck-help { margin-top: 0.25rem; }
+/* A message in the slide stage (app.js viewerMessage): words over a button, centred. */
+.viewer-empty { flex-direction: column; gap: 1.25rem; padding: 1.5rem; text-align: center; }
+.viewer-empty p { max-width: 32rem; margin: 0; font-size: clamp(1.125rem, 2.5vw, 1.5rem); line-height: 1.3; }
+.viewer-empty .btn { font-family: "DM Sans", sans-serif; font-style: normal; font-size: 0.9375rem; }

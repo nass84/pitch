@@ -82,6 +82,7 @@ function doPost(e) {
     if (data.action === "file") return respond(openPrivateFile(data.id, data.key, data.index, data.part));
     if (data.action === "upload") return respond(startUpload(data));
     if (data.action === "slides") return respond(slidesAsPdf(data.driveId));
+    if (data.action === "private-slides") return respond(openPrivateSlides(data.id, data.key, data.index));
     // hasOwnProperty, so "constructor" or "toString" are not mistaken for a form.
     var form = Object.prototype.hasOwnProperty.call(FORMS, data.type) ? FORMS[data.type] : null;
     if (!form) return respond({ ok: false, error: "unknown-form" });
@@ -223,6 +224,12 @@ function slidesAsPdf(driveId) {
   if (type === "application/pdf") return { ok: true, data: Utilities.base64Encode(saved.getBlob().getBytes()) };
   if (!POWERPOINT.test(type)) return { ok: false, error: "cannot-preview" };
   if (!underDailyLimit("previews", MAX_PREVIEWS_A_DAY)) return { ok: false, error: "busy" };
+  var pdf = powerPointAsPdf(saved);
+  return pdf ? { ok: true, data: Utilities.base64Encode(pdf.getBytes()) } : { ok: false, error: "cannot-preview" };
+}
+
+/* Has Google turn a PowerPoint into a PDF: a Google Slides copy, exported, then deleted. */
+function powerPointAsPdf(saved) {
   var token = ScriptApp.getOAuthToken();
   var copy = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(saved.getId()) + "/copy?fields=id", {
     method: "post",
@@ -231,15 +238,15 @@ function slidesAsPdf(driveId) {
     payload: JSON.stringify({ name: "preview of " + saved.getName(), mimeType: "application/vnd.google-apps.presentation", parents: [incomingFolder().getId()] }),
     muteHttpExceptions: true
   });
-  if (copy.getResponseCode() !== 200) { console.error(copy.getContentText()); return { ok: false, error: "cannot-preview" }; }
+  if (copy.getResponseCode() !== 200) { console.error(copy.getContentText()); return null; }
   var copyId = JSON.parse(copy.getContentText()).id;
   try {
     var pdf = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(copyId) + "/export?mimeType=application%2Fpdf", {
       headers: { Authorization: "Bearer " + token },
       muteHttpExceptions: true
     });
-    if (pdf.getResponseCode() !== 200) { console.error(pdf.getContentText()); return { ok: false, error: "cannot-preview" }; }
-    return { ok: true, data: Utilities.base64Encode(pdf.getContent()) };
+    if (pdf.getResponseCode() !== 200) { console.error(pdf.getContentText()); return null; }
+    return pdf.getBlob().setContentType("application/pdf");
   } finally {
     // Deleted for good, not binned, so previews don't fill up Drive for 30 days.
     // Only the temporary Google Slides copy made above; the uploaded file is untouched.
@@ -250,6 +257,26 @@ function slidesAsPdf(driveId) {
     });
     if (gone.getResponseCode() !== 204) console.error("Preview copy not deleted: " + gone.getContentText());
   }
+}
+
+/* The private page's slides as a PDF. A PowerPoint is converted the first time and the PDF
+   kept next to the pitch's record, so later visits don't convert it again. */
+function openPrivateSlides(id, key, index) {
+  if (!canOpen(id, key)) return { ok: false, error: "expired" };
+  var record = readPrivatePitch(id);
+  var file = record && record.files[Number(index)];
+  if (!file || file.field !== "pitch-file") return { ok: false, error: "missing" };
+  var saved;
+  try { saved = DriveApp.getFileById(file.id); } catch (error) { return { ok: false, error: "missing" }; }
+  if (saved.getMimeType() === "application/pdf") return { ok: true, data: Utilities.base64Encode(saved.getBlob().getBytes()) };
+  if (!POWERPOINT.test(saved.getMimeType())) return { ok: false, error: "cannot-preview" };
+  var keptName = id + "-slides.pdf";
+  var kept = privateFolder().getFilesByName(keptName);
+  if (kept.hasNext()) return { ok: true, data: Utilities.base64Encode(kept.next().getBlob().getBytes()) };
+  var pdf = powerPointAsPdf(saved);
+  if (!pdf) return { ok: false, error: "cannot-preview" };
+  privateFolder().createFile(pdf.setName(keptName));
+  return { ok: true, data: Utilities.base64Encode(pdf.getBytes()) };
 }
 
 /* Uploads > "Gannon, 42, Birmingham" > "Amelia wants to date Gannon, 6 Dec 2026" */

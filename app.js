@@ -2273,9 +2273,36 @@
       }
       return el("iframe", { class: "viewer-stage", src: fileUrl(deck), title: "The pitch for " + pitch.name });
     }
-    return viewerMessage("Browsers cannot show PowerPoint, so download the slides to watch them.", [
+    return viewerMessage("These slides can\u2019t be shown here, so download them to watch.", [
       el("a", { class: "btn", href: fileUrl(deck), download: deck.name, "data-icon": "arrow", text: "Download the slides" })
     ]);
+  }
+
+  function isSlideDeck(deck) {
+    return deck.mimeType === "application/pdf" || /powerpoint|presentationml/.test(deck.mimeType) || /\.(pdf|pptx?)$/i.test(deck.name || "");
+  }
+
+  /* PowerPoint and PDF decks show as slides, like a profile: the form handler sends a PDF
+     (converting PowerPoint the first time), and each page is drawn as a picture. */
+  function loadPrivateSlides(host, pitch, request) {
+    var loader = tileLoader({ word: "LOADING", lines: LOADER_LINES.video, label: "Loading the slides" });
+    var loading = el("div", { class: "viewer-stage viewer-loading" }, [loader.el]);
+    host.appendChild(loading);
+    var slow = window.setTimeout(function () { loader.note("Big decks can take a minute. You don't need to refresh."); }, 15000);
+    postToForms(request).then(function (result) {
+      if (!result.ok) throw new Error(result.error);
+      return pdfToSlides(Uint8Array.from(atob(result.data), function (c) { return c.charCodeAt(0); }));
+    }).then(function (urls) {
+      if (!urls.length) throw new Error("empty");
+      host.textContent = "";
+      host.classList.remove("no-thumbs");
+      slideViewer({ id: "private", name: pitch.name, slides: urls.length, slideUrls: urls }).forEach(function (part) { host.appendChild(part); });
+      addIcons(host);
+    }).catch(function () {
+      // Fall back to the file itself, as a download.
+      host.textContent = "";
+      loadDeck(host, pitch, { action: "file", id: request.id, key: request.key, index: request.index });
+    }).then(function () { window.clearTimeout(slow); });
   }
 
   /* The slides or video come in their own request, so the words and photos show first. */
@@ -2307,7 +2334,8 @@
     var name = pitch.name || "your friend";
     document.title = "Have you met " + name + "?";
     profileTitle(pitch);
-    if (result.deck) loadDeck(byId("media"), pitch, { action: "file", id: id, key: key, index: result.deck.index });
+    if (result.deck && isSlideDeck(result.deck)) loadPrivateSlides(byId("media"), pitch, { action: "private-slides", id: id, key: key, index: result.deck.index });
+    else if (result.deck) loadDeck(byId("media"), pitch, { action: "file", id: id, key: key, index: result.deck.index });
     else byId("media").appendChild(linkMedia(pitch, String(result.values["pitch-link"] || "")));
     byId("meta").textContent = [pitch.born ? ageOf(pitch) : "", GENDER[pitch.gender], pitch.town, pitch.lookingFor.length ? lookingForText(pitch) : ""].filter(Boolean).join(" \u00B7 ");
     byId("why-title").textContent = "Why " + (pitch.pitcher || "their friend") + " thinks they\u2019re a catch";
