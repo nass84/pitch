@@ -129,6 +129,7 @@
     calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     check: '<path d="M5 12l5 5 9-10"/>',
     down: '<path d="M12 5v14M6 13l6 6 6-6"/>'
   };
@@ -733,11 +734,101 @@
     }
     prev.addEventListener("click", function () { go(current - 1); });
     nextButton.addEventListener("click", function () { go(current + 1); });
+
+    // Full screen: the slides fill the whole screen, mostly for phones where the stage is small.
+    var expand = el("button", { type: "button", class: "viewer-full-btn", "aria-label": "Show the slides full screen" }, [icon("expand"), el("span", { text: "Full screen" })]);
+    var full = null;
+    function openFull() {
+      full = fullScreenSlides(pitch, current, function (slide) { go(slide); }, function () { full = null; expand.focus(); });
+    }
+    expand.addEventListener("click", openFull);
+    image.addEventListener("click", openFull);
+    image.style.cursor = "zoom-in";
+    var innerPaint = paint;
+    paint = function () { innerPaint(); if (full) full.show(current); };
+
     paint();
     return [
-      el("div", { class: "viewer-stage" }, [image, el("div", { class: "viewer-nav" }, [prev, nextButton, counter])]),
+      el("div", { class: "viewer-stage" }, [image, expand, el("div", { class: "viewer-nav" }, [prev, nextButton, counter])]),
       strip
     ];
+  }
+
+  /* The slides over the whole screen, with a close button, arrows, swipes and the keyboard.
+     Where the browser allows it (Android, desktop), it also goes properly full screen and
+     turns to landscape. iPhones do not allow that for pages, so they get a hint to turn the phone. */
+  function fullScreenSlides(pitch, start, onChange, onClose) {
+    var current = start;
+    var image = el("img", { class: "slide-full-img", alt: "" });
+    var counter = el("span", { class: "slide-full-count", "aria-live": "polite" });
+    var close = el("button", { type: "button", class: "slide-full-close", "aria-label": "Close full screen" }, [icon("close")]);
+    var prev = el("button", { type: "button", class: "slide-full-arrow prev", "aria-label": "Previous slide" }, [icon("prev")]);
+    var next = el("button", { type: "button", class: "slide-full-arrow next", "aria-label": "Next slide" }, [icon("next")]);
+    var hint = el("p", { class: "slide-full-hint", text: "Turn your phone sideways for a bigger view" });
+    var layer = el("div", { class: "slide-full", role: "dialog", "aria-modal": "true", "aria-label": "Slides for " + pitch.name + ", full screen" },
+      [image, close, prev, next, el("div", { class: "slide-full-bar" }, [counter]), hint]);
+    var opener = document.activeElement;
+
+    function show(slide) {
+      current = Math.min(pitch.slides, Math.max(1, slide));
+      image.src = slideSrc(pitch, current);
+      image.alt = "Slide " + current + " of the pitch for " + pitch.name;
+      counter.textContent = current + " of " + pitch.slides;
+      prev.disabled = current === 1;
+      next.disabled = current === pitch.slides;
+      if (current < pitch.slides) new Image().src = slideSrc(pitch, current + 1);
+    }
+    function go(slide) { show(slide); onChange(current); }
+
+    function shut() {
+      document.removeEventListener("keydown", keys);
+      document.documentElement.classList.remove("slide-full-open");
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      layer.remove();
+      onClose();
+      if (opener && opener.focus) opener.focus();
+    }
+    function keys(event) {
+      if (event.key === "Escape") shut();
+      else if (event.key === "ArrowLeft") go(current - 1);
+      else if (event.key === "ArrowRight") go(current + 1);
+      else if (event.key === "Tab") {
+        // Keep the keyboard inside the full-screen view.
+        var stops = Array.prototype.filter.call(layer.querySelectorAll("button"), function (b) { return !b.disabled; });
+        var at = stops.indexOf(document.activeElement);
+        event.preventDefault();
+        stops[(at + (event.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
+      }
+    }
+
+    close.addEventListener("click", shut);
+    prev.addEventListener("click", function () { go(current - 1); });
+    next.addEventListener("click", function () { go(current + 1); });
+    // Leaving full screen with the browser's own control closes the view too.
+    document.addEventListener("fullscreenchange", function left() {
+      if (!document.fullscreenElement) { document.removeEventListener("fullscreenchange", left); if (layer.isConnected) shut(); }
+    });
+
+    var startX = null;
+    layer.addEventListener("touchstart", function (event) { startX = event.touches.length === 1 ? event.touches[0].clientX : null; }, { passive: true });
+    layer.addEventListener("touchend", function (event) {
+      if (startX === null) return;
+      var moved = event.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(moved) > 40) go(current + (moved < 0 ? 1 : -1));
+    });
+
+    show(start);
+    document.body.appendChild(layer);
+    document.documentElement.classList.add("slide-full-open");
+    document.addEventListener("keydown", keys);
+    close.focus();
+    if (layer.requestFullscreen) {
+      layer.requestFullscreen().then(function () {
+        if (screen.orientation && screen.orientation.lock) return screen.orientation.lock("landscape");
+      }).catch(function () { /* not allowed here: the layer still fills the window */ });
+    }
+    return { show: show };
   }
 
   var TILTS = [-2, 1.5, -1, 2, -1.5, 1];
