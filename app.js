@@ -995,6 +995,8 @@
   var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbx832KqZaneoYzKWhbMlJ7XEV6Du8-lDXE60ZWCLNAr7GqgFCfxxu1dIjAqbOnZ9_-xtQ/exec";
   var PHOTO_MAX_SIDE = 1600;
   var MAX_PHOTOS = 3; // per box, as the forms say; well under the 12 files the Apps Script takes
+  // Apps Script takes up to 50 MB per post, and base64 adds a third, so uploads stop at 30 MB.
+  var MAX_UPLOAD_MB = 30;
   var RECEIPT_FIELDS = ["email", "your-email", "reviewer-email", "contact-email", "org-email"];
 
   /* The words the person saw next to a box, so the email reads like the form. */
@@ -1044,11 +1046,24 @@
     });
   }
 
+  function readWhole(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        resolve({ name: file.name, mimeType: file.type || "application/octet-stream", data: String(reader.result).split(",")[1] });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
   function collectFiles(form) {
     var jobs = [];
     form.querySelectorAll("input[type=file]").forEach(function (input) {
+      // Photos are shrunk first. Anything else, such as a video or slides, goes as it is.
+      var isPhotoBox = /^image\//.test(input.accept);
       Array.prototype.forEach.call(input.files, function (file) {
-        jobs.push(shrinkPhoto(file).then(function (photo) { photo.field = input.name; return photo; }));
+        jobs.push((isPhotoBox ? shrinkPhoto(file) : readWhole(file)).then(function (photo) { photo.field = input.name; return photo; }));
       });
     });
     return Promise.all(jobs);
@@ -1141,6 +1156,16 @@
 
   function countWords(text) { return (text.trim().match(/\S+/g) || []).length; }
 
+  /* A box that takes an upload or a link, such as the pitch's slides or video. Either will do. */
+  function eitherProblem(field, needed) {
+    var file = field.querySelector("input[type=file]").files[0];
+    var link = field.querySelector("input[type=url]").value.trim();
+    if (file && file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      return "That file is " + Math.ceil(file.size / 1024 / 1024) + " MB. Upload one under " + MAX_UPLOAD_MB + " MB, or put it on YouTube or Google Drive and paste the link.";
+    }
+    return file || link ? "" : needed;
+  }
+
   function fieldProblem(field) {
     var input = field.querySelector("input:not([type=checkbox]):not([type=radio]), textarea");
     var boxes = field.querySelectorAll("input[type=checkbox], input[type=radio]");
@@ -1150,6 +1175,7 @@
       return Array.prototype.some.call(boxes, function (box) { return box.checked; }) ? "" : needed;
     }
     if (!input) return "";
+    if (field.hasAttribute("data-either")) return eitherProblem(field, needed);
     if (input.type === "file") {
       if (!input.files.length) return needed;
       return input.files.length > MAX_PHOTOS ? "You added " + input.files.length + " photos. Pick up to " + MAX_PHOTOS + "." : "";
@@ -1258,8 +1284,10 @@
       if (input.multiple) { setUpPhotoList(input); return; }
       var label = input.closest(".upload").querySelector("[data-upload-text]");
       var empty = label.textContent;
+      var isPhotoBox = /^image\//.test(input.accept);
       input.addEventListener("change", function () {
-        label.textContent = input.files.length ? plural(input.files.length, "photo", "photos") + " added. Click to change." : empty;
+        var added = isPhotoBox ? plural(input.files.length, "photo", "photos") : input.files.length && input.files[0].name;
+        label.textContent = input.files.length ? added + " added. Click to change." : empty;
       });
     });
 
@@ -1505,6 +1533,24 @@
     };
   }
 
+  /* An uploaded video plays in the preview. Uploaded slides are named, since a browser
+     cannot show PowerPoint; we turn them into slide images before the profile goes live. */
+  var previewUpload = "";
+  function previewMedia(form, pitch) {
+    if (previewUpload) URL.revokeObjectURL(previewUpload);
+    previewUpload = "";
+    var file = byId("pitch-file") && byId("pitch-file").files[0];
+    if (file && /^video\//.test(file.type)) {
+      previewUpload = URL.createObjectURL(file);
+      return el("video", { class: "viewer-stage", src: previewUpload, controls: "", playsinline: "" });
+    }
+    if (file) return el("div", { class: "viewer-stage viewer-empty", text: "Your slides: " + file.name });
+    var embed = embedFor(value(form, "pitch-link"));
+    return embed
+      ? el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" })
+      : el("div", { class: "viewer-stage viewer-empty", text: "▶  Your slides or video" });
+  }
+
   function showPreview(form) {
     var pitch = pitchFromForm(form);
     var words = PRONOUNS[pitch.gender];
@@ -1512,10 +1558,7 @@
 
     var media = byId("pv-media");
     media.textContent = "";
-    var embed = embedFor(value(form, "pitch-link"));
-    media.appendChild(embed
-      ? el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" })
-      : el("div", { class: "viewer-stage viewer-empty", text: "\u25B6  Your slides or video" }));
+    media.appendChild(previewMedia(form, pitch));
 
     byId("pv-meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch)].join(" \u00B7 ");
     byId("pv-why-title").textContent = "Why " + pitch.pitcher + " thinks " + words.hes + " a catch";

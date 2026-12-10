@@ -16,6 +16,8 @@ var FOLDER_NAME = "Have you met Gannon? uploads";
 var MAX_FILES = 12;
 var MAX_FIELD_LENGTH = 5000;
 var MAX_ATTACHMENT_BYTES = 18 * 1024 * 1024; // Gmail's limit is 25 MB, base64 adds a third
+// Photos, plus the pitch's own slides or video. Anything else is saved as a plain file.
+var SAFE_TYPE = /^(image\/|video\/|application\/pdf$|application\/vnd\.(ms-powerpoint|openxmlformats-officedocument\.presentationml\.presentation)$)/;
 var EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 /*
@@ -112,11 +114,11 @@ function saveFiles(type, drive, files) {
   return files.map(function (file, index) {
     var blob = Utilities.newBlob(
       Utilities.base64Decode(String(file.data || "")),
-      /^image\//.test(file.mimeType) ? file.mimeType : "application/octet-stream",
+      SAFE_TYPE.test(file.mimeType) ? file.mimeType : "application/octet-stream",
       (index + 1) + "-" + safeName(file.field) + "-" + safeName(file.name)
     );
     var saved = folder.createFile(blob);
-    return { field: String(file.field || ""), isSelfie: file.field === "selfie", blob: blob, url: saved.getUrl() };
+    return { field: String(file.field || ""), isSelfie: file.field === "selfie", isPhoto: /^image\//.test(blob.getContentType()), blob: blob, url: saved.getUrl() };
   });
 }
 
@@ -155,6 +157,8 @@ function notifyOwner(form, fields, saved, replyTo) {
     var note = "";
     if (file.isSelfie) {
       note = " (selfie: check it, then delete it. Not attached, so it cannot be forwarded by mistake.)";
+    } else if (!file.isPhoto) {
+      note = " (open it in Drive)";
     } else if (size + file.blob.getBytes().length <= MAX_ATTACHMENT_BYTES) {
       size += file.blob.getBytes().length;
       attachments.push(file.blob);
@@ -165,7 +169,7 @@ function notifyOwner(form, fields, saved, replyTo) {
 
   var html = "<p>" + escapeHtml(form.subject) + " from the " + escapeHtml(SITE_NAME) + " site.</p>" +
     "<table style=\"border-collapse:collapse;font:14px/1.5 sans-serif\">" + rows + "</table>" +
-    (photoLines ? "<p><strong>Photos in Drive</strong></p><ul>" + photoLines + "</ul>" : "") +
+    (photoLines ? "<p><strong>Files in Drive</strong></p><ul>" + photoLines + "</ul>" : "") +
     (replyTo ? "<p>Reply to this email to answer them directly.</p>" : "");
 
   var message = { to: owner, subject: SITE_NAME + ": " + form.subject, htmlBody: html, name: SITE_NAME, attachments: attachments };

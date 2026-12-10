@@ -999,3 +999,5 @@ body > .browse { width: 100%; flex: 1 0 auto; }
 .pitch-help p { margin: var(--space-xs) 0 0; }
 .pitch-help ul { margin: var(--space-xs) 0 0; padding-left: 1.125rem; display: grid; gap: var(--space-xs); }
 .pitch-help a { color: var(--g-teal); }
+.pitch-upload { min-height: 4.5rem; }
+.or-link { margin-top: var(--space-xs); }

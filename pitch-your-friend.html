@@ -37,17 +37,23 @@
     <section class="form-step" data-step-title="Your pitch" hidden>
     <h2 tabindex="-1">Your pitch</h2>
     <p class="hint">Start with the fun part. Make a short slide deck or video about your friend, the kind you could stand up and present, then add it here with a few words about them.</p>
-    <div class="field" data-check data-required-message="Paste a link to your slides or video.">
-      <label for="pitch-link">Link to your slides or video</label>
-      <span class="hint" id="pitch-link-hint">A presentation link (Google Slides, Canva and so on) or a video on YouTube.</span>
+    <div class="field" data-check data-either data-required-message="Upload your slides or video, or paste a link to them.">
+      <span class="legend" id="pitch-file-legend">Your slides or video</span>
+      <span class="hint" id="pitch-file-hint">Upload a video, or slides as PowerPoint or PDF, up to 30 MB.</span>
+      <label class="upload pitch-upload">
+        <input class="visually-hidden" type="file" id="pitch-file" name="pitch-file" accept="video/*,.pdf,.ppt,.pptx,.key,application/pdf" aria-labelledby="pitch-file-legend" aria-describedby="pitch-file-hint">
+        <span data-upload-text>+ Upload slides or video</span>
+      </label>
+      <label for="pitch-link" class="or-link">Or paste a link instead</label>
+      <span class="hint" id="pitch-link-hint">Google Slides, Canva, YouTube or Google Drive. Best for big videos.</span>
       <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
       <span class="error" role="alert"></span>
       <details class="info pitch-help">
         <summary>Need help making it?</summary>
         <p>Two easy ways in:</p>
         <ul>
-          <li><strong>Let Gamma build it.</strong> Tell <a href="https://gamma.app" target="_blank" rel="noopener">Gamma</a> a bit about your friend and it will make the slides for you. Then share it and paste the link here.</li>
-          <li><strong>Just record a video.</strong> Film yourself on your phone saying how wonderful they are. Upload it to YouTube as unlisted and paste the link here.</li>
+          <li><strong>Let Gamma build it.</strong> Tell <a href="https://gamma.app" target="_blank" rel="noopener">Gamma</a> a bit about your friend and it will make the slides for you. Download them as PowerPoint or PDF and upload them here.</li>
+          <li><strong>Just record a video.</strong> Film yourself on your phone saying how wonderful they are, and upload it here.</li>
         </ul>
       </details>
     </div>
