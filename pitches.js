@@ -161,6 +161,21 @@ window.PITCHES = [
     reviews: []
   },
   {
+    id: "beccy", quote: "One of the loveliest people I have ever met", quoteBy: "Nass", name: "Beccy", born: 1976, town: "Wokingham", gender: "woman", lookingFor: ["men"],
+    pitcher: "Nass", mediaType: "slides", slides: 9,
+    facts: ["Played roller derby", "Service engineer", "Theatre and comedy fan", "Volunteers at weekends"],
+    why: [
+      "Beccy is one of the loveliest people I have ever met. We met through roller derby, and she is the nicest person you will ever meet on (or off) skates.",
+      "She’s a proper Brummie who now calls Wokingham home, so you get the best of both worlds. She’s a service engineer by trade, so if something is broken, Beccy sorts it. She’s also studying with the Open University and loves big ideas, from science to stand-up.",
+      "Roller derby takes nerve, and Beccy laced up and got stuck in. Whatever the scoreboard said, she was the one smiling, and she was always the first to help others, on the track and off it.",
+      "She happily gives up her weekends to volunteer, and rounds up her friends to help too. She’s her friends’ go-to theatre buddy, loves a live comedy night and is a long-time Nerina Pallot fan who also loves a night at ABBA Voyage.",
+      "As a partner she listens, she cares and she is fun: the first to check you are OK, with a smile that does not quit.",
+      "First date idea: a show, a comedy night or a cat cafe. Lucky is the person who gets to date Beccy."
+    ],
+    photos: ["pitches/beccy/photo-1.jpg", "pitches/beccy/photo-2.jpg", "pitches/beccy/photo-3.jpg"],
+    reviews: []
+  },
+  {
     id: "jon", quote: "Built a pub in his garden", quoteBy: "Becki", name: "Jon", born: 1982, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 10, taken: true,
     facts: ["Built a pub in his garden", "Landscape gardener", "Cooks and washes up", "Stuck in the 80s", "Comes with Kili the dog"],
@@ -254,5 +269,5 @@ window.PLACES = {
   "London": [51.5072, -0.1276], "Ludlow": [52.3676, -2.7180], "Manchester": [53.4808, -2.2426], "Newcastle": [54.9783, -1.6178],
   "Norwich": [52.6309, 1.2974], "Nottingham": [52.9548, -1.1581], "Oxford": [51.7520, -1.2577], "Plymouth": [50.3755, -4.1427],
   "Sheffield": [53.3811, -1.4701], "Shrewsbury": [52.7073, -2.7553], "Southampton": [50.9097, -1.4044], "Stoke-on-Trent": [53.0027, -2.1794],
-  "Telford": [52.6784, -2.4453], "Walsall": [52.5862, -1.9829], "Wolverhampton": [52.5870, -2.1288], "Worcester": [52.1920, -2.2200], "York": [53.9600, -1.0873]
+  "Telford": [52.6784, -2.4453], "Walsall": [52.5862, -1.9829], "Wokingham": [51.4112, -0.8339], "Wolverhampton": [52.5870, -2.1288], "Worcester": [52.1920, -2.2200], "York": [53.9600, -1.0873]
 };
