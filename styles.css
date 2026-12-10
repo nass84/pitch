@@ -1236,7 +1236,7 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 .word-bar span.is-done { background: var(--g-teal); }
 
 /* Events band on the home page: flat ink, not navy */
-.home-events { background: var(--g-ink); box-shadow: none; }
+.home-events { background: var(--g-ink); box-shadow: 0 0 0 100vmax var(--g-ink); clip-path: inset(0 -100vmax -1px); }
 
 /* Private pitch page (private.html): not linked from the site. */
 .private-gate { padding-block: 3rem 4rem; }
