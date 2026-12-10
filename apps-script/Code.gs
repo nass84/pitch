@@ -81,6 +81,7 @@ function doPost(e) {
     if (data.action === "view") return respond(openPrivatePitch(data.id, data.key));
     if (data.action === "file") return respond(openPrivateFile(data.id, data.key, data.index, data.part));
     if (data.action === "upload") return respond(startUpload(data));
+    if (data.action === "slides") return respond(slidesAsPdf(data.driveId));
     // hasOwnProperty, so "constructor" or "toString" are not mistaken for a form.
     var form = Object.prototype.hasOwnProperty.call(FORMS, data.type) ? FORMS[data.type] : null;
     if (!form) return respond({ ok: false, error: "unknown-form" });
@@ -186,18 +187,62 @@ function startUpload(data) {
   return { ok: true, url: url };
 }
 
-function claimUpload(file, folder, index) {
+/* A file someone has just uploaded from the site, or null for anything else in your Drive. */
+function incomingFile(driveId) {
   var saved;
-  try { saved = DriveApp.getFileById(String(file.driveId)); } catch (error) { return null; }
+  try { saved = DriveApp.getFileById(String(driveId)); } catch (error) { return null; }
   var incomingId = incomingFolder().getId();
   var parents = saved.getParents();
-  var inside = false;
-  while (parents.hasNext()) if (parents.next().getId() === incomingId) inside = true;
-  if (!inside) return null;
+  while (parents.hasNext()) if (parents.next().getId() === incomingId) return saved;
+  return null;
+}
+
+function claimUpload(file, folder, index) {
+  var saved = incomingFile(file.driveId);
+  if (!saved) return null;
   saved.moveTo(folder);
   saved.setName((index + 1) + "-" + safeName(file.field) + "-" + safeName(saved.getName()));
   return { field: String(file.field || ""), fileId: saved.getId(), isSelfie: false, isPhoto: false,
     name: saved.getName(), mimeType: saved.getMimeType(), url: saved.getUrl() };
+}
+
+// ---------------------------------------------------------------
+// Slide previews: browsers cannot show PowerPoint, so the pitch form asks
+// for the uploaded deck as a PDF, which the page draws slide by slide.
+// Google converts a copy to Google Slides, exports that as PDF, then bins
+// the copy. Only works on files still in INCOMING_FOLDER.
+// ---------------------------------------------------------------
+
+var MAX_PREVIEWS_A_DAY = 60;
+var POWERPOINT = /^application\/vnd\.(ms-powerpoint|openxmlformats-officedocument\.presentationml\.presentation)$/;
+
+function slidesAsPdf(driveId) {
+  var saved = incomingFile(driveId);
+  if (!saved) return { ok: false, error: "missing" };
+  var type = saved.getMimeType();
+  if (type === "application/pdf") return { ok: true, data: Utilities.base64Encode(saved.getBlob().getBytes()) };
+  if (!POWERPOINT.test(type)) return { ok: false, error: "cannot-preview" };
+  if (!underDailyLimit("previews", MAX_PREVIEWS_A_DAY)) return { ok: false, error: "busy" };
+  var token = ScriptApp.getOAuthToken();
+  var copy = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(saved.getId()) + "/copy?fields=id", {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + token },
+    payload: JSON.stringify({ name: "preview of " + saved.getName(), mimeType: "application/vnd.google-apps.presentation", parents: [incomingFolder().getId()] }),
+    muteHttpExceptions: true
+  });
+  if (copy.getResponseCode() !== 200) { console.error(copy.getContentText()); return { ok: false, error: "cannot-preview" }; }
+  var copyId = JSON.parse(copy.getContentText()).id;
+  try {
+    var pdf = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(copyId) + "/export?mimeType=application%2Fpdf", {
+      headers: { Authorization: "Bearer " + token },
+      muteHttpExceptions: true
+    });
+    if (pdf.getResponseCode() !== 200) { console.error(pdf.getContentText()); return { ok: false, error: "cannot-preview" }; }
+    return { ok: true, data: Utilities.base64Encode(pdf.getContent()) };
+  } finally {
+    try { DriveApp.getFileById(copyId).setTrashed(true); } catch (error) { console.error(error); }
+  }
 }
 
 /* Uploads > "Gannon, 42, Birmingham" > "Amelia wants to date Gannon, 6 Dec 2026" */

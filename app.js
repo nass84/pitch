@@ -86,6 +86,8 @@
   }
 
   function slideSrc(pitch, number, thumb) {
+    // A pitch being previewed has its slides drawn in the browser instead of saved as files.
+    if (pitch.slideUrls) return pitch.slideUrls[number - 1];
     return "pitches/" + pitch.id + "/slide-" + String(number).padStart(2, "0") + (thumb ? "-thumb" : "") + ".jpg";
   }
 
@@ -1993,6 +1995,91 @@
   /* An uploaded video plays in the preview. Uploaded slides are named, since a browser
      cannot show PowerPoint; we turn them into slide images before the profile goes live. */
   var previewUpload = "";
+  // ---------------------------------------------------------------
+  // Slides in the preview. A PDF is drawn straight from the file. PowerPoint
+  // goes to the form handler, which has Google turn the uploaded copy into a
+  // PDF. Each page becomes a picture in the same viewer the profiles use.
+  // ---------------------------------------------------------------
+
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  var MAX_PREVIEW_SLIDES = 30;
+  var pdfLibrary = null;
+
+  function loadPdfLibrary() {
+    if (!pdfLibrary) {
+      pdfLibrary = new Promise(function (resolve, reject) {
+        var script = el("script", { src: PDFJS + "pdf.min.js" });
+        script.onload = function () {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+          resolve(window.pdfjsLib);
+        };
+        script.onerror = function () { pdfLibrary = null; reject(new Error("pdf-library")); };
+        document.head.appendChild(script);
+      });
+    }
+    return pdfLibrary;
+  }
+
+  function pdfToSlides(bytes) {
+    return loadPdfLibrary().then(function (pdfjs) { return pdfjs.getDocument({ data: bytes }).promise; }).then(function (pdf) {
+      var count = Math.min(pdf.numPages, MAX_PREVIEW_SLIDES);
+      var urls = [];
+      var next = function (number) {
+        if (number > count) return urls;
+        return pdf.getPage(number).then(function (page) {
+          var plain = page.getViewport({ scale: 1 });
+          var viewport = page.getViewport({ scale: 1600 / plain.width });
+          var canvas = el("canvas");
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          return page.render({ canvasContext: canvas.getContext("2d"), viewport: viewport }).promise.then(function () {
+            urls.push(canvas.toDataURL("image/jpeg", 0.85));
+            return next(number + 1);
+          });
+        });
+      };
+      return next(1);
+    });
+  }
+
+  function deckAsPdf(input) {
+    var file = input.files[0];
+    if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+      return file.arrayBuffer().then(function (buffer) { return new Uint8Array(buffer); });
+    }
+    if (!input.upload) return Promise.reject(new Error("cannot-preview"));
+    return input.upload.promise.then(function (driveId) {
+      return postToForms({ action: "slides", driveId: driveId });
+    }).then(function (result) {
+      if (!result.ok) throw new Error(result.error);
+      return Uint8Array.from(atob(result.data), function (c) { return c.charCodeAt(0); });
+    });
+  }
+
+  function previewSlides(media, pitch, input) {
+    var file = input.files[0];
+    var loader = tileLoader({ word: "LOADING", lines: LOADER_LINES.pitch, label: "Loading a preview of your slides" });
+    media.appendChild(el("div", { class: "viewer-stage viewer-loading" }, [loader.el]));
+    // Drawn once per file: going back to Edit and previewing again uses the same pictures.
+    var drawn = input.slidePreview && input.slidePreview.file === file ? input.slidePreview.promise : null;
+    if (!drawn) {
+      drawn = deckAsPdf(input).then(pdfToSlides);
+      input.slidePreview = { file: file, promise: drawn };
+      drawn.catch(function () { input.slidePreview = null; });
+    }
+    drawn.then(function (urls) {
+      if (!media.isConnected || !urls.length) throw new Error("gone");
+      media.textContent = "";
+      media.classList.remove("no-thumbs");
+      slideViewer({ id: "preview", name: pitch.name, slides: urls.length, slideUrls: urls }).forEach(function (part) { media.appendChild(part); });
+      addIcons(media);
+    }).catch(function () {
+      if (!media.isConnected) return;
+      media.textContent = "";
+      media.appendChild(viewerMessage("Your slides, " + file.name + ", are added. We can't show them here, but we check them before the pitch goes live."));
+    });
+  }
+
   function previewMedia(form, pitch) {
     if (previewUpload) URL.revokeObjectURL(previewUpload);
     previewUpload = "";
@@ -2014,7 +2101,10 @@
 
     var media = byId("pv-media");
     media.textContent = "";
-    media.appendChild(previewMedia(form, pitch));
+    media.classList.add("no-thumbs");
+    var deck = byId("pitch-file") && byId("pitch-file").files[0];
+    if (deck && !/^video\//.test(deck.type)) previewSlides(media, pitch, byId("pitch-file"));
+    else media.appendChild(previewMedia(form, pitch));
 
     byId("pv-meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch)].join(" \u00B7 ");
     byId("pv-why-title").textContent = "Why " + pitch.pitcher + " thinks they\u2019re a catch";
