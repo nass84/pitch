@@ -1332,3 +1332,5 @@ html.slide-full-open, html.slide-full-open body { overflow: hidden; }
 .link-preview:empty { display: none; }
 .link-preview-frame { display: none; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: var(--g-ink); }
 .link-preview-frame.is-ready { display: block; }
+/* The deck tip sits in "The pitch itself" card, under the link box or drop box. */
+.deck-help { margin-top: 0.25rem; }
