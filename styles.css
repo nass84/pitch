@@ -1005,7 +1005,7 @@ body > .browse { width: 100%; flex: 1 0 auto; }
 /* ---------------------------------------------------------------
    Pitch form: steps down the side, each step in white cards
    --------------------------------------------------------------- */
-.narrow.writing { max-width: 60rem; }
+.narrow.writing { max-width: none; }
 .narrow.writing > h1, .narrow.writing > .back { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pitch-form { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .pitch-form[hidden] { display: none; }
