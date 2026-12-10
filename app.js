@@ -1658,6 +1658,45 @@
     if (file) file.addEventListener("change", function () { if (file.files.length) { link.value = ""; pick(fileButton); } });
   }
 
+  /* Under the link box: once a working link is pasted, the LOADING tiles show while a small
+     preview of the video or slides loads, then the finished tiles and the preview itself.
+     Links that can't be previewed (Drive, Canva) just get the finished tiles. */
+  function setUpLinkPreview(input) {
+    var area = el("div", { class: "link-preview" });
+    input.parentNode.appendChild(area);
+    var timer = null;
+    var shown = "";
+    function clear() { area.textContent = ""; shown = ""; }
+    function check() {
+      tidyLink(input);
+      var link = input.value.trim();
+      if (link === shown) return;
+      if (!link || linkProblem(link)) { clear(); return; }
+      shown = link;
+      area.textContent = "";
+      var loader = tileLoader({ word: "LOADING", lines: LOADER_LINES.pitch, label: "Loading a preview of your link" });
+      area.appendChild(loader.el);
+      var started = Date.now();
+      // Long enough to see what happened, even when the preview is quick.
+      var finish = function (text, frame) {
+        window.setTimeout(function () {
+          if (shown !== link) return;
+          loader.done(text);
+          if (frame) frame.classList.add("is-ready");
+        }, Math.max(0, 1200 - (Date.now() - started)));
+      };
+      var embed = embedFor(link);
+      if (!embed) { finish("Link added. We check it opens before the pitch goes live."); return; }
+      var frame = el("iframe", { class: "link-preview-frame", src: embed, title: "Preview of your pitch", allowfullscreen: "", loading: "eager" });
+      frame.addEventListener("load", function () { finish("Got it. They sound great.", frame); });
+      area.appendChild(frame);
+    }
+    input.addEventListener("input", function () { window.clearTimeout(timer); timer = window.setTimeout(check, 600); });
+    input.addEventListener("change", check);
+    input.addEventListener("blur", check);
+    if (input.value.trim()) check();
+  }
+
   function acceptsFile(input, file) {
     var name = file.name.toLowerCase();
     return (input.accept || "").split(",").some(function (rule) {
@@ -1766,6 +1805,7 @@
       input.addEventListener("input", function () { counter.textContent = input.value.length + " / " + max; });
     });
     form.querySelectorAll(".seg").forEach(setUpSegments);
+    form.querySelectorAll("#pitch-link").forEach(setUpLinkPreview);
     form.querySelectorAll(".dropzone").forEach(setUpDropzone);
 
     form.querySelectorAll("textarea[data-min-words]").forEach(function (area) {
