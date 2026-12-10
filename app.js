@@ -692,11 +692,6 @@
   // Profile
   // ---------------------------------------------------------------
 
-  var PRONOUNS = {
-    man: { his: "his", hes: "he's" },
-    woman: { his: "her", hes: "she's" },
-    "non-binary": { his: "their", hes: "they're" }
-  };
   var THUMBS = 5;
 
   /* The big dark viewer, with Prev and Next on the slide and a strip of thumbnails beside it. */
@@ -791,7 +786,6 @@
 
   function renderProfile() {
     var pitch = findPitch();
-    var words = PRONOUNS[pitch.gender] || PRONOUNS["non-binary"];
     fillNames(pitch);
     document.title = "Have you met " + pitch.name + "?";
     profileTitle(pitch);
@@ -806,8 +800,9 @@
     }
 
     byId("meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch), plural(pitch.reviews.length, "friend review", "friend reviews")].join(" \u00B7 ");
-    byId("why-title").textContent = "Why " + pitch.pitcher + " thinks " + words.hes + " a catch";
-    byId("reviews-title").textContent = "What " + words.his + " friends say";
+    // Always they and their, never he or she.
+    byId("why-title").textContent = "Why " + pitch.pitcher + " thinks they\u2019re a catch";
+    byId("reviews-title").textContent = "What their friends say";
 
     addIcons();
     shareLink(byId("share-link"), "Have you met " + pitch.name + "?");
@@ -1810,8 +1805,8 @@
     media.appendChild(previewMedia(form, pitch));
 
     byId("pv-meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch)].join(" \u00B7 ");
-    byId("pv-why-title").textContent = "Why " + pitch.pitcher + " thinks " + pitch.name + " is a catch";
-    byId("pv-reviews-title").textContent = "What " + pitch.name + "\u2019s friends say";
+    byId("pv-why-title").textContent = "Why " + pitch.pitcher + " thinks they\u2019re a catch";
+    byId("pv-reviews-title").textContent = "What their friends say";
 
     byId("pv-why").textContent = "";
     writeUp(byId("pv-why"), pitch.why);
@@ -2017,7 +2012,7 @@
     if (result.deck) loadDeck(byId("media"), pitch, { action: "file", id: id, key: key, index: result.deck.index });
     else byId("media").appendChild(linkMedia(pitch, String(result.values["pitch-link"] || "")));
     byId("meta").textContent = [pitch.born ? ageOf(pitch) : "", GENDER[pitch.gender], pitch.town, pitch.lookingFor.length ? lookingForText(pitch) : ""].filter(Boolean).join(" \u00B7 ");
-    byId("why-title").textContent = "Why " + (pitch.pitcher || "their friend") + " thinks " + name + " is a catch";
+    byId("why-title").textContent = "Why " + (pitch.pitcher || "their friend") + " thinks they\u2019re a catch";
     if (pitch.quote) { byId("quote").hidden = false; byId("quote").textContent = "\u201C" + pitch.quote + "\u201D"; }
     writeUp(byId("why"), pitch.why);
     photos.forEach(function (src) { byId("photos").appendChild(el("img", { src: src, alt: "Photo of " + name })); });
