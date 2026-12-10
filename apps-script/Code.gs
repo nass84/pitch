@@ -23,6 +23,12 @@ var MAX_EMAIL_LENGTH = 200; // also keeps cache keys under CacheService's 250 ch
 // junk cannot use up the allowance and block the emails that tell the owner about real forms.
 var MAX_RECEIPTS_A_DAY = 40;
 var EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+// Big pitch videos and slides go straight from the browser to Drive (see startUpload).
+var BIG_UPLOAD_MAX_BYTES = 500 * 1024 * 1024;
+var MAX_BIG_UPLOADS_A_DAY = 30; // stops strangers filling your Drive
+var INCOMING_FOLDER = "Have you met Gannon? uploads in progress";
+var SITE_ORIGINS = /^(https:\/\/(www\.)?haveyoumetgannon\.com|http:\/\/localhost(:\d+)?|http:\/\/127\.0\.0\.1(:\d+)?)$/;
+var PART_BYTES = 8 * 1024 * 1024; // the private page fetches big files in parts this size
 
 /*
  * One entry per form, keyed by the form's data-thanks value.
@@ -73,7 +79,8 @@ function doPost(e) {
     var data = JSON.parse(e.postData.contents);
     if (data.action === "link") return respond(sendMagicLink(data.id, data.email));
     if (data.action === "view") return respond(openPrivatePitch(data.id, data.key));
-    if (data.action === "file") return respond(openPrivateFile(data.id, data.key, data.index));
+    if (data.action === "file") return respond(openPrivateFile(data.id, data.key, data.index, data.part));
+    if (data.action === "upload") return respond(startUpload(data));
     // hasOwnProperty, so "constructor" or "toString" are not mistaken for a form.
     var form = Object.prototype.hasOwnProperty.call(FORMS, data.type) ? FORMS[data.type] : null;
     if (!form) return respond({ ok: false, error: "unknown-form" });
@@ -124,14 +131,73 @@ function saveFiles(type, drive, files) {
 
   var folder = submissionFolder(type, drive || {});
   return files.map(function (file, index) {
+    if (file.driveId) return claimUpload(file, folder, index);
     var blob = Utilities.newBlob(
       Utilities.base64Decode(String(file.data || "")),
       SAFE_TYPE.test(file.mimeType) ? file.mimeType : "application/octet-stream",
       (index + 1) + "-" + safeName(file.field) + "-" + safeName(file.name)
     );
     var saved = folder.createFile(blob);
-    return { field: String(file.field || ""), fileId: saved.getId(), isSelfie: file.field === "selfie", isPhoto: /^image\//.test(blob.getContentType()), blob: blob, url: saved.getUrl() };
+    return { field: String(file.field || ""), fileId: saved.getId(), isSelfie: file.field === "selfie", isPhoto: /^image\//.test(blob.getContentType()),
+      blob: blob, name: blob.getName(), mimeType: blob.getContentType(), url: saved.getUrl() };
+  }).filter(Boolean);
+}
+
+// ---------------------------------------------------------------
+// Big uploads: the browser sends the file to Drive itself, in parts,
+// so it skips the 50 MB limit on posts to Apps Script.
+// 1. startUpload opens a Drive upload for the browser, into INCOMING_FOLDER.
+// 2. The browser sends the file there while the person fills in the form.
+// 3. The form sends the Drive id, and claimUpload moves the file into the
+//    submission's folder. Only files in INCOMING_FOLDER can be claimed, so
+//    nobody can pull your other Drive files into a pitch.
+// Files left in INCOMING_FOLDER are uploads people gave up on. Clear it out now and then.
+// ---------------------------------------------------------------
+
+function incomingFolder() {
+  return folderNamed(DriveApp, INCOMING_FOLDER);
+}
+
+function startUpload(data) {
+  var size = Number(data.size);
+  if (!(size > 0 && size <= BIG_UPLOAD_MAX_BYTES)) return { ok: false, error: "too-big" };
+  var origin = String(data.origin || "");
+  if (!SITE_ORIGINS.test(origin)) return { ok: false, error: "wrong-site" };
+  if (!underDailyLimit("uploads", MAX_BIG_UPLOADS_A_DAY)) return { ok: false, error: "busy" };
+  var mimeType = SAFE_TYPE.test(String(data.mimeType || "")) ? data.mimeType : "application/octet-stream";
+  var response = UrlFetchApp.fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id", {
+    method: "post",
+    contentType: "application/json; charset=UTF-8",
+    headers: {
+      Authorization: "Bearer " + ScriptApp.getOAuthToken(),
+      "X-Upload-Content-Type": mimeType,
+      "X-Upload-Content-Length": String(size),
+      Origin: origin // lets the browser on the site send the parts
+    },
+    payload: JSON.stringify({ name: safeName(data.name).slice(0, 120) || "upload", mimeType: mimeType, parents: [incomingFolder().getId()] }),
+    muteHttpExceptions: true
   });
+  var headers = response.getHeaders();
+  var url = headers.Location || headers.location;
+  if (response.getResponseCode() !== 200 || !url) {
+    console.error(response.getResponseCode() + " " + response.getContentText());
+    return { ok: false, error: "not-started" };
+  }
+  return { ok: true, url: url };
+}
+
+function claimUpload(file, folder, index) {
+  var saved;
+  try { saved = DriveApp.getFileById(String(file.driveId)); } catch (error) { return null; }
+  var incomingId = incomingFolder().getId();
+  var parents = saved.getParents();
+  var inside = false;
+  while (parents.hasNext()) if (parents.next().getId() === incomingId) inside = true;
+  if (!inside) return null;
+  saved.moveTo(folder);
+  saved.setName((index + 1) + "-" + safeName(file.field) + "-" + safeName(saved.getName()));
+  return { field: String(file.field || ""), fileId: saved.getId(), isSelfie: false, isPhoto: false,
+    name: saved.getName(), mimeType: saved.getMimeType(), url: saved.getUrl() };
 }
 
 /* Uploads > "Gannon, 42, Birmingham" > "Amelia wants to date Gannon, 6 Dec 2026" */
@@ -190,7 +256,7 @@ function savePrivatePitch(values, saved) {
     values: shown,
     // The selfie is only for checking, so it never appears on the page.
     files: saved.filter(function (file) { return !file.isSelfie; }).map(function (file) {
-      return { field: file.field, id: file.fileId, mimeType: file.blob.getContentType(), name: file.blob.getName() };
+      return { field: file.field, id: file.fileId, mimeType: file.mimeType, name: file.name };
     })
   };
   privateFolder().createFile(id + ".json", JSON.stringify(record), "application/json");
@@ -272,13 +338,26 @@ function openPrivatePitch(id, key) {
   return { ok: true, values: record.values, photos: photos, deck: deck };
 }
 
-function openPrivateFile(id, key, index) {
+/* Big videos come back in parts of PART_BYTES, which the page joins together. */
+function openPrivateFile(id, key, index, part) {
   if (!canOpen(id, key)) return { ok: false, error: "expired" };
   var record = readPrivatePitch(id);
   var file = record && record.files[Number(index)];
-  var data = file && file.field === "pitch-file" ? fileData(file) : "";
-  if (!data) return { ok: false, error: "missing" };
-  return { ok: true, name: file.name, mimeType: file.mimeType, data: data };
+  if (!file || file.field !== "pitch-file") return { ok: false, error: "missing" };
+  var size;
+  try { size = DriveApp.getFileById(file.id).getSize(); } catch (error) { return { ok: false, error: "missing" }; }
+  part = Math.max(0, Math.floor(Number(part) || 0));
+  var parts = Math.max(1, Math.ceil(size / PART_BYTES));
+  if (part >= parts) return { ok: false, error: "missing" };
+  var start = part * PART_BYTES;
+  var end = Math.min(size, start + PART_BYTES) - 1;
+  var response = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(file.id) + "?alt=media", {
+    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken(), Range: "bytes=" + start + "-" + end },
+    muteHttpExceptions: true
+  });
+  var code = response.getResponseCode();
+  if (code !== 200 && code !== 206) return { ok: false, error: "missing" };
+  return { ok: true, name: file.name, mimeType: file.mimeType, part: part, parts: parts, data: Utilities.base64Encode(response.getContent()) };
 }
 
 // ---------------------------------------------------------------
@@ -305,7 +384,7 @@ function notifyOwner(form, fields, saved, replyTo, privateLink) {
       attachments.push(file.blob);
       note = " (attached)";
     }
-    return "<li><a href=\"" + file.url + "\">" + escapeHtml(file.blob.getName()) + "</a>" + note + "</li>";
+    return "<li><a href=\"" + file.url + "\">" + escapeHtml(file.name) + "</a>" + note + "</li>";
   }).join("");
 
   var html = "<p>" + escapeHtml(form.subject) + " from the " + escapeHtml(SITE_NAME) + " site.</p>" +

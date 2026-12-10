@@ -20,26 +20,17 @@
       <h2 id="intro-title">How it works</h2>
       <video class="intro-video" src="video/pitch-your-friend.webm" poster="video/poster.jpg" controls playsinline preload="metadata" aria-describedby="intro-video-text"></video>
       <p class="visually-hidden" id="intro-video-text">Make a short slide deck or video about your friend and paste the link. Add up to three photos. Tell us who they are and why they are a catch. Preview it and send it. A real person checks it, and we ask your friend for a yes. Then share it so their friends can add reviews.</p>
-      <div class="draft-found" id="draft-found" hidden>
-        <p><strong>You have a saved draft</strong> <span id="draft-found-when"></span></p>
-        <div class="draft-found-actions">
-          <button type="button" class="btn" id="draft-continue" data-icon="edit">Carry on with your draft</button>
-          <button type="button" class="link-btn" id="draft-discard">Start again</button>
-        </div>
-      </div>
       <div class="intro-actions" id="start-pitch">
         <a class="btn secondary" href="pitches.html" data-icon="eye">Browse pitches first</a>
         <button type="button" class="btn" id="write-pitch">Write pitch <span data-icon="arrow"></span></button>
       </div>
     </section>
-    <form class="pitch-form" data-thanks="pitch" data-preview data-draft="hymg-pitch-draft" novalidate hidden>
+    <form class="pitch-form" data-thanks="pitch" data-preview novalidate hidden>
     <aside class="form-side">
       <p class="form-title">Pitch your friend</p>
       <p class="form-count" id="step-count"></p>
       <ol class="step-progress" id="step-progress" aria-label="Your progress"></ol>
       <p class="side-help"><strong>Stuck on the deck?</strong> Tell <a href="https://gamma.app" target="_blank" rel="noopener">Gamma</a> about your friend and it will build the slides. Or just film a 60-second video on your phone.</p>
-      <button type="button" class="link-btn" data-save-draft>Save as draft</button>
-      <p class="draft-status" data-draft-status role="status"></p>
     </aside>
     <div class="form-main">
     <section class="form-step" data-step-title="Your pitch" data-step-sub="Deck, words and photos" hidden>
@@ -57,7 +48,7 @@
             <input class="visually-hidden" type="file" id="pitch-file" name="pitch-file" accept="video/*,.pdf,.ppt,.pptx,.key,application/pdf" aria-labelledby="pitch-file-legend" aria-describedby="pitch-file-hint">
             <span class="drop-icon" data-icon="share" aria-hidden="true"></span>
             <strong data-upload-text>Drop your slides or video here</strong>
-            <span class="drop-hint" id="pitch-file-hint">PowerPoint, PDF or video &middot; up to 30 MB &middot; bigger videos? Paste a link instead</span>
+            <span class="drop-hint" id="pitch-file-hint">PowerPoint, PDF or video &middot; up to 500 MB</span>
           </label>
         </div>
         <div class="link-panel" id="pitch-link-panel" hidden>

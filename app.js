@@ -1000,8 +1000,10 @@
   var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbx832KqZaneoYzKWhbMlJ7XEV6Du8-lDXE60ZWCLNAr7GqgFCfxxu1dIjAqbOnZ9_-xtQ/exec";
   var PHOTO_MAX_SIDE = 1600;
   var MAX_PHOTOS = 3; // per box, as the forms say; well under the 12 files the Apps Script takes
-  // Apps Script takes up to 50 MB per post, and base64 adds a third, so uploads stop at 30 MB.
-  var MAX_UPLOAD_MB = 30;
+  // Slides and videos go straight to Drive in parts (uploadToDrive), so they skip the
+  // 50 MB limit on posts to Apps Script. Code.gs has the same limit.
+  var MAX_UPLOAD_MB = 500;
+  var CHUNK_BYTES = 8 * 1024 * 1024; // Drive wants parts in steps of 256 KB
   var RECEIPT_FIELDS = ["email", "your-email", "reviewer-email", "contact-email", "org-email"];
 
   /* The words the person saw next to a box, so the email reads like the form. */
@@ -1070,13 +1072,58 @@
   function collectFiles(form) {
     var jobs = [];
     form.querySelectorAll("input[type=file]").forEach(function (input) {
-      // Photos are shrunk first. Anything else, such as a video or slides, goes as it is.
+      // Photos are shrunk first. Slides or a video are already in Drive, so only their Drive id is sent.
       var isPhotoBox = /^image\//.test(input.accept);
       Array.prototype.forEach.call(input.files, function (file) {
+        if (!isPhotoBox && input.upload && input.upload.file === file) {
+          jobs.push(input.upload.promise.then(function (driveId) {
+            return { field: input.name, name: file.name, mimeType: file.type || "application/octet-stream", driveId: driveId };
+          }));
+          return;
+        }
         jobs.push((isPhotoBox ? shrinkPhoto(file) : readWhole(file)).then(function (photo) { photo.field = input.name; return photo; }));
       });
     });
     return Promise.all(jobs);
+  }
+
+  /* Opens a Drive upload through Apps Script, then sends the file to it in parts.
+     Resolves with the file's Drive id. */
+  function uploadToDrive(file, onProgress) {
+    return postToForms({ action: "upload", name: file.name, mimeType: file.type || "application/octet-stream", size: file.size, origin: window.location.origin })
+      .then(function (result) {
+        if (!result.ok) throw new Error(result.error || "not-started");
+        return sendChunk(result.url, file, 0, onProgress, 0);
+      });
+  }
+
+  function sendChunk(url, file, start, onProgress, tries) {
+    var end = Math.min(file.size, start + CHUNK_BYTES);
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("PUT", url);
+      xhr.setRequestHeader("Content-Range", "bytes " + start + "-" + (end - 1) + "/" + file.size);
+      xhr.upload.onprogress = function (event) { onProgress(start + event.loaded, file.size); };
+      xhr.onload = function () {
+        if (xhr.status === 200 || xhr.status === 201) {
+          try { resolve({ id: JSON.parse(xhr.responseText).id }); } catch (error) { reject(error); }
+        } else if (xhr.status === 308) {
+          resolve({ id: null });
+        } else {
+          reject(new Error("upload-" + xhr.status));
+        }
+      };
+      xhr.onerror = function () { reject(new Error("upload-network")); };
+      xhr.send(file.slice(start, end));
+    }).then(function (result) {
+      onProgress(end, file.size);
+      return result.id || sendChunk(url, file, end, onProgress, 0);
+    }, function (error) {
+      // A dropped connection on a phone is common, so each part gets a few more goes.
+      if (tries >= 3) throw error;
+      return new Promise(function (wait) { window.setTimeout(wait, 2000 * (tries + 1)); })
+        .then(function () { return sendChunk(url, file, start, onProgress, tries + 1); });
+    });
   }
 
   /* Answers by box name. A group of tick boxes gives a list of the ticked values. */
@@ -1195,7 +1242,7 @@
   }
 
   function sendForm(form, sendButton) {
-    if (!FORM_ENDPOINT) { forgetDraft(form); goToThanks(form); return; }
+    if (!FORM_ENDPOINT) { goToThanks(form); return; }
     var button = sendButton || form.querySelector("button[type=submit]");
     var buttonText = button.textContent;
     // The preview's buttons sit outside the form, so old messages are cleared everywhere.
@@ -1210,6 +1257,12 @@
     var fileCount = form.querySelectorAll("input[type=file]").length &&
       Array.prototype.reduce.call(form.querySelectorAll("input[type=file]"), function (sum, input) { return sum + input.files.length; }, 0);
     if (fileCount) tracker.start("prepare", "Getting " + plural(fileCount, "file", "files") + " ready");
+    var pending = Array.prototype.filter.call(form.querySelectorAll("input[type=file]"), function (input) { return input.upload && !input.upload.done; });
+    if (pending.length) {
+      tracker.start("video", "Finishing the upload of " + pending[0].upload.file.name);
+      Promise.all(pending.map(function (input) { return input.upload.promise; }))
+        .then(function () { tracker.finish("video", pending[0].upload.file.name + " uploaded"); }, function () {});
+    }
 
     collectFiles(form).then(function (files) {
       if (fileCount) tracker.finish("prepare", plural(files.length, "file", "files") + " ready");
@@ -1230,7 +1283,6 @@
     }).then(function (result) {
       if (!result.ok) throw new Error(result.error || "not-sent");
       tracker.stop();
-      forgetDraft(form);
       goToThanks(form);
     }).catch(function (error) {
       tracker.remove();
@@ -1266,6 +1318,10 @@
     if (link) return linkProblem(link);
     if (file && file.size > MAX_UPLOAD_MB * 1024 * 1024) {
       return "That file is " + Math.ceil(file.size / 1024 / 1024) + " MB. Upload one under " + MAX_UPLOAD_MB + " MB, or put it on YouTube or Google Drive and paste the link.";
+    }
+    var upload = field.querySelector("input[type=file]").upload;
+    if (file && upload && upload.failed) {
+      return "The upload did not finish. Check your connection and pick the file again, or paste a link instead.";
     }
     return file ? "" : needed;
   }
@@ -1419,7 +1475,7 @@
   }
 
   /* "Upload a file" or "Paste a link": two buttons that swap which panel shows.
-     A restored draft with a link opens on the link. */
+ */
   function setUpSegments(group) {
     var buttons = Array.prototype.slice.call(group.querySelectorAll("[data-panel]"));
     function pick(chosen) {
@@ -1472,6 +1528,47 @@
     });
   }
 
+  function startUpload(input, label, bar) {
+    var file = input.files[0];
+    if (input.upload) input.upload.cancelled = true;
+    input.upload = null;
+    bar.hidden = true;
+    if (!file || !FORM_ENDPOINT || file.size > MAX_UPLOAD_MB * 1024 * 1024) return;
+    var upload = { file: file, done: false, failed: false, cancelled: false };
+    var fill = bar.firstChild;
+    fill.style.width = "0%";
+    bar.hidden = false;
+    label.textContent = "Uploading " + file.name + "...";
+    upload.promise = uploadToDrive(file, function (sent, total) {
+      if (upload.cancelled) return;
+      var percent = Math.min(99, Math.floor(sent / total * 100));
+      fill.style.width = percent + "%";
+      label.textContent = "Uploading " + file.name + ", " + percent + "%";
+    }).then(function (driveId) {
+      upload.done = true;
+      if (!upload.cancelled) {
+        fill.style.width = "100%";
+        label.textContent = file.name + " uploaded. Click to change.";
+        var field = input.closest("[data-check]");
+        if (field && field.classList.contains("invalid")) {
+          var problem = fieldProblem(field);
+          field.classList.toggle("invalid", Boolean(problem));
+          field.querySelector(".error").textContent = problem;
+        }
+      }
+      return driveId;
+    }, function (error) {
+      upload.failed = true;
+      if (!upload.cancelled) {
+        bar.hidden = true;
+        label.textContent = "We could not upload " + file.name + ". Click to try again.";
+      }
+      throw error;
+    });
+    upload.promise.catch(function () { /* shown in the box; sending checks it again */ });
+    input.upload = upload;
+  }
+
   function setUpForm() {
     var form = document.querySelector("form[data-thanks]");
     if (!form) return;
@@ -1485,10 +1582,14 @@
       var remove = el("button", { type: "button", class: "link-btn upload-remove", text: "Remove file", hidden: "" });
       remove.addEventListener("click", function () { clearFile(input); input.focus(); });
       input.closest(".upload").parentNode.appendChild(remove);
+      // Slides or a video start uploading as soon as they are picked, with a bar showing how far it has got.
+      var bar = isPhotoBox ? null : el("span", { class: "upload-bar", hidden: "", "aria-hidden": "true" }, [el("span")]);
+      if (bar) input.closest(".upload").appendChild(bar);
       input.addEventListener("change", function () {
         var added = isPhotoBox ? plural(input.files.length, "photo", "photos") : input.files.length && input.files[0].name;
         label.textContent = input.files.length ? added + " added. Click to change." : empty;
         remove.hidden = !input.files.length;
+        if (bar) startUpload(input, label, bar);
       });
     });
 
@@ -1550,7 +1651,7 @@
   }
 
   // ---------------------------------------------------------------
-  // Pitch form in steps, with the explainer video first and drafts
+  // Pitch form in steps, with the explainer video first
   // ---------------------------------------------------------------
 
   /* Shows one step at a time. Next only checks the step you are on. */
@@ -1592,7 +1693,6 @@
         if (i === index) item.setAttribute("aria-current", "step");
         else item.removeAttribute("aria-current");
       });
-      form.querySelectorAll("[data-draft-status]").forEach(function (status) { status.textContent = ""; });
       window.scrollTo(0, 0);
       var heading = steps[index].querySelector("h2");
       if (heading) heading.focus({ preventScroll: true });
@@ -1610,7 +1710,7 @@
     };
   }
 
-  /* The video first, then the form. A saved draft can be picked up where it was left. */
+  /* The video first, then the form. */
   function setUpPitchIntro(form) {
     var intro = byId("pitch-intro");
     if (!intro || !form) return;
@@ -1631,110 +1731,6 @@
       window.scrollTo(0, 0);
       byId("write-pitch").focus({ preventScroll: true });
     });
-    form.querySelectorAll("[data-save-draft]").forEach(function (button) {
-      button.addEventListener("click", function () { saveDraft(form, button); });
-    });
-
-    var draft = readDraft(form);
-    if (!draft) return;
-    byId("draft-found-when").textContent = "from " + draftTime(draft.savedAt) + ".";
-    byId("draft-found").hidden = false;
-    byId("start-pitch").hidden = true;
-    byId("draft-continue").addEventListener("click", function () {
-      // Once it is back in the form, the offer goes: pressing it again would undo newer answers.
-      byId("draft-found").hidden = true;
-      byId("start-pitch").hidden = false;
-      applyDraft(form, draft).then(function () { start(draft.step || 0); });
-    });
-    byId("draft-discard").addEventListener("click", function () {
-      forgetDraft(form);
-      byId("draft-found").hidden = true;
-      byId("start-pitch").hidden = false;
-      byId("write-pitch").focus();
-    });
-  }
-
-  function draftTime(stamp) {
-    var when = new Date(stamp);
-    return when.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " +
-      when.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" });
-  }
-
-  function readDraft(form) {
-    try { return JSON.parse(localStorage.getItem(form.getAttribute("data-draft")) || "null"); } catch (error) { return null; }
-  }
-
-  function forgetDraft(form) {
-    var key = form.getAttribute("data-draft");
-    if (!key) return;
-    try { localStorage.removeItem(key); } catch (error) { /* nothing saved, nothing to forget */ }
-  }
-
-  /* Every answer except the photos, by field name. Ticked boxes are kept as a list. */
-  function draftValues(form) {
-    var values = {};
-    Array.prototype.forEach.call(form.elements, function (input) {
-      if (!input.name || input.type === "file" || input.name === SPAM_TRAP || input.tagName === "BUTTON") return;
-      if (input.type === "checkbox") {
-        values[input.name] = values[input.name] || [];
-        if (input.checked) values[input.name].push(input.value);
-      } else if (input.type === "radio") {
-        if (input.checked) values[input.name] = input.value;
-      } else {
-        values[input.name] = input.value;
-      }
-    });
-    return values;
-  }
-
-  /* Saves the answers in this browser. Photos are shrunk first; if they still do not fit, the words are saved without them. */
-  function saveDraft(form, button) {
-    var status = form.querySelector("[data-draft-status]");
-    status.textContent = "Saving...";
-    var input = form.querySelector("input[type=file][multiple]");
-    var files = input ? Array.prototype.slice.call(input.files) : [];
-    var deck = form.querySelector("input[type=file]:not([multiple])");
-    var deckNote = deck && deck.files.length ? " Your slides or video are too big to keep, so add them again when you come back." : "";
-    Promise.all(files.map(shrinkPhoto)).catch(function () { return []; }).then(function (photos) {
-      var draft = { savedAt: Date.now(), step: form.currentStep || 0, values: draftValues(form), photos: photos };
-      var key = form.getAttribute("data-draft");
-      try {
-        localStorage.setItem(key, JSON.stringify(draft));
-        status.textContent = "Draft saved on this device at " + draftTime(draft.savedAt).split(", ")[1] + ". Come back to this page to carry on." +
-          (files.length && !photos.length ? " The photos could not be kept." : "") + deckNote;
-      } catch (error) {
-        try {
-          draft.photos = [];
-          localStorage.setItem(key, JSON.stringify(draft));
-          status.textContent = "Draft saved, but without the photos. They are too big to keep here, so add them again when you come back.";
-        } catch (again) {
-          status.textContent = "We could not save a draft in this browser. It may be in private mode.";
-        }
-      }
-    });
-  }
-
-  /* Puts a saved draft back into the form, photos included. */
-  function applyDraft(form, draft) {
-    var values = draft.values || {};
-    Array.prototype.forEach.call(form.elements, function (input) {
-      if (!input.name || !(input.name in values) || input.type === "file") return;
-      var saved = values[input.name];
-      if (input.type === "checkbox") input.checked = saved.indexOf(input.value) !== -1;
-      else if (input.type === "radio") input.checked = input.value === saved;
-      else input.value = saved;
-      if (input.type !== "radio" || input.checked) input.dispatchEvent(new Event(input.type === "radio" || input.type === "checkbox" ? "change" : "input"));
-    });
-    var input = form.querySelector("input[type=file][multiple]");
-    if (!input || !draft.photos || !draft.photos.length) return Promise.resolve();
-    var transfer = new DataTransfer();
-    draft.photos.forEach(function (photo) {
-      var bytes = Uint8Array.from(atob(photo.data), function (c) { return c.charCodeAt(0); });
-      transfer.items.add(new File([bytes], photo.name, { type: photo.mimeType }));
-    });
-    input.files = transfer.files;
-    input.dispatchEvent(new Event("change"));
-    return Promise.resolve();
   }
 
   // ---------------------------------------------------------------
@@ -1941,6 +1937,7 @@
   }
 
   function fileUrl(file) {
+    if (file.url) return file.url;
     var bytes = atob(file.data);
     var array = new Uint8Array(bytes.length);
     for (var i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
@@ -1949,6 +1946,25 @@
 
   function viewerMessage(text, children) {
     return el("div", { class: "viewer-stage viewer-empty" }, [el("p", { text: text })].concat(children || []));
+  }
+
+  /* Fetches the slides or video part by part and joins them into one file. */
+  function fetchDeck(request, onPart) {
+    var chunks = [];
+    function next(part) {
+      return postToForms(Object.assign({}, request, { part: part })).then(function (result) {
+        if (!result.ok) throw new Error(result.error);
+        var bytes = atob(result.data);
+        var array = new Uint8Array(bytes.length);
+        for (var i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
+        chunks.push(array);
+        var parts = result.parts || 1;
+        onPart(part + 1, parts);
+        if (part + 1 < parts) return next(part + 1);
+        return { name: result.name, mimeType: result.mimeType, url: URL.createObjectURL(new Blob(chunks, { type: result.mimeType })) };
+      });
+    }
+    return next(0);
   }
 
   function deckMedia(pitch, deck) {
@@ -1975,8 +1991,9 @@
     var slow = window.setTimeout(function () {
       loading.querySelector("p").textContent = "Still loading. Big videos can take a minute. You don't need to refresh.";
     }, 15000);
-    postToForms(request).then(function (result) {
-      if (!result.ok) throw new Error(result.error);
+    fetchDeck(request, function (done, parts) {
+      if (parts > 1) loading.querySelector("p").textContent = "Loading the pitch video or slides, " + Math.round(done / parts * 100) + "%";
+    }).then(function (result) {
       host.replaceChild(deckMedia(pitch, result), loading);
       addIcons(host);
     }).catch(function () {
@@ -2096,5 +2113,5 @@
   addIcons();
   setUpForm();
   setUpPreview();
-  setUpPitchIntro(document.querySelector("form[data-draft]"));
+  setUpPitchIntro(document.querySelector("form.pitch-form"));
 })();

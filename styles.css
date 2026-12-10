@@ -869,8 +869,6 @@ body > header, body > footer { flex-shrink: 0; }
 .intro-actions #write-pitch { margin-left: auto; }
 .intro-actions #write-pitch .icon { margin: 0 0 0 0.375rem; }
 @media (max-width: 560px) { .intro-actions .btn { flex: 1 1 100%; justify-content: center; } .intro-actions .btn:last-child { order: -1; margin-left: 0; } }
-.draft-found { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-m); border-radius: var(--radius-card); background: var(--g-butter-soft); }
-.draft-found-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
 
 .step-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; margin: 0 0 var(--space-m); padding: 0; list-style: none; counter-reset: step; }
 .step-progress li { counter-increment: step; padding-top: 0.625rem; border-top: 4px solid var(--g-line); font-size: 0.8125rem; font-weight: 500; color: var(--g-text-3); }
@@ -881,8 +879,6 @@ body > header, body > footer { flex-shrink: 0; }
 .form-step h2:focus { outline: none; }
 .step-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); margin-top: var(--space-xs); padding-top: var(--space-m); border-top: 1px solid var(--g-line); }
 .step-nav .btn:last-child { margin-left: auto; }
-.draft-status:empty { display: none; }
-.draft-status { font-size: 0.875rem; color: var(--g-teal); }
 
 @media (max-width: 560px) {
   .step-progress li { font-size: 0; }
@@ -893,7 +889,7 @@ body > header, body > footer { flex-shrink: 0; }
   .step-nav .link-btn { margin: 0 auto; }
 }
 /* Editing after the preview: one long form, with only the last step's buttons. */
-.all-steps .step-progress, .all-steps .step-nav, .all-steps .form-step:not(:last-of-type) .draft-status { display: none; }
+.all-steps .step-progress, .all-steps .step-nav { display: none; }
 .all-steps .form-step:last-of-type .step-nav { display: flex; }
 .all-steps [data-step-back] { display: none; }
 
@@ -1048,7 +1044,6 @@ body > .browse { width: 100%; flex: 1 0 auto; }
 .side-help { margin: var(--space-xs) 0 0; padding: 0.875rem 1rem; border-radius: var(--g-r-md); background: var(--g-coral-soft); font-size: 0.8125rem; line-height: 1.5; color: var(--g-ink); }
 .side-help a { color: var(--g-ink); }
 .pitch-form:not([data-step="0"]) .side-help { display: none; }
-.form-side .draft-status { margin: 0; font-size: 0.8125rem; color: var(--g-text-2); }
 .form-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
 .form-main .form-step { gap: 1.25rem; }
 .step-lead { margin: 0; color: var(--g-text-2); }
@@ -1266,9 +1261,9 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 @media (max-width: 22.5rem) { .topbar .nav-cta .icon { display: none; } }
 
 /* Sending progress: appears when a send takes more than 4 seconds (app.js sendTracker). */
-.send-progress { position: fixed; z-index: 50; right: 1.5rem; bottom: 1.5rem; width: min(22rem, calc(100% - 2rem)); box-sizing: border-box; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1.5rem; border: 1px solid var(--g-border); border-radius: 12px; background: var(--g-white); box-shadow: 0 8px 24px rgba(31, 31, 31, 0.12); }
+/* In the middle of the screen, with the page dimmed behind, so it is clear the page is busy. */
+.send-progress { position: fixed; z-index: 50; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(22rem, calc(100% - 2rem)); box-shadow: 0 0 0 100vmax rgba(31, 31, 31, 0.4), 0 8px 24px rgba(31, 31, 31, 0.12); box-sizing: border-box; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1.5rem; border: 1px solid var(--g-border); border-radius: 12px; background: var(--g-white); }
 .send-progress[hidden] { display: none; }
-@media (max-width: 40rem) { .send-progress { right: 1rem; bottom: 1rem; } }
 .send-title { margin: 0; font-weight: 600; color: var(--g-ink); }
 .send-steps { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
 .send-steps li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); align-items: center; column-gap: 0.625rem; row-gap: 0.5rem; font-size: 0.9375rem; }
@@ -1304,3 +1299,9 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 @media (prefers-reduced-motion: reduce) { .skeleton .bone::after { animation: none; display: none; } }
 .upload-remove { align-self: flex-start; margin-top: 0.5rem; font-size: 0.875rem; }
 .upload-remove[hidden] { display: none; }
+
+/* How far a slide or video upload has got, inside the drop box. */
+.upload-bar { display: block; width: min(16rem, 100%); height: 0.375rem; border-radius: 999px; background: var(--g-teal-tint, #e9f1f0); overflow: hidden; }
+.upload-bar[hidden] { display: none; }
+.upload-bar > span { display: block; height: 100%; width: 0; background: var(--g-teal); transition: width 0.3s ease; }
+@media (prefers-reduced-motion: reduce) { .upload-bar > span { transition: none; } }

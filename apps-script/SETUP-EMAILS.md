@@ -32,3 +32,10 @@ Go to **Deploy** > **Manage deployments** > the pencil icon > Version: **New ver
 
 - A free Gmail account can send about 100 emails a day from a script. Each form uses up to two: one to you and one receipt. That's around 50 forms a day.
 - Photos are shrunk to 1,600 pixels on the person's device before sending. This keeps them small and strips hidden details such as where the photo was taken.
+
+
+## Big videos and slides
+
+Pitch videos and slides up to 500 MB go straight from the browser to Drive, into a folder called "Have you met Gannon? uploads in progress". When the pitch is sent, the file moves into that pitch's folder. Anything left in the uploads-in-progress folder is from someone who gave up, so clear it out now and then.
+
+After updating Code.gs, run `testSetup` once from the editor so Google asks for the new permission (connecting to external services), then deploy a new version as above.
