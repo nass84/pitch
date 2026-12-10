@@ -1729,7 +1729,7 @@
   }
 
   /* Slides or a video start uploading to Drive as soon as they are picked. The drop box
-     turns into the UPLOADING tiles with the real MB and per cent, and stays as a
+     turns into the LOADING tiles with the real MB and per cent, and stays as a
      finished card until the file is removed or changed. */
   function startUpload(input, label, remove) {
     var file = input.files[0];
@@ -1742,7 +1742,7 @@
     remove.textContent = "Remove file";
     if (!file || !FORM_ENDPOINT || file.size > MAX_UPLOAD_MB * 1024 * 1024) return;
     var upload = { file: file, done: false, failed: false, cancelled: false };
-    var loader = tileLoader({ word: "UPLOADING", lines: LOADER_LINES.pitch, measured: true, label: "Uploading " + file.name });
+    var loader = tileLoader({ word: "LOADING", lines: LOADER_LINES.pitch, measured: true, label: "Uploading " + file.name });
     zone.parentNode.insertBefore(loader.el, zone);
     zone.classList.add("is-loading");
     remove.textContent = "Cancel";
