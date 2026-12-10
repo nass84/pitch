@@ -1241,7 +1241,6 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 /* Private pitch page (private.html): not linked from the site. */
 .private-gate { padding-block: 3rem 4rem; }
 .private-gate .form-card { margin-top: var(--space-m); }
-.private-loading { padding-block: 3rem; }
 .private-note { display: inline-block; align-self: flex-start; width: fit-content; margin: 0 0 var(--space-s); padding: 0.25rem 0.75rem; border-radius: 100px; background: var(--g-orange-tint); color: var(--g-ink); font-size: 0.8125rem; font-weight: 600; }
 .private-quote { margin: 0 0 var(--space-m); font-family: "Instrument Serif", serif; font-style: italic; font-size: 1.625rem; line-height: 1.2; color: var(--g-ink); }
 
@@ -1287,3 +1286,21 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 .viewer-loading { flex-direction: column; gap: 0.75rem; }
 .viewer-loading .send-mark { width: 1.5rem; height: 1.5rem; border: 2px solid var(--g-teal-tint); border-top-color: var(--g-teal); animation: send-spin 0.9s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .viewer-loading .send-mark { animation: none; } }
+
+/* Skeleton while a private pitch opens: the page's own shapes with a soft
+   shimmer (loader research: skeletons suit short waits with a known layout).
+   Still shapes for anyone who turns motion off. */
+.skeleton .bone { display: block; height: 0.875rem; border-radius: 6px; background: var(--g-border); position: relative; overflow: hidden; }
+.skeleton .profile-hero .bone { background: rgba(255, 255, 255, 0.08); }
+.skeleton .bone::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent); animation: bone-shimmer 1.6s ease-in-out infinite; }
+.skeleton .profile-hero .bone::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent); }
+.skeleton .bone-pill { width: 15rem; height: 1.75rem; border-radius: 100px; }
+.skeleton .bone-title { width: min(22rem, 80%); height: 3.25rem; border-radius: 10px; }
+.skeleton .bone-stage { flex: none; height: max(12rem, var(--stage-h)); aspect-ratio: 16 / 9; max-width: 100%; border-radius: var(--radius-card); }
+.skeleton .skeleton-lines { display: flex; flex-direction: column; gap: 0.75rem; max-width: 40rem; }
+.skeleton .bone-heading { width: 60%; height: 1.75rem; margin-bottom: 0.5rem; }
+.skeleton .bone-short { width: 45%; }
+.skeleton .bone-photo { height: auto; aspect-ratio: 4 / 5; border-radius: var(--radius-card); }
+.skeleton-status { margin: 0; font-size: 0.875rem; color: var(--g-ink-3); }
+@keyframes bone-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .skeleton .bone::after { animation: none; display: none; } }

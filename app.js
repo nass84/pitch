@@ -1981,7 +1981,7 @@
     if (!key) { showGate(id); return; }
     var loading = byId("loading");
     loading.hidden = false;
-    var slow = window.setTimeout(function () { loading.textContent = "Still opening the pitch. You don't need to refresh."; }, 15000);
+    var slow = window.setTimeout(function () { byId("loading-text").textContent = "Still opening the pitch. You don't need to refresh."; }, 15000);
     postToForms({ action: "view", id: id, key: key }).then(function (result) {
       window.clearTimeout(slow);
       loading.hidden = true;

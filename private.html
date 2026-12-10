@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Instrument+Serif:ital@0;1&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&amp;family=Space+Mono&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261211e">
+  <link rel="stylesheet" href="styles.css?v=20261211f">
 </head>
 <body data-page="private" data-nav="">
 <header id="site-header"></header>
@@ -27,7 +27,27 @@
     </form>
     <p class="lead" id="gate-sent" role="status" hidden>If that email can open this pitch, a link is on its way. Check your inbox and spam folder. The link works for 7 days.</p>
   </div>
-  <p class="wrap meta private-loading" id="loading" role="status" hidden>Opening the pitch...</p>
+  <div class="skeleton" id="loading" aria-busy="true" hidden>
+    <section class="profile-hero">
+      <div class="wrap profile-top" aria-hidden="true">
+        <span class="bone bone-pill"></span>
+        <span class="bone bone-title"></span>
+        <div class="viewer"><span class="bone bone-stage"></span></div>
+      </div>
+    </section>
+    <section class="profile-bar">
+      <div class="wrap profile-bar-inner">
+        <p class="skeleton-status" id="loading-text" role="status">Opening the pitch</p>
+      </div>
+    </section>
+    <section class="wrap profile-body" aria-hidden="true">
+      <div class="skeleton-lines">
+        <span class="bone bone-heading"></span>
+        <span class="bone"></span><span class="bone"></span><span class="bone bone-short"></span>
+      </div>
+      <div class="profile-photos"><span class="bone bone-photo"></span><span class="bone bone-photo"></span><span class="bone bone-photo"></span></div>
+    </section>
+  </div>
   <div id="pitch" hidden>
     <section class="profile-hero">
       <div class="wrap profile-top">
@@ -50,7 +70,7 @@
   </div>
 </main>
 <footer id="site-footer"></footer>
-<script src="pitches.js?v=20261211e"></script>
-<script src="app.js?v=20261211e"></script>
+<script src="pitches.js?v=20261211f"></script>
+<script src="app.js?v=20261211f"></script>
 </body>
 </html>
