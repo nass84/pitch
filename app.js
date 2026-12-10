@@ -1663,7 +1663,7 @@
      Links that can't be previewed (Drive, Canva) just get the finished tiles. */
   function setUpLinkPreview(input) {
     var area = el("div", { class: "link-preview" });
-    input.parentNode.appendChild(area);
+    input.parentNode.insertBefore(area, input.nextSibling); // straight under the box, above the tip
     var timer = null;
     var shown = "";
     function clear() { area.textContent = ""; shown = ""; }
