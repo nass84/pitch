@@ -176,6 +176,18 @@ window.PITCHES = [
     reviews: []
   },
   {
+    id: "kaz", quote: "Just bloody lovely", quoteBy: "Becki", name: "Kaz", born: 1972, town: "Willenhall", gender: "woman", lookingFor: ["men"],
+    pitcher: "Becki", mediaType: "slides", slides: 8,
+    facts: ["Proper metalhead", "Never misses Download or Bloodstock", "Been on stage with Volbeat", "Door supervisor", "Wolves regular"],
+    why: [
+      "Kaz is a proper metalhead and just bloody lovely. She never misses Download or Bloodstock, she’s always down the front, and she once ended up on stage with Volbeat, as you do.",
+      "When she’s not at a gig she’s at Friday Rock Night, the wrestling or the Wolves, usually surrounded by a crowd of people who adore her. She works as a door supervisor, so she’s tough on the outside, but underneath she’s one of the kindest, most caring people you’ll meet.",
+      "If you want someone fun and loyal who’ll look after you and has great taste in music, throw Kaz the horns."
+    ],
+    photos: ["pitches/kaz/photo-1.jpg", "pitches/kaz/photo-2.jpg", "pitches/kaz/photo-3.jpg"],
+    reviews: []
+  },
+  {
     id: "jon", quote: "Built a pub in his garden", quoteBy: "Becki", name: "Jon", born: 1982, town: "Birmingham", gender: "man", lookingFor: ["women"],
     pitcher: "Becki", mediaType: "slides", slides: 10, taken: true,
     facts: ["Built a pub in his garden", "Landscape gardener", "Cooks and washes up", "Stuck in the 80s", "Comes with Kili the dog"],
@@ -284,5 +296,5 @@ window.PLACES = {
   "London": [51.5072, -0.1276], "Ludlow": [52.3676, -2.7180], "Manchester": [53.4808, -2.2426], "Newcastle": [54.9783, -1.6178],
   "Norwich": [52.6309, 1.2974], "Nottingham": [52.9548, -1.1581], "Oxford": [51.7520, -1.2577], "Plymouth": [50.3755, -4.1427],
   "Sheffield": [53.3811, -1.4701], "Shrewsbury": [52.7073, -2.7553], "Southampton": [50.9097, -1.4044], "Stoke-on-Trent": [53.0027, -2.1794],
-  "Telford": [52.6784, -2.4453], "Walsall": [52.5862, -1.9829], "Wokingham": [51.4112, -0.8339], "Wolverhampton": [52.5870, -2.1288], "Worcester": [52.1920, -2.2200], "York": [53.9600, -1.0873]
+  "Telford": [52.6784, -2.4453], "Walsall": [52.5862, -1.9829], "Willenhall": [52.5847, -2.0590], "Wokingham": [51.4112, -0.8339], "Wolverhampton": [52.5870, -2.1288], "Worcester": [52.1920, -2.2200], "York": [53.9600, -1.0873]
 };
