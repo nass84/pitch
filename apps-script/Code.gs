@@ -69,6 +69,7 @@ function doPost(e) {
     var data = JSON.parse(e.postData.contents);
     if (data.action === "link") return respond(sendMagicLink(data.id, data.email));
     if (data.action === "view") return respond(openPrivatePitch(data.id, data.key));
+    if (data.action === "file") return respond(openPrivateFile(data.id, data.key, data.index));
     var form = FORMS[data.type];
     if (!form) return respond({ ok: false, error: "unknown-form" });
     if (data.website) return respond({ ok: true }); // the hidden box only bots fill in
@@ -230,20 +231,46 @@ function forgetOldKeys(store) {
   });
 }
 
-function openPrivatePitch(id, key) {
+function canOpen(id, key) {
   var saved = /^[0-9a-f]{64}$/.test(String(key || "")) && PropertiesService.getScriptProperties().getProperty("key:" + key);
   var access = saved && JSON.parse(saved);
-  if (!access || access.id !== id || access.expires < Date.now()) return { ok: false, error: "expired" };
+  return Boolean(access && access.id === id && access.expires >= Date.now());
+}
+
+function fileData(file) {
+  try {
+    return Utilities.base64Encode(DriveApp.getFileById(file.id).getBlob().getBytes());
+  } catch (error) {
+    return ""; // deleted from Drive since
+  }
+}
+
+/* The words and photos come back at once. The slides or video are big, so the
+   page asks for them separately (openPrivateFile) and shows the rest meanwhile. */
+function openPrivatePitch(id, key) {
+  if (!canOpen(id, key)) return { ok: false, error: "expired" };
   var record = readPrivatePitch(id);
   if (!record) return { ok: false, error: "missing" };
-  var files = record.files.map(function (file) {
-    try {
-      return { field: file.field, mimeType: file.mimeType, name: file.name, data: Utilities.base64Encode(DriveApp.getFileById(file.id).getBlob().getBytes()) };
-    } catch (error) {
-      return null; // deleted from Drive since
+  var photos = [];
+  var deck = null;
+  record.files.forEach(function (file, index) {
+    if (/^image\//.test(file.mimeType)) {
+      var data = fileData(file);
+      if (data) photos.push({ mimeType: file.mimeType, data: data });
+    } else if (file.field === "pitch-file" && !deck) {
+      deck = { index: index, name: file.name, mimeType: file.mimeType };
     }
-  }).filter(Boolean);
-  return { ok: true, values: record.values, files: files };
+  });
+  return { ok: true, values: record.values, photos: photos, deck: deck };
+}
+
+function openPrivateFile(id, key, index) {
+  if (!canOpen(id, key)) return { ok: false, error: "expired" };
+  var record = readPrivatePitch(id);
+  var file = record && record.files[Number(index)];
+  var data = file && file.field === "pitch-file" ? fileData(file) : "";
+  if (!data) return { ok: false, error: "missing" };
+  return { ok: true, name: file.name, mimeType: file.mimeType, data: data };
 }
 
 // ---------------------------------------------------------------

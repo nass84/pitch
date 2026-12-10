@@ -950,25 +950,25 @@
   function renderSent(type) {
     var name = (params.get("name") || "").trim();
     var id = params.get("id");
-    var him = { man: "him", woman: "her" }[params.get("gender")] || "them";
-    var his = { man: "his", woman: "her" }[params.get("gender")] || "their";
-    var he = { man: "he", woman: "she" }[params.get("gender")] || "they";
+    // No pronouns: the name, or a plain description when there is no name.
     var who = name || (type === "apply" ? "They" : "Your friend");
+    var friend = name || "your friend";
+    var person = name || "the person you applied to";
     var copy = {
       pitch: {
         title: (name ? name + "\u2019s" : "Your friend\u2019s") + " pitch is in.",
         lead: "You\u2019ve done the hard bit. Real people check every pitch, so it can take a little while. We\u2019ll email you when it\u2019s live.",
         steps: [["Pitch sent", "Just now"], ["A real person reads it", "Not a robot. Someone with a cup of tea."],
-          [who + " says yes", "We email " + him + " your pitch to approve, and ask for a quick selfie so we know the photos are really " + him + "."],
-          ["It goes live", "You get the link. Share it with " + his + " friends so they can add their own reviews and photos."]],
+          [who + " says yes", "We email " + friend + " your pitch to approve, and ask for a quick selfie to check the photos match."],
+          ["It goes live", "You get the link. Share it with " + (name ? name + "\u2019s" : "your friend\u2019s") + " other friends to collect reviews and photos."]],
         actions: [["Watch more pitches", "pitches.html", "eye"], ["Pitch someone else", "pitch-your-friend.html", "megaphone"]]
       },
       apply: {
         title: "Your application is in.",
         lead: "Fingers crossed. Real people read every application first, so it can take a little while.",
         steps: [["Application sent", "Just now"], ["A real person reads it", "Not a robot. Someone with a cup of tea."],
-          ["We pass it to " + (name || "them"), "If it checks out, we send it straight on. Your email stays private until " + he + " replies."],
-          [who + " gets in touch", "If " + he + " like" + (he === "they" ? "" : "s") + " your date idea, " + he + "\u2019ll email you. If not, no news is the polite kind."]],
+          ["We pass it to " + person, "If it checks out, we send it straight on. Your email stays private until " + person + " replies."],
+          [who + " gets in touch", "If " + person + " likes your date idea, you get an email. If not, no news is the polite kind."]],
         actions: [["Watch more pitches", "pitches.html", "eye"], id ? ["Back to " + (name ? name + "\u2019s" : "their") + " pitch", withId("profile.html", id), "prev"] : null]
       }
     }[type];
@@ -1129,6 +1129,89 @@
     window.location.href = next;
   }
 
+  // Progress while a form sends. Following the loader research (agent repo,
+  // docs/loader-system/research): nothing extra for quick sends, then after
+  // SLOW_SEND_MS a card of real steps only, a real upload bar, and honest
+  // notes for long waits. Every line matches something that has happened.
+  var SLOW_SEND_MS = 4000;
+  var KEEP_OPEN_MS = 15000;
+  var LONG_WAIT_MS = 90000;
+  var SENDING_WHAT = { pitch: "your pitch", apply: "your application", review: "your review", event: "your event",
+    contact: "your message", change: "your request", selfie: "your selfie" };
+
+  function megabytes(bytes) { return (bytes / 1048576).toFixed(1); }
+
+  function sendTracker(button, what) {
+    var card = el("div", { class: "send-progress", hidden: "" });
+    var list = el("ol", { class: "send-steps" });
+    var status = el("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
+    var note = el("p", { class: "send-note", hidden: "" });
+    card.appendChild(el("p", { class: "send-title", text: "Sending " + what }));
+    card.appendChild(list);
+    card.appendChild(note);
+    card.appendChild(status);
+    // Pinned to the corner of the screen, so it shows whichever Send button was pressed.
+    document.body.appendChild(card);
+    var steps = {};
+    var timers = [
+      window.setTimeout(function () { card.hidden = false; }, SLOW_SEND_MS),
+      window.setTimeout(function () { say("Keep this page open until it finishes. Closing it stops the upload."); }, KEEP_OPEN_MS),
+      window.setTimeout(function () { say("This is taking longer than usual. You don't need to refresh. Big videos can take a few minutes."); }, LONG_WAIT_MS)
+    ];
+    var warnOnLeave = function (event) { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warnOnLeave);
+
+    function say(text) { note.hidden = false; note.textContent = text; }
+
+    return {
+      start: function (id, text) {
+        var bar = id === "upload" ? el("span", { class: "send-bar", role: "progressbar", "aria-label": "Upload", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" }, [el("span")]) : null;
+        var row = el("li", { class: "is-active" }, [el("span", { class: "send-mark", "aria-hidden": "true" }), el("span", { class: "send-text", text: text }), bar]);
+        steps[id] = row;
+        list.appendChild(row);
+        status.textContent = text;
+      },
+      progress: function (id, loaded, total) {
+        var row = steps[id];
+        if (!row || !total) return;
+        var percent = Math.round(loaded / total * 100);
+        var bar = row.querySelector(".send-bar");
+        bar.firstChild.style.width = percent + "%";
+        bar.setAttribute("aria-valuenow", String(percent));
+        row.querySelector(".send-text").textContent = "Uploading " + megabytes(loaded) + " of " + megabytes(total) + " MB";
+      },
+      finish: function (id, text) {
+        var row = steps[id];
+        if (!row) return;
+        row.className = "is-done";
+        row.querySelector(".send-text").textContent = text;
+        var bar = row.querySelector(".send-bar");
+        if (bar) bar.remove();
+      },
+      stop: function () {
+        timers.forEach(window.clearTimeout);
+        window.removeEventListener("beforeunload", warnOnLeave);
+      },
+      remove: function () { this.stop(); card.remove(); }
+    };
+  }
+
+  /* XMLHttpRequest rather than fetch, because only it reports upload progress. */
+  function postWithProgress(body, onProgress, onUploaded) {
+    return new Promise(function (resolve, reject) {
+      var request = new XMLHttpRequest();
+      request.open("POST", FORM_ENDPOINT);
+      request.upload.onprogress = function (event) { if (event.lengthComputable) onProgress(event.loaded, event.total); };
+      request.upload.onload = onUploaded;
+      request.onload = function () {
+        try { resolve(JSON.parse(request.responseText)); } catch (error) { reject(error); }
+      };
+      request.onerror = reject;
+      request.ontimeout = reject;
+      request.send(body);
+    });
+  }
+
   function sendForm(form, sendButton) {
     if (!FORM_ENDPOINT) { forgetDraft(form); goToThanks(form); return; }
     var button = sendButton || form.querySelector("button[type=submit]");
@@ -1136,28 +1219,39 @@
     var problem = form.querySelector(".form-error") || el("p", { class: "form-error", role: "alert" });
     problem.textContent = "";
     button.parentNode.insertBefore(problem, button);
-    button.disabled = true;
+    // The preview has a Send button at the top and the bottom; both stop while one is sending.
+    var sendButtons = Array.prototype.slice.call(document.querySelectorAll("[data-preview-send]")).concat([button]);
+    sendButtons.forEach(function (each) { each.disabled = true; });
     button.textContent = "Sending...";
+    var tracker = sendTracker(button, SENDING_WHAT[form.getAttribute("data-thanks")] || "your answers");
+    var fileCount = form.querySelectorAll("input[type=file]").length &&
+      Array.prototype.reduce.call(form.querySelectorAll("input[type=file]"), function (sum, input) { return sum + input.files.length; }, 0);
+    if (fileCount) tracker.start("prepare", "Getting " + plural(fileCount, "file", "files") + " ready");
 
     collectFiles(form).then(function (files) {
-      return fetch(FORM_ENDPOINT, {
-        method: "POST",
-        body: JSON.stringify({
-          type: form.getAttribute("data-thanks"),
-          fields: collectFields(form),
-          files: files,
-          replyTo: replyAddress(form),
-          values: formValues(form),
-          drive: driveNames(form),
-          website: form.elements.website ? form.elements.website.value : ""
-        })
+      if (fileCount) tracker.finish("prepare", plural(files.length, "file", "files") + " ready");
+      var body = JSON.stringify({
+        type: form.getAttribute("data-thanks"),
+        fields: collectFields(form),
+        files: files,
+        replyTo: replyAddress(form),
+        values: formValues(form),
+        drive: driveNames(form),
+        website: form.elements.website ? form.elements.website.value : ""
       });
-    }).then(function (response) { return response.json(); }).then(function (result) {
+      tracker.start("upload", "Uploading " + megabytes(body.length) + " MB");
+      return postWithProgress(body, function (loaded, total) { tracker.progress("upload", loaded, total); }, function () {
+        tracker.finish("upload", "Uploaded " + megabytes(body.length) + " MB");
+        tracker.start("save", "Saving it and letting us know");
+      });
+    }).then(function (result) {
       if (!result.ok) throw new Error(result.error || "not-sent");
+      tracker.stop();
       forgetDraft(form);
       goToThanks(form);
     }).catch(function () {
-      button.disabled = false;
+      tracker.remove();
+      sendButtons.forEach(function (each) { each.disabled = false; });
       button.textContent = buttonText;
       problem.textContent = "We could not send that. Your answers are still here, so check your connection and try again. If it keeps happening, email us instead. The address is on the Contact us page.";
     });
@@ -1663,7 +1757,6 @@
 
   function showPreview(form) {
     var pitch = pitchFromForm(form);
-    var words = PRONOUNS[pitch.gender];
     profileTitle(pitch, byId("pv-title"));
 
     var media = byId("pv-media");
@@ -1671,8 +1764,8 @@
     media.appendChild(previewMedia(form, pitch));
 
     byId("pv-meta").textContent = [ageOf(pitch), GENDER[pitch.gender], pitch.town, lookingForText(pitch)].join(" \u00B7 ");
-    byId("pv-why-title").textContent = "Why " + pitch.pitcher + " thinks " + words.hes + " a catch";
-    byId("pv-reviews-title").textContent = "What " + words.his + " friends say";
+    byId("pv-why-title").textContent = "Why " + pitch.pitcher + " thinks " + pitch.name + " is a catch";
+    byId("pv-reviews-title").textContent = "What " + pitch.name + "\u2019s friends say";
 
     byId("pv-why").textContent = "";
     writeUp(byId("pv-why"), pitch.why);
@@ -1803,35 +1896,57 @@
     return URL.createObjectURL(new Blob([array], { type: file.mimeType }));
   }
 
-  function privateMedia(pitch, deck, link) {
-    if (deck && /^video\//.test(deck.mimeType)) return el("video", { class: "viewer-stage", src: fileUrl(deck), controls: "", playsinline: "" });
-    if (deck && deck.mimeType === "application/pdf") return el("iframe", { class: "viewer-stage", src: fileUrl(deck), title: "The pitch for " + pitch.name });
-    if (deck) {
-      return el("div", { class: "viewer-stage viewer-empty" }, [
-        el("a", { class: "btn", href: fileUrl(deck), download: deck.name, "data-icon": "arrow", text: "Download the slides" })
-      ]);
-    }
-    var embed = embedFor(link);
-    if (embed) return el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" });
-    if (/^https:\/\//.test(link)) {
-      return el("div", { class: "viewer-stage viewer-empty" }, [el("a", { class: "btn", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open the pitch" })]);
-    }
-    return el("div", { class: "viewer-stage viewer-empty", text: "No slides or video" });
+  function viewerMessage(text, children) {
+    return el("div", { class: "viewer-stage viewer-empty" }, [el("p", { text: text })].concat(children || []));
   }
 
-  function showPrivatePitch(result) {
-    var photos = result.files.filter(function (file) { return /^image\//.test(file.mimeType); }).map(fileUrl);
-    var deck = result.files.find(function (file) { return file.field === "pitch-file"; });
+  function deckMedia(pitch, deck) {
+    if (/^video\//.test(deck.mimeType)) return el("video", { class: "viewer-stage", src: fileUrl(deck), controls: "", playsinline: "" });
+    if (deck.mimeType === "application/pdf") return el("iframe", { class: "viewer-stage", src: fileUrl(deck), title: "The pitch for " + pitch.name });
+    return viewerMessage("Browsers cannot show PowerPoint, so download the slides to watch them.", [
+      el("a", { class: "btn", href: fileUrl(deck), download: deck.name, "data-icon": "arrow", text: "Download the slides" })
+    ]);
+  }
+
+  /* The slides or video come in their own request, so the words and photos show first. */
+  function loadDeck(host, pitch, request) {
+    var loading = el("div", { class: "viewer-stage viewer-empty viewer-loading", role: "status" }, [
+      el("span", { class: "send-mark", "aria-hidden": "true" }),
+      el("p", { text: "Loading the pitch video or slides" })
+    ]);
+    host.appendChild(loading);
+    var slow = window.setTimeout(function () {
+      loading.querySelector("p").textContent = "Still loading. Big videos can take a minute. You don't need to refresh.";
+    }, 15000);
+    postToForms(request).then(function (result) {
+      if (!result.ok) throw new Error(result.error);
+      host.replaceChild(deckMedia(pitch, result), loading);
+      addIcons(host);
+    }).catch(function () {
+      host.replaceChild(viewerMessage("We could not load the video or slides here. Refresh the page to try again."), loading);
+    }).then(function () { window.clearTimeout(slow); });
+  }
+
+  function linkMedia(pitch, link) {
+    var embed = embedFor(link);
+    if (embed) return el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" });
+    if (/^https:\/\//.test(link)) return viewerMessage("", [el("a", { class: "btn", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open the pitch" })]);
+    return viewerMessage("No slides or video");
+  }
+
+  function showPrivatePitch(result, id, key) {
+    var photos = (result.photos || []).map(fileUrl);
     var pitch = pitchFromValues(result.values, photos);
-    var words = PRONOUNS[pitch.gender] || PRONOUNS["non-binary"];
-    document.title = "Have you met " + pitch.name + "?";
+    var name = pitch.name || "your friend";
+    document.title = "Have you met " + name + "?";
     profileTitle(pitch);
-    byId("media").appendChild(privateMedia(pitch, deck, String(result.values["pitch-link"] || "")));
+    if (result.deck) loadDeck(byId("media"), pitch, { action: "file", id: id, key: key, index: result.deck.index });
+    else byId("media").appendChild(linkMedia(pitch, String(result.values["pitch-link"] || "")));
     byId("meta").textContent = [pitch.born ? ageOf(pitch) : "", GENDER[pitch.gender], pitch.town, pitch.lookingFor.length ? lookingForText(pitch) : ""].filter(Boolean).join(" \u00B7 ");
-    byId("why-title").textContent = "Why " + (pitch.pitcher || "their friend") + " thinks " + words.hes + " a catch";
+    byId("why-title").textContent = "Why " + (pitch.pitcher || "their friend") + " thinks " + name + " is a catch";
     if (pitch.quote) { byId("quote").hidden = false; byId("quote").textContent = "\u201C" + pitch.quote + "\u201D"; }
     writeUp(byId("why"), pitch.why);
-    photos.forEach(function (src) { byId("photos").appendChild(el("img", { src: src, alt: "Photo of " + pitch.name })); });
+    photos.forEach(function (src) { byId("photos").appendChild(el("img", { src: src, alt: "Photo of " + name })); });
     byId("pitch").hidden = false;
     addIcons(byId("pitch"));
   }
@@ -1864,13 +1979,17 @@
     var id = /^[0-9a-f]{32}$/.test(params.get("id") || "") ? params.get("id") : "";
     var key = id && privateKey(id);
     if (!key) { showGate(id); return; }
-    byId("loading").hidden = false;
+    var loading = byId("loading");
+    loading.hidden = false;
+    var slow = window.setTimeout(function () { loading.textContent = "Still opening the pitch. You don't need to refresh."; }, 15000);
     postToForms({ action: "view", id: id, key: key }).then(function (result) {
-      byId("loading").hidden = true;
+      window.clearTimeout(slow);
+      loading.hidden = true;
       if (!result.ok) throw new Error(result.error);
-      showPrivatePitch(result);
+      showPrivatePitch(result, id, key);
     }).catch(function () {
-      byId("loading").hidden = true;
+      window.clearTimeout(slow);
+      loading.hidden = true;
       showGate(id, "That link has run out or does not work. Enter your email and we will send you a new one.");
     });
   }

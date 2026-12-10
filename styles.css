@@ -1265,3 +1265,25 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 }
 /* The smallest phones drop the megaphone so the button fits beside the logo. */
 @media (max-width: 22.5rem) { .topbar .nav-cta .icon { display: none; } }
+
+/* Sending progress: appears when a send takes more than 4 seconds (app.js sendTracker). */
+.send-progress { position: fixed; z-index: 50; right: 1.5rem; bottom: 1.5rem; width: min(22rem, calc(100% - 2rem)); box-sizing: border-box; display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1.5rem; border: 1px solid var(--g-border); border-radius: 12px; background: var(--g-white); box-shadow: 0 8px 24px rgba(31, 31, 31, 0.12); }
+.send-progress[hidden] { display: none; }
+@media (max-width: 40rem) { .send-progress { right: 1rem; bottom: 1rem; } }
+.send-title { margin: 0; font-weight: 600; color: var(--g-ink); }
+.send-steps { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+.send-steps li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); align-items: center; column-gap: 0.625rem; row-gap: 0.5rem; font-size: 0.9375rem; }
+.send-steps li.is-done { color: var(--g-ink-3); }
+.send-steps li.is-active { color: var(--g-ink); font-weight: 500; }
+.send-mark { width: 1.125rem; height: 1.125rem; border-radius: 50%; }
+.is-active .send-mark { border: 2px solid var(--g-teal-tint, #e9f1f0); border-top-color: var(--g-teal); animation: send-spin 0.9s linear infinite; }
+.is-done .send-mark { position: relative; background: var(--g-teal); }
+.is-done .send-mark::after { content: "\2713"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--g-white); font-size: 0.6875rem; font-weight: 700; }
+.send-bar { grid-column: 2; display: block; height: 6px; border-radius: 3px; background: var(--g-track, #eeece6); overflow: hidden; }
+.send-bar > span { display: block; width: 0; height: 100%; background: var(--g-teal); transition: width 200ms ease-out; }
+.send-note { margin: 0; font-size: 0.875rem; color: var(--g-ink-2); }
+@keyframes send-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .is-active .send-mark { animation: none; border-color: var(--g-teal); } }
+.viewer-loading { flex-direction: column; gap: 0.75rem; }
+.viewer-loading .send-mark { width: 1.5rem; height: 1.5rem; border: 2px solid var(--g-teal-tint); border-top-color: var(--g-teal); animation: send-spin 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .viewer-loading .send-mark { animation: none; } }
