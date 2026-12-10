@@ -27,7 +27,7 @@
   --g-butter-soft: #fbf1d2;
   --g-wine-soft: #f1d6da;
   /* Warm neutrals: paper, not screen grey */
-  --g-paper: #fdfcfa;
+  --g-paper: #faf9f6;
   --g-paper-2: #f5f3ee;
   --g-paper-3: #e9e6df;
   --g-line: #e3dfd6;
@@ -35,10 +35,10 @@
   --g-text-3: #8c8a85;
   --g-text-2: #5b5a57;
   /* Type: Anton only inside a tile, Instrument Serif italic is the voice,
-     Space Grotesk does everything else, Space Mono for eyebrows. */
+     DM Sans does everything else, Space Mono for eyebrows. */
   --g-font-tile: Anton, "Arial Black", sans-serif;
   --g-font-serif: "Instrument Serif", Georgia, serif;
-  --g-font-sans: "Space Grotesk", system-ui, sans-serif;
+  --g-font-sans: "DM Sans", system-ui, sans-serif;
   --g-font-mono: "Space Mono", ui-monospace, monospace;
   /* Shape, shadow and motion */
   --g-r-sm: 4px;
@@ -1086,3 +1086,81 @@ body > .browse { width: 100%; flex: 1 0 auto; }
 .link-panel { display: flex; flex-direction: column; gap: var(--space-xs); }
 .link-panel[hidden] { display: none; }
 .link-panel label { font-size: 0.8125rem; font-weight: 600; }
+
+/* ---------------------------------------------------------------
+   Design refresh (Dec 2026): DM Sans, roomier fields and white
+   form cards, matching the "Pitch your friend" design file.
+   --------------------------------------------------------------- */
+:root {
+  --g-field-line: #d9d6cf;
+  --g-card-line: #e3e0d8;
+  --g-accent: #e8542a;
+  --g-accent-soft: #fbece4;
+  --g-accent-ink: #5a3a2e;
+  --g-teal-tint: #e9f1f0;
+}
+input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="date"], input[type="time"], textarea, .dropdown-btn {
+  padding: 0.875rem 1rem; border: 1px solid var(--g-field-line); border-radius: 8px; background: #fff; font-size: 0.9375rem;
+}
+textarea { min-height: 8rem; }
+.field > label, .legend, .label-row label, .link-panel label { font-size: 0.9375rem; font-weight: 600; }
+.hint { font-size: 0.8125rem; }
+
+/* Every form is a white card, with its section titles in the serif */
+.narrow > form:not(.pitch-form) { display: flex; flex-direction: column; gap: 1.375rem; padding: 1.75rem 2rem; border: 1px solid var(--g-card-line); border-radius: 12px; background: #fff; }
+.narrow > form:not(.pitch-form) > h2, .narrow > form:not(.pitch-form) .selfie > h2 { font-size: 1.625rem; line-height: 1.1; }
+.narrow > form:not(.pitch-form) h2 + .field, .narrow > form:not(.pitch-form) h2 + fieldset, .narrow > form:not(.pitch-form) h2 + .row { margin-top: 0; }
+
+/* Pitch form: the exact sizes from the design file */
+.wrap:has(.narrow.writing) { padding-top: 3rem; }
+.pitch-form { grid-template-columns: 16.25rem minmax(0, 1fr); gap: 3.5rem; }
+.form-side { gap: 1.75rem; }
+.form-title { font-size: 2.5rem; line-height: 1; }
+.form-side .step-progress { margin: 0; }
+.form-side .step-progress li { gap: 0.875rem; padding: 0.625rem 0; border-bottom: 0; border-top: 1px dashed #ddd9d0; font-size: 0.9375rem; }
+.form-side .step-progress li:first-child { border-top: 0; }
+.step-num { width: 1.625rem; height: 1.625rem; border-width: 1.5px; border-color: #c9c5bb; font-weight: 600; }
+.step-sub { font-size: 0.8125rem; }
+.step-text { padding-top: 0.1875rem; }
+.form-side .step-progress li[aria-current="step"] { font-weight: 600; }
+.form-side .step-progress li[aria-current="step"] .step-num { border-color: var(--g-accent); background: var(--g-accent); color: #fff; }
+.side-help { margin: 0; padding: 1rem 1.125rem; border-radius: 10px; background: var(--g-accent-soft); color: var(--g-accent-ink); }
+.side-help strong { color: var(--g-ink); }
+.side-help a { color: var(--g-teal); }
+.form-side .link-btn { font-size: 0.875rem; text-decoration: none; }
+.form-main { gap: 1.5rem; }
+.form-main .form-step { gap: 1.5rem; }
+.step-lead { max-width: 38.75rem; font-size: 1rem; line-height: 1.5; color: #4a4a4a; text-wrap: pretty; }
+.form-card { gap: 1.375rem; padding: 1.75rem 2rem; border-color: var(--g-card-line); }
+.card-head h3 { font-size: 1.625rem; }
+.card-meta { font-size: 0.8125rem; }
+.count { font-size: 0.75rem; }
+.seg { font-size: 0.875rem; }
+.seg-btn { padding: 0.5rem 1.125rem; font-size: 0.875rem; }
+.dropzone { gap: 0.5rem; padding: 2.25rem; border-color: #c9c5bb; border-radius: 10px; background: var(--g-paper); }
+.drop-icon { width: 2.75rem; height: 2.75rem; background: var(--g-teal-tint); }
+.dropzone strong { font-size: 0.9375rem; font-weight: 600; }
+.drop-hint { font-size: 0.8125rem; }
+.word-bar { background: #eeece6; }
+.word-bar span { background: var(--g-accent); }
+.photo-slots { gap: 0.875rem; }
+.photo-slot { gap: 0.375rem; padding: 1rem; border-color: #c9c5bb; border-radius: 10px; background: var(--g-paper); }
+.photo-slot.is-needed { border-color: var(--g-accent); background: var(--g-accent-soft); }
+.slot-plus { font-size: 1.375rem; color: #9a978f; }
+.photo-slot.is-needed .slot-plus { color: var(--g-accent); }
+.photo-slot strong { font-size: 0.875rem; font-weight: 600; }
+.slot-note { font-size: 0.75rem; }
+.form-main .step-nav .link-btn { font-size: 0.9375rem; color: #4a4a4a; text-decoration: none; }
+.form-main .step-nav .btn { padding: 1rem 1.75rem; font-size: 1rem; font-weight: 600; }
+
+@media (max-width: 56rem) {
+  .pitch-form { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .form-side { gap: 1rem; }
+  .form-title { font-size: 2.25rem; }
+  .form-side .step-progress li { border-top: 0; }
+}
+@media (max-width: 36rem) {
+  .form-card, .narrow > form:not(.pitch-form) { padding: 1.25rem; }
+  .dropzone { padding: 1.5rem 1rem; }
+}
+.upload { border-color: #c9c5bb; border-radius: 10px; background: var(--g-paper); }
