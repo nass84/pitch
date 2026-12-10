@@ -18,6 +18,10 @@ var MAX_FIELD_LENGTH = 5000;
 var MAX_ATTACHMENT_BYTES = 18 * 1024 * 1024; // Gmail's limit is 25 MB, base64 adds a third
 // Photos, plus the pitch's own slides or video. Anything else is saved as a plain file.
 var SAFE_TYPE = /^(image\/|video\/|application\/pdf$|application\/vnd\.(ms-powerpoint|openxmlformats-officedocument\.presentationml\.presentation)$)/;
+var MAX_EMAIL_LENGTH = 200; // also keeps cache keys under CacheService's 250 characters
+// Gmail allows about 100 emails a day. Receipts stop at this many, so strangers posting
+// junk cannot use up the allowance and block the emails that tell the owner about real forms.
+var MAX_RECEIPTS_A_DAY = 40;
 var EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 /*
@@ -70,17 +74,21 @@ function doPost(e) {
     if (data.action === "link") return respond(sendMagicLink(data.id, data.email));
     if (data.action === "view") return respond(openPrivatePitch(data.id, data.key));
     if (data.action === "file") return respond(openPrivateFile(data.id, data.key, data.index));
-    var form = FORMS[data.type];
+    // hasOwnProperty, so "constructor" or "toString" are not mistaken for a form.
+    var form = Object.prototype.hasOwnProperty.call(FORMS, data.type) ? FORMS[data.type] : null;
     if (!form) return respond({ ok: false, error: "unknown-form" });
     if (data.website) return respond({ ok: true }); // the hidden box only bots fill in
 
     var fields = cleanFields(data.fields);
-    var replyTo = EMAIL_PATTERN.test(data.replyTo || "") ? data.replyTo : "";
+    var replyTo = typeof data.replyTo === "string" && data.replyTo.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(data.replyTo) ? data.replyTo : "";
     var saved = saveFiles(data.type, data.drive, data.files);
 
     var privateLink = data.type === "pitch" ? savePrivatePitch(data.values, saved) : "";
     notifyOwner(form, fields, saved, replyTo, privateLink);
-    if (replyTo) sendReceipt(form, replyTo);
+    // The owner has it by now, so a receipt that cannot be sent must not report the send as failed.
+    if (replyTo) {
+      try { sendReceipt(form, replyTo); } catch (error) { console.error(error); }
+    }
     return respond({ ok: true });
   } catch (error) {
     console.error(error);
@@ -198,13 +206,12 @@ function readPrivatePitch(id) {
 /* Always answers the same way, so nobody can find out which emails can open a pitch. */
 function sendMagicLink(id, email) {
   email = String(email || "").trim().toLowerCase();
-  var record = EMAIL_PATTERN.test(email) && readPrivatePitch(id);
+  var record = email.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(email) && readPrivatePitch(id);
   if (!record || record.viewers.indexOf(email) === -1) return { ok: true };
 
   var cache = CacheService.getScriptCache();
   var limit = "link:" + email + ":" + id;
   if (cache.get(limit)) return { ok: true };
-  cache.put(limit, "1", 60);
 
   var key = randomId() + randomId();
   var store = PropertiesService.getScriptProperties();
@@ -221,6 +228,7 @@ function sendMagicLink(id, email) {
       "<p>The " + escapeHtml(SITE_NAME) + " team</p>",
     name: SITE_NAME
   });
+  cache.put(limit, "1", 60); // after sending, so a failed send can be tried again straight away
   return { ok: true };
 }
 
@@ -318,12 +326,27 @@ function sendReceipt(form, address) {
   var key = "receipt:" + address.toLowerCase();
   if (cache.get(key)) return;
   cache.put(key, "1", 600);
+  if (!underDailyLimit("receipts", MAX_RECEIPTS_A_DAY)) return;
   MailApp.sendEmail({
     to: address,
     subject: form.receiptSubject,
     body: form.receipt + "\n\nThe " + SITE_NAME + " team",
     name: SITE_NAME
   });
+}
+
+/* Counts something per day in the script's properties; yesterday's counts are cleared as it goes. */
+function underDailyLimit(name, limit) {
+  var store = PropertiesService.getScriptProperties();
+  var today = "count:" + name + ":" + Utilities.formatDate(new Date(), "UTC", "yyyy-MM-dd");
+  var all = store.getProperties();
+  Object.keys(all).forEach(function (key) {
+    if (key.indexOf("count:" + name + ":") === 0 && key !== today) store.deleteProperty(key);
+  });
+  var count = Number(all[today] || 0);
+  if (count >= limit) return false;
+  store.setProperty(today, String(count + 1));
+  return true;
 }
 
 function escapeHtml(text) {

@@ -28,10 +28,14 @@
 
   function plural(count, one, many) { return count + " " + (count === 1 ? one : many); }
 
-  function findPitch() {
+  /* The profile named in the address, or null. Pages that need one send people to the
+     list when it is missing, so nobody applies to, reviews or sends a selfie for the wrong person. */
+  function knownPitch() {
     var id = params.get("id");
-    return pitches.find(function (p) { return p.id === id; }) || pitches[0];
+    return pitches.find(function (p) { return p.id === id; }) || null;
   }
+
+  function findPitch() { return knownPitch() || pitches[0]; }
 
   function findEvent(id) {
     return events.find(function (e) { return e.id === id; });
@@ -595,7 +599,8 @@
         if (gender && pitch.gender !== gender) return;
         if (looking && pitch.lookingFor.indexOf(looking) === -1 && pitch.lookingFor.indexOf("everyone") === -1) return;
         var miles = place && places[pitch.town] ? milesBetween(place.at, places[pitch.town]) : null;
-        if (place && limit && (miles === null || miles > limit)) return;
+        // A town we cannot place stays in the list, at the end, rather than vanishing.
+        if (place && limit && miles !== null && miles > limit) return;
         found.push({ pitch: pitch, miles: miles, order: index });
       });
 
@@ -1014,7 +1019,7 @@
     form.querySelectorAll("input[name], textarea[name]").forEach(function (input) {
       // Skip only questions that do not apply (a hidden .field). The whole form is hidden while
       // the preview shows, and steps hide each other, so a wider check would drop every answer.
-      if (input.type === "file" || seen[input.name] || input.closest(".field[hidden]")) return;
+      if (input.type === "file" || input.name === SPAM_TRAP || seen[input.name] || input.closest(".field[hidden]")) return;
       var value;
       if (input.type === "checkbox" || input.type === "radio") {
         seen[input.name] = true;
@@ -1025,8 +1030,9 @@
       }
       if (input.value.trim()) fields.push({ label: labelFor(input), value: input.value.trim() });
     });
-    var pitch = params.get("id") && findPitch();
+    var pitch = knownPitch();
     if (pitch) fields.unshift({ label: "Profile", value: pitch.name + " (" + new URL("profile.html?id=" + pitch.id, window.location.href).href + ")" });
+    else if (params.get("id") || params.get("name")) fields.unshift({ label: "Profile (not on the site yet)", value: [params.get("name"), params.get("id")].filter(Boolean).join(", ") });
     var event = findEvent(params.get("event"));
     if (event) fields.unshift({ label: "Event", value: event.name });
     return fields;
@@ -1034,7 +1040,11 @@
 
   /* Shrinks a photo before sending. Redrawing it also strips hidden details such as where it was taken. */
   function shrinkPhoto(file) {
-    return createImageBitmap(file).then(function (image) {
+    return createImageBitmap(file).catch(function () {
+      var error = new Error("unreadable-photo");
+      error.photo = file.name;
+      throw error;
+    }).then(function (image) {
       var scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(image.width, image.height));
       var canvas = document.createElement("canvas");
       canvas.width = Math.round(image.width * scale);
@@ -1073,7 +1083,7 @@
   function formValues(form) {
     var values = {};
     form.querySelectorAll("input[name], textarea[name]").forEach(function (input) {
-      if (input.type === "file" || input.name === "website") return;
+      if (input.type === "file" || input.name === SPAM_TRAP) return;
       if (input.type === "checkbox" && form.querySelectorAll('input[name="' + input.name + '"]').length > 1) {
         values[input.name] = values[input.name] || [];
         if (input.checked) values[input.name].push(input.value);
@@ -1098,9 +1108,9 @@
      with a plainly named folder inside for each form ("Amelia wants to date Gannon"). */
   function driveNames(form) {
     var value = function (name) { var input = form.elements[name]; return input && input.value ? input.value.trim() : ""; };
-    var pitch = params.get("id") && findPitch();
-    var person = pitch ? pitch.name + ", " + ageOf(pitch) + ", " + pitch.town : "";
-    var who = pitch ? pitch.name : "";
+    var pitch = knownPitch();
+    var person = pitch ? pitch.name + ", " + ageOf(pitch) + ", " + pitch.town : (params.get("name") || "");
+    var who = pitch ? pitch.name : (params.get("name") || params.get("id") || "someone");
     switch (form.getAttribute("data-thanks")) {
       case "apply": return { folder: person, title: value("name") + " wants to date " + who };
       case "review": return { folder: person, title: value("reviewer-name") + " reviewed " + who };
@@ -1117,8 +1127,8 @@
 
   function goToThanks(form) {
     var next = "thanks.html?type=" + encodeURIComponent(form.getAttribute("data-thanks"));
-    if (params.get("id")) {
-      var pitch = findPitch();
+    var pitch = knownPitch();
+    if (pitch) {
       next += "&name=" + encodeURIComponent(pitch.name) + "&id=" + encodeURIComponent(pitch.id) + "&gender=" + encodeURIComponent(pitch.gender);
     }
     // A pitch names the friend on the Sent page, so it can say "Gannon's pitch is in".
@@ -1188,8 +1198,9 @@
     if (!FORM_ENDPOINT) { forgetDraft(form); goToThanks(form); return; }
     var button = sendButton || form.querySelector("button[type=submit]");
     var buttonText = button.textContent;
-    var problem = form.querySelector(".form-error") || el("p", { class: "form-error", role: "alert" });
-    problem.textContent = "";
+    // The preview's buttons sit outside the form, so old messages are cleared everywhere.
+    document.querySelectorAll(".form-error").forEach(function (old) { old.textContent = ""; });
+    var problem = button.parentNode.querySelector(".form-error") || form.querySelector(".form-error") || el("p", { class: "form-error", role: "alert" });
     button.parentNode.insertBefore(problem, button);
     // The preview has a Send button at the top and the bottom; both stop while one is sending.
     var sendButtons = Array.prototype.slice.call(document.querySelectorAll("[data-preview-send]")).concat([button]);
@@ -1209,30 +1220,37 @@
         replyTo: replyAddress(form),
         values: formValues(form),
         drive: driveNames(form),
-        website: form.elements.website ? form.elements.website.value : ""
+        website: form.elements[SPAM_TRAP] ? form.elements[SPAM_TRAP].value : ""
       });
       // No upload bar: listening for upload progress makes the browser ask Apps Script
       // for permission first (a CORS preflight), which it never answers, so the send fails.
-      tracker.start("upload", "Sending " + megabytes(body.length) + " MB and saving it");
+      // Small sends, such as a message with no files, don't get a size: "0.0 MB" reads as broken.
+      tracker.start("upload", body.length > 1048576 ? "Sending " + megabytes(body.length) + " MB and saving it" : "Sending it and saving it");
       return fetch(FORM_ENDPOINT, { method: "POST", body: body }).then(function (response) { return response.json(); });
     }).then(function (result) {
       if (!result.ok) throw new Error(result.error || "not-sent");
       tracker.stop();
       forgetDraft(form);
       goToThanks(form);
-    }).catch(function () {
+    }).catch(function (error) {
       tracker.remove();
       sendButtons.forEach(function (each) { each.disabled = false; });
       button.textContent = buttonText;
+      if (error && error.photo) {
+        problem.textContent = "We could not read the photo \u201C" + error.photo + "\u201D. Swap it for a JPG or PNG, then send again. iPhone HEIC photos often need converting first.";
+        return;
+      }
       problem.textContent = "We could not send that. Your answers are still here, so check your connection and try again. If it keeps happening, email us instead. The address is on the Contact us page.";
     });
   }
 
-  /* A box people never see. Bots fill in every box, so a filled one is ignored. */
+  /* A box people never see. Bots fill in every box, so a filled one is ignored.
+     Not called "website" or anything else a browser's autofill would fill in for a real person. */
+  var SPAM_TRAP = "leave-this-empty";
   function addSpamTrap(form) {
     var trap = el("div", { class: "visually-hidden", "aria-hidden": "true" }, [
-      el("label", { for: "website", text: "Leave this empty" }),
-      el("input", { type: "text", id: "website", name: "website", tabindex: "-1", autocomplete: "off" })
+      el("label", { for: SPAM_TRAP, text: "Leave this empty" }),
+      el("input", { type: "text", id: SPAM_TRAP, name: SPAM_TRAP, tabindex: "-1", autocomplete: "off" })
     ]);
     form.appendChild(trap);
   }
@@ -1242,11 +1260,34 @@
   /* A box that takes an upload or a link, such as the pitch's slides or video. Either will do. */
   function eitherProblem(field, needed) {
     var file = field.querySelector("input[type=file]").files[0];
-    var link = field.querySelector("input[type=url]").value.trim();
+    var linkInput = field.querySelector("input[type=url]");
+    tidyLink(linkInput);
+    var link = linkInput.value.trim();
+    if (link) return linkProblem(link);
     if (file && file.size > MAX_UPLOAD_MB * 1024 * 1024) {
       return "That file is " + Math.ceil(file.size / 1024 / 1024) + " MB. Upload one under " + MAX_UPLOAD_MB + " MB, or put it on YouTube or Google Drive and paste the link.";
     }
-    return file || link ? "" : needed;
+    return file ? "" : needed;
+  }
+
+  /* "www.youtube.com/..." is what people paste, so the https:// is added for them. */
+  function tidyLink(input) {
+    var text = input.value.trim();
+    if (text && !/^https?:\/\//i.test(text) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(text)) input.value = "https://" + text;
+  }
+
+  function linkProblem(text) {
+    try {
+      var url = new URL(text);
+      if (/^https?:$/.test(url.protocol) && url.hostname.indexOf(".") !== -1) return "";
+    } catch (error) { /* not a link */ }
+    return "That does not look like a link. It should start with https://";
+  }
+
+  /* An upload nobody can read wastes their time, so the type is checked when it is picked. */
+  function clearFile(input) {
+    input.value = "";
+    input.dispatchEvent(new Event("change"));
   }
 
   function fieldProblem(field) {
@@ -1264,15 +1305,17 @@
       return input.files.length > MAX_PHOTOS ? "You added " + input.files.length + " photos. Pick up to " + MAX_PHOTOS + "." : "";
     }
     if (!input.value.trim()) return needed;
+    if (input.type === "url") { tidyLink(input); return linkProblem(input.value.trim()); }
     if (input.type === "email" && !/^\S+@\S+\.\S+$/.test(input.value.trim())) {
       return "Check the email address. It should look like name@email.com.";
     }
     if (input.type === "number") {
       var value = Number(input.value);
-      if ((input.min && value < Number(input.min)) || (input.max && value > Number(input.max))) {
+      if ((input.min && value < Number(input.min)) || (input.max && value > Number(input.max)) || Math.floor(value) !== value) {
         return field.getAttribute("data-range-message") || "Check this number.";
       }
     }
+    if (input.type === "date" && input.min && input.value < input.min) return "Pick a date from " + formatDate(input.min) + " onwards.";
     var minWords = Number(input.getAttribute("data-min-words") || 0);
     var words = countWords(input.value);
     if (minWords && words < minWords) {
@@ -1389,7 +1432,23 @@
     buttons.forEach(function (button) { button.addEventListener("click", function () { pick(button); }); });
     var linkButton = buttons[buttons.length - 1];
     var link = byId(linkButton.getAttribute("data-panel")).querySelector("input");
-    link.addEventListener("input", function () { if (link.value.trim()) pick(linkButton); });
+    var file = byId(buttons[0].getAttribute("data-panel")).querySelector("input[type=file]");
+    link.addEventListener("input", function () {
+      if (!link.value.trim()) return;
+      pick(linkButton);
+      if (file && file.files.length) clearFile(file);
+    });
+    if (file) file.addEventListener("change", function () { if (file.files.length) { link.value = ""; pick(buttons[0]); } });
+  }
+
+  function acceptsFile(input, file) {
+    var name = file.name.toLowerCase();
+    return (input.accept || "").split(",").some(function (rule) {
+      rule = rule.trim().toLowerCase();
+      if (!rule) return false;
+      if (rule.charAt(0) === ".") return name.slice(-rule.length) === rule;
+      return rule.slice(-2) === "/*" ? file.type.indexOf(rule.slice(0, -1)) === 0 : file.type === rule;
+    });
   }
 
   /* Lets people drop a file on the upload box as well as click it. */
@@ -1401,6 +1460,11 @@
       event.preventDefault();
       zone.classList.remove("is-over");
       if (!event.dataTransfer.files.length) return;
+      if (!acceptsFile(input, event.dataTransfer.files[0])) {
+        var error = zone.closest(".field").querySelector(".error");
+        if (error) error.textContent = "That type of file will not work here. Use PowerPoint, PDF or a video.";
+        return;
+      }
       var transfer = new DataTransfer();
       transfer.items.add(event.dataTransfer.files[0]);
       input.files = transfer.files;
@@ -1418,9 +1482,13 @@
       var label = input.closest(".upload").querySelector("[data-upload-text]");
       var empty = label.textContent;
       var isPhotoBox = /^image\//.test(input.accept);
+      var remove = el("button", { type: "button", class: "link-btn upload-remove", text: "Remove file", hidden: "" });
+      remove.addEventListener("click", function () { clearFile(input); input.focus(); });
+      input.closest(".upload").parentNode.appendChild(remove);
       input.addEventListener("change", function () {
         var added = isPhotoBox ? plural(input.files.length, "photo", "photos") : input.files.length && input.files[0].name;
         label.textContent = input.files.length ? added + " added. Click to change." : empty;
+        remove.hidden = !input.files.length;
       });
     });
 
@@ -1530,6 +1598,11 @@
       if (heading) heading.focus({ preventScroll: true });
     }
     form.showStep = function (step) { show(typeof step === "number" ? step : steps.indexOf(step)); };
+    form.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" || !event.target.matches("input:not([type=checkbox]):not([type=radio]):not([type=file])")) return;
+      var next = steps[form.currentStep] && !form.classList.contains("all-steps") && steps[form.currentStep].querySelector("[data-step-next]");
+      if (next) { event.preventDefault(); next.click(); }
+    });
     // Back from the preview: every step on one long page, so any answer is easy to change.
     form.showAll = function () {
       form.classList.add("all-steps");
@@ -1568,6 +1641,9 @@
     byId("draft-found").hidden = false;
     byId("start-pitch").hidden = true;
     byId("draft-continue").addEventListener("click", function () {
+      // Once it is back in the form, the offer goes: pressing it again would undo newer answers.
+      byId("draft-found").hidden = true;
+      byId("start-pitch").hidden = false;
       applyDraft(form, draft).then(function () { start(draft.step || 0); });
     });
     byId("draft-discard").addEventListener("click", function () {
@@ -1598,7 +1674,7 @@
   function draftValues(form) {
     var values = {};
     Array.prototype.forEach.call(form.elements, function (input) {
-      if (!input.name || input.type === "file" || input.name === "website" || input.tagName === "BUTTON") return;
+      if (!input.name || input.type === "file" || input.name === SPAM_TRAP || input.tagName === "BUTTON") return;
       if (input.type === "checkbox") {
         values[input.name] = values[input.name] || [];
         if (input.checked) values[input.name].push(input.value);
@@ -1617,12 +1693,15 @@
     status.textContent = "Saving...";
     var input = form.querySelector("input[type=file][multiple]");
     var files = input ? Array.prototype.slice.call(input.files) : [];
-    Promise.all(files.map(shrinkPhoto)).then(function (photos) {
+    var deck = form.querySelector("input[type=file]:not([multiple])");
+    var deckNote = deck && deck.files.length ? " Your slides or video are too big to keep, so add them again when you come back." : "";
+    Promise.all(files.map(shrinkPhoto)).catch(function () { return []; }).then(function (photos) {
       var draft = { savedAt: Date.now(), step: form.currentStep || 0, values: draftValues(form), photos: photos };
       var key = form.getAttribute("data-draft");
       try {
         localStorage.setItem(key, JSON.stringify(draft));
-        status.textContent = "Draft saved on this device at " + draftTime(draft.savedAt).split(", ")[1] + ". Come back to this page to carry on.";
+        status.textContent = "Draft saved on this device at " + draftTime(draft.savedAt).split(", ")[1] + ". Come back to this page to carry on." +
+          (files.length && !photos.length ? " The photos could not be kept." : "") + deckNote;
       } catch (error) {
         try {
           draft.photos = [];
@@ -1720,10 +1799,10 @@
       return el("video", { class: "viewer-stage", src: previewUpload, controls: "", playsinline: "" });
     }
     if (file) return el("div", { class: "viewer-stage viewer-empty", text: "Your slides: " + file.name });
-    var embed = embedFor(value(form, "pitch-link"));
-    return embed
-      ? el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" })
-      : el("div", { class: "viewer-stage viewer-empty", text: "▶  Your slides or video" });
+    var link = value(form, "pitch-link");
+    var embed = embedFor(link);
+    if (embed) return el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" });
+    return el("div", { class: "viewer-stage viewer-empty", text: link ? "Your link is added. We check it opens before the pitch goes live." : "▶  Your slides or video" });
   }
 
   function showPreview(form) {
@@ -1765,6 +1844,7 @@
     document.querySelectorAll("[data-preview-edit]").forEach(function (button) {
       button.addEventListener("click", function () {
         byId("pitch-preview").hidden = true;
+        byId("pv-media").textContent = ""; // stops a playing video or YouTube embed
         form.closest(".narrow").hidden = false;
         if (form.showAll) form.showAll();
         window.scrollTo(0, 0);
@@ -1873,7 +1953,13 @@
 
   function deckMedia(pitch, deck) {
     if (/^video\//.test(deck.mimeType)) return el("video", { class: "viewer-stage", src: fileUrl(deck), controls: "", playsinline: "" });
-    if (deck.mimeType === "application/pdf") return el("iframe", { class: "viewer-stage", src: fileUrl(deck), title: "The pitch for " + pitch.name });
+    if (deck.mimeType === "application/pdf") {
+      // Phones show a blank box or one page for a PDF inside a page, so they get a button.
+      if (window.matchMedia("(pointer: coarse)").matches) {
+        return viewerMessage("The pitch is a set of slides.", [el("a", { class: "btn", href: fileUrl(deck), target: "_blank", rel: "noopener", "data-icon": "arrow", text: "Open the slides" })]);
+      }
+      return el("iframe", { class: "viewer-stage", src: fileUrl(deck), title: "The pitch for " + pitch.name });
+    }
     return viewerMessage("Browsers cannot show PowerPoint, so download the slides to watch them.", [
       el("a", { class: "btn", href: fileUrl(deck), download: deck.name, "data-icon": "arrow", text: "Download the slides" })
     ]);
@@ -1936,7 +2022,8 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = "Enter your email, like name@email.com."; return; }
       var button = form.querySelector("button");
       button.disabled = true;
-      postToForms({ action: "link", id: id, email: email }).then(function () {
+      postToForms({ action: "link", id: id, email: email }).then(function (result) {
+        if (!result.ok) throw new Error(result.error);
         form.hidden = true;
         byId("gate-sent").hidden = false;
       }).catch(function () {
@@ -1956,18 +2043,42 @@
     postToForms({ action: "view", id: id, key: key }).then(function (result) {
       window.clearTimeout(slow);
       loading.hidden = true;
-      if (!result.ok) throw new Error(result.error);
+      if (!result.ok) {
+        showGate(id, result.error === "missing" ? "This pitch has been removed." : "That link has run out or does not work. Enter your email and we will send you a new one.");
+        if (result.error === "missing") byId("gate-form").hidden = true;
+        return;
+      }
       showPrivatePitch(result, id, key);
     }).catch(function () {
+      // A dropped connection, not a bad link: the key is still good, so offer another go.
       window.clearTimeout(slow);
       loading.hidden = true;
-      showGate(id, "That link has run out or does not work. Enter your email and we will send you a new one.");
+      byId("pitch").hidden = true;
+      byId("gate").hidden = false;
+      byId("gate-form").hidden = true;
+      byId("gate").querySelector("h1").textContent = "We could not open the pitch";
+      byId("gate-lead").textContent = "Check your connection, then refresh the page to try again. Your link still works.";
     });
   }
 
   // ---------------------------------------------------------------
 
+  /* The selfie is asked for before the profile is on the site, so the page may only have a name. */
+  function setUpSelfieCheck() {
+    var pitch = knownPitch();
+    if (pitch) { fillNames(pitch); return; }
+    var name = (params.get("name") || "").trim().slice(0, 40);
+    var title = document.querySelector("h1");
+    title.textContent = name ? "One selfie, " + name + ", and you are live" : "One selfie and you are live";
+    document.querySelectorAll("[data-pitch-link]").forEach(function (link) { link.hidden = true; });
+  }
+
   var page = document.body.getAttribute("data-page");
+  // A profile page with no profile, or one that has been removed, goes to the list.
+  if (["profile", "review", "apply", "is-this-you"].indexOf(page) !== -1 && !knownPitch()) {
+    window.location.replace("pitches.html");
+    return;
+  }
   renderChrome();
   if (page === "landing") renderLanding();
   if (page === "home") { renderHome(); setUpFilterToggle(); }
@@ -1980,7 +2091,8 @@
   if (page === "pitch-form") setUpPitchForm();
   if (page === "contact") setUpContact();
   if (page === "add-event") setUpEventForm();
-  if (["review", "apply", "is-this-you", "selfie-check"].indexOf(page) !== -1) fillNames(findPitch());
+  if (["review", "apply", "is-this-you"].indexOf(page) !== -1) fillNames(findPitch());
+  if (page === "selfie-check") setUpSelfieCheck();
   addIcons();
   setUpForm();
   setUpPreview();
