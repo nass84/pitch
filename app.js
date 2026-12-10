@@ -1481,15 +1481,20 @@
       });
     }
     buttons.forEach(function (button) { button.addEventListener("click", function () { pick(button); }); });
-    var linkButton = buttons[buttons.length - 1];
-    var link = byId(linkButton.getAttribute("data-panel")).querySelector("input");
-    var file = byId(buttons[0].getAttribute("data-panel")).querySelector("input[type=file]");
+    // Found by what each panel holds, not by button order, so the order can change.
+    var panelWith = function (selector) {
+      return buttons.find(function (button) { return byId(button.getAttribute("data-panel")).querySelector(selector); });
+    };
+    var linkButton = panelWith("input[type=url]");
+    var fileButton = panelWith("input[type=file]");
+    var link = byId(linkButton.getAttribute("data-panel")).querySelector("input[type=url]");
+    var file = fileButton && byId(fileButton.getAttribute("data-panel")).querySelector("input[type=file]");
     link.addEventListener("input", function () {
       if (!link.value.trim()) return;
       pick(linkButton);
       if (file && file.files.length) clearFile(file);
     });
-    if (file) file.addEventListener("change", function () { if (file.files.length) { link.value = ""; pick(buttons[0]); } });
+    if (file) file.addEventListener("change", function () { if (file.files.length) { link.value = ""; pick(fileButton); } });
   }
 
   function acceptsFile(input, file) {

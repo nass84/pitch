@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Instrument+Serif:ital@0;1&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&amp;family=Space+Mono&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261211i">
+  <link rel="stylesheet" href="styles.css?v=20261211j">
 </head>
 <body data-page="pitch-form" data-nav="">
 <header id="site-header"></header>
@@ -38,23 +38,23 @@
     <p class="step-lead">Start with the fun part. Make a short deck or video about your friend, the kind you could stand up and present, then add a few words about them.</p>
     <div class="form-card">
       <div class="card-head"><h3 id="pitch-file-legend">The pitch itself</h3><span class="card-meta">Slides or video</span></div>
-      <div class="field" data-check data-either data-required-message="Upload your slides or video, or paste a link to them.">
+      <div class="field" data-check data-either data-required-message="Paste a link to your slides or video, or upload them.">
         <div class="seg" role="group" aria-label="How to add your pitch">
-          <button type="button" class="seg-btn" aria-pressed="true" data-panel="pitch-upload-panel">Upload a file</button>
-          <button type="button" class="seg-btn" aria-pressed="false" data-panel="pitch-link-panel">Paste a link</button>
+          <button type="button" class="seg-btn" aria-pressed="true" data-panel="pitch-link-panel">Paste a link</button>
+          <button type="button" class="seg-btn" aria-pressed="false" data-panel="pitch-upload-panel">Upload a file</button>
         </div>
-        <div id="pitch-upload-panel">
+        <div class="link-panel" id="pitch-link-panel">
+          <label for="pitch-link">Link to your slides or video</label>
+          <span class="hint" id="pitch-link-hint">Google Slides, Canva, YouTube or Google Drive.</span>
+          <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
+        </div>
+        <div id="pitch-upload-panel" hidden>
           <label class="upload dropzone">
             <input class="visually-hidden" type="file" id="pitch-file" name="pitch-file" accept="video/*,.pdf,.ppt,.pptx,.key,application/pdf" aria-labelledby="pitch-file-legend" aria-describedby="pitch-file-hint">
             <span class="drop-icon" data-icon="share" aria-hidden="true"></span>
             <strong data-upload-text>Drop your slides or video here</strong>
             <span class="drop-hint" id="pitch-file-hint">PowerPoint, PDF or video &middot; up to 500 MB</span>
           </label>
-        </div>
-        <div class="link-panel" id="pitch-link-panel" hidden>
-          <label for="pitch-link">Link to your slides or video</label>
-          <span class="hint" id="pitch-link-hint">Google Slides, Canva, YouTube or Google Drive.</span>
-          <input type="url" id="pitch-link" name="pitch-link" placeholder="https://" aria-describedby="pitch-link-hint">
         </div>
         <span class="error" role="alert"></span>
       </div>
@@ -259,7 +259,7 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="pitches.js?v=20261211i"></script>
-<script src="app.js?v=20261211i"></script>
+<script src="pitches.js?v=20261211j"></script>
+<script src="app.js?v=20261211j"></script>
 </body>
 </html>
