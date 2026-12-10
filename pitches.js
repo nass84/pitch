@@ -2,6 +2,8 @@
    For now the website owner adds each approved one here by hand.
 
    PITCHES
+   Add new pitches after the last single (before the taken ones). The Pitches page
+   shows Gannon first, then the newest, taking turns between women and men.
    born:       the year they were born. The site works out their age from it.
    gender:     "man", "woman" or "non-binary"
    lookingFor: any of "men", "women", "non-binary", or ["everyone"]

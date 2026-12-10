@@ -563,6 +563,33 @@
     });
   }
 
+  /* Takes turns between women, men and anyone else, so the list never runs to several of
+     one in a row. Each group keeps its own order, so the newest still come first. */
+  function mixGenders(items) {
+    var groups = {};
+    var order = [];
+    items.forEach(function (item) {
+      var key = item.pitch.gender || "other";
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push(item);
+    });
+    // Women first, then men, then anyone else, whatever order the first pitches came in.
+    order = ["woman", "man"].filter(function (key) { return groups[key]; }).concat(order.filter(function (key) { return key !== "woman" && key !== "man"; }));
+    var mixed = [];
+    for (var round = 0; mixed.length < items.length; round++) {
+      order.forEach(function (key) { if (groups[key][round]) mixed.push(groups[key][round]); });
+    }
+    return mixed;
+  }
+
+  /* The default order: Gannon always first, then the newest pitches, taking turns between
+     women and men. Gannon is a man, so the next one is a woman. */
+  var ALWAYS_FIRST = "gannon";
+  function newestMixed(items) {
+    var first = items.filter(function (item) { return item.pitch.id === ALWAYS_FIRST; });
+    return first.concat(mixGenders(items.filter(function (item) { return item.pitch.id !== ALWAYS_FIRST; })));
+  }
+
   function renderHome() {
     var single = pitches.filter(function (p) { return !p.taken; });
     var list = byId("pitch-list");
@@ -612,9 +639,10 @@
         if (byDistance) return (a.miles === null ? 1e9 : a.miles) - (b.miles === null ? 1e9 : b.miles);
         if (sortBy === "youngest") return ageOf(a.pitch) - ageOf(b.pitch);
         if (sortBy === "oldest") return ageOf(b.pitch) - ageOf(a.pitch);
-        return a.order - b.order;
+        return b.order - a.order; // pitches.js lists the oldest first
       });
 
+      if (sortBy === "newest") found = newestMixed(found);
       var shown = found.slice(0, showing);
       list.textContent = "";
       shown.forEach(function (item) { list.appendChild(listCard(item.pitch, item.miles === null ? undefined : item.miles)); });
