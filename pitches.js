@@ -216,7 +216,7 @@ window.PITCHES = [
       "Her idea of a perfect birthday is the Ashmolean Museum in Oxford, a wander round old buildings and a good bookshop. She loves a special dinner out, and art and music move her, from the Aphrodite exhibition to a Paris Paloma gig. For one birthday she rounded up her friends for a pastel ghost photoshoot in a pumpkin patch. Sunglasses compulsory.",
       "She tells you straight, always with kindness, so you will always know where you stand. She backs her people, and she was the first to say “I want to pitch my mate too”. She shows up, she cares and she makes everything more fun.",
       "At home it’s two cats, including a little house panther who snores like an engine, plus Christmas decorations, a festive candle and Michael Bublé. And she plans secret dates, from horse riding to a maize maze to painting pottery.",
-      "Still looking for her Daniel Jackson: clever, kind and curious. Bonus points if you can quote Stargate."
+      "Her type: clever, kind and curious."
     ],
     photos: ["pitches/raych/photo-1.jpg", "pitches/raych/photo-2.jpg", "pitches/raych/photo-3.jpg"],
     reviews: []
