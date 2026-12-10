@@ -1284,10 +1284,10 @@
     ["--g-teal", "--g-white"], ["--g-yellow", "--g-blue"], ["--g-blue", "--g-white"]];
   var TILE_TILT = [-6, 4, -3, 5, -4, 3, -5];
   var LOADER_LINES = {
-    pitch: ["Telling Gannon about them\u2026", "Checking for hats\u2026", "Admiring your slide transitions\u2026", "Counting the compliments\u2026",
-      "Making sure their mum would approve\u2026", "Nearly there. They sound great."],
-    send: ["Packing it up\u2026", "Sending it over\u2026", "Putting it somewhere safe\u2026", "Nearly there\u2026"],
-    open: ["Finding the pitch\u2026", "Dusting off the slides\u2026", "Fluffing the photos\u2026", "Nearly there\u2026"],
+    pitch: ["Introducing your friend\u2026", "Checking for hats\u2026", "Admiring your slide transitions\u2026", "Counting the compliments\u2026",
+      "Making sure their mum would approve\u2026", "Nearly there\u2026"],
+    send: ["Folding it into a paper plane\u2026", "Licking the stamp\u2026", "Waving it off\u2026", "Nearly there\u2026"],
+    open: ["Finding the pitch\u2026", "Dusting off the slides\u2026", "Straightening the photos\u2026", "Nearly there\u2026"],
     video: ["Fetching the pitch\u2026", "Rewinding the tape\u2026", "Finding the best seat\u2026", "Nearly there\u2026"]
   };
 
