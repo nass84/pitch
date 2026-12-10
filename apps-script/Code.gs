@@ -209,8 +209,8 @@ function claimUpload(file, folder, index) {
 // ---------------------------------------------------------------
 // Slide previews: browsers cannot show PowerPoint, so the pitch form asks
 // for the uploaded deck as a PDF, which the page draws slide by slide.
-// Google converts a copy to Google Slides, exports that as PDF, then bins
-// the copy. Only works on files still in INCOMING_FOLDER.
+// Google converts a copy to Google Slides, exports that as PDF, then deletes
+// the copy for good. Only works on files still in INCOMING_FOLDER.
 // ---------------------------------------------------------------
 
 var MAX_PREVIEWS_A_DAY = 60;
@@ -241,7 +241,14 @@ function slidesAsPdf(driveId) {
     if (pdf.getResponseCode() !== 200) { console.error(pdf.getContentText()); return { ok: false, error: "cannot-preview" }; }
     return { ok: true, data: Utilities.base64Encode(pdf.getContent()) };
   } finally {
-    try { DriveApp.getFileById(copyId).setTrashed(true); } catch (error) { console.error(error); }
+    // Deleted for good, not binned, so previews don't fill up Drive for 30 days.
+    // Only the temporary Google Slides copy made above; the uploaded file is untouched.
+    var gone = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(copyId), {
+      method: "delete",
+      headers: { Authorization: "Bearer " + token },
+      muteHttpExceptions: true
+    });
+    if (gone.getResponseCode() !== 204) console.error("Preview copy not deleted: " + gone.getContentText());
   }
 }
 
