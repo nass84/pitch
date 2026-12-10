@@ -1278,8 +1278,6 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 .is-active .send-mark { border: 2px solid var(--g-teal-tint, #e9f1f0); border-top-color: var(--g-teal); animation: send-spin 0.9s linear infinite; }
 .is-done .send-mark { position: relative; background: var(--g-teal); }
 .is-done .send-mark::after { content: "\2713"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--g-white); font-size: 0.6875rem; font-weight: 700; }
-.send-bar { grid-column: 2; display: block; height: 6px; border-radius: 3px; background: var(--g-track, #eeece6); overflow: hidden; }
-.send-bar > span { display: block; width: 0; height: 100%; background: var(--g-teal); transition: width 200ms ease-out; }
 .send-note { margin: 0; font-size: 0.875rem; color: var(--g-ink-2); }
 @keyframes send-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .is-active .send-mark { animation: none; border-color: var(--g-teal); } }

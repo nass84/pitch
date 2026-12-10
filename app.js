@@ -1131,7 +1131,7 @@
 
   // Progress while a form sends. Following the loader research (agent repo,
   // docs/loader-system/research): nothing extra for quick sends, then after
-  // SLOW_SEND_MS a card of real steps only, a real upload bar, and honest
+  // SLOW_SEND_MS a card of real steps only, and honest
   // notes for long waits. Every line matches something that has happened.
   var SLOW_SEND_MS = 4000;
   var KEEP_OPEN_MS = 15000;
@@ -1165,28 +1165,16 @@
 
     return {
       start: function (id, text) {
-        var bar = id === "upload" ? el("span", { class: "send-bar", role: "progressbar", "aria-label": "Upload", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" }, [el("span")]) : null;
-        var row = el("li", { class: "is-active" }, [el("span", { class: "send-mark", "aria-hidden": "true" }), el("span", { class: "send-text", text: text }), bar]);
+        var row = el("li", { class: "is-active" }, [el("span", { class: "send-mark", "aria-hidden": "true" }), el("span", { class: "send-text", text: text })]);
         steps[id] = row;
         list.appendChild(row);
         status.textContent = text;
-      },
-      progress: function (id, loaded, total) {
-        var row = steps[id];
-        if (!row || !total) return;
-        var percent = Math.round(loaded / total * 100);
-        var bar = row.querySelector(".send-bar");
-        bar.firstChild.style.width = percent + "%";
-        bar.setAttribute("aria-valuenow", String(percent));
-        row.querySelector(".send-text").textContent = "Uploading " + megabytes(loaded) + " of " + megabytes(total) + " MB";
       },
       finish: function (id, text) {
         var row = steps[id];
         if (!row) return;
         row.className = "is-done";
         row.querySelector(".send-text").textContent = text;
-        var bar = row.querySelector(".send-bar");
-        if (bar) bar.remove();
       },
       stop: function () {
         timers.forEach(window.clearTimeout);
@@ -1194,22 +1182,6 @@
       },
       remove: function () { this.stop(); card.remove(); }
     };
-  }
-
-  /* XMLHttpRequest rather than fetch, because only it reports upload progress. */
-  function postWithProgress(body, onProgress, onUploaded) {
-    return new Promise(function (resolve, reject) {
-      var request = new XMLHttpRequest();
-      request.open("POST", FORM_ENDPOINT);
-      request.upload.onprogress = function (event) { if (event.lengthComputable) onProgress(event.loaded, event.total); };
-      request.upload.onload = onUploaded;
-      request.onload = function () {
-        try { resolve(JSON.parse(request.responseText)); } catch (error) { reject(error); }
-      };
-      request.onerror = reject;
-      request.ontimeout = reject;
-      request.send(body);
-    });
   }
 
   function sendForm(form, sendButton) {
@@ -1239,11 +1211,10 @@
         drive: driveNames(form),
         website: form.elements.website ? form.elements.website.value : ""
       });
-      tracker.start("upload", "Uploading " + megabytes(body.length) + " MB");
-      return postWithProgress(body, function (loaded, total) { tracker.progress("upload", loaded, total); }, function () {
-        tracker.finish("upload", "Uploaded " + megabytes(body.length) + " MB");
-        tracker.start("save", "Saving it and letting us know");
-      });
+      // No upload bar: listening for upload progress makes the browser ask Apps Script
+      // for permission first (a CORS preflight), which it never answers, so the send fails.
+      tracker.start("upload", "Sending " + megabytes(body.length) + " MB and saving it");
+      return fetch(FORM_ENDPOINT, { method: "POST", body: body }).then(function (response) { return response.json(); });
     }).then(function (result) {
       if (!result.ok) throw new Error(result.error || "not-sent");
       tracker.stop();
