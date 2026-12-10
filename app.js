@@ -1272,6 +1272,107 @@
     window.location.href = next;
   }
 
+  // ---------------------------------------------------------------
+  // Tile loader: every loading state on the site (design file loading-animation.html).
+  // The word is spelt in the wordmark's tiles. With real progress (an upload, a video
+  // coming in parts) the tiles light up left to right as it goes and a bar shows MB and
+  // per cent. Without it (sending a form, opening a pitch) every tile is lit and bounces,
+  // with no bar or per cent, so nothing pretends to know how far it has got.
+  // ---------------------------------------------------------------
+
+  var TILE_COLOURS = [["--g-teal", "--g-white"], ["--g-yellow", "--g-blue"], ["--g-teal", "--g-white"], ["--g-orange", "--g-white"],
+    ["--g-teal", "--g-white"], ["--g-yellow", "--g-blue"], ["--g-blue", "--g-white"]];
+  var TILE_TILT = [-6, 4, -3, 5, -4, 3, -5];
+  var LOADER_LINES = {
+    pitch: ["Telling Gannon about them\u2026", "Checking for hats\u2026", "Admiring your slide transitions\u2026", "Counting the compliments\u2026",
+      "Making sure their mum would approve\u2026", "Nearly there. They sound great."],
+    send: ["Packing it up\u2026", "Sending it over\u2026", "Putting it somewhere safe\u2026", "Nearly there\u2026"],
+    open: ["Finding the pitch\u2026", "Dusting off the slides\u2026", "Fluffing the photos\u2026", "Nearly there\u2026"],
+    video: ["Fetching the pitch\u2026", "Rewinding the tape\u2026", "Finding the best seat\u2026", "Nearly there\u2026"]
+  };
+
+  /* opts: word ("SENDING"), lines (a LOADER_LINES list), measured (true when real progress will come). */
+  function tileLoader(opts) {
+    var word = opts.word.split("");
+    var lines = opts.lines;
+    var tiles = el("div", { class: "gl-tiles", "aria-hidden": "true" });
+    tiles.style.setProperty("--n", String(word.length + 1));
+    var tileEls = word.map(function (letter, index) {
+      var colour = TILE_COLOURS[index % TILE_COLOURS.length];
+      var tile = el("span", { class: "gl-tile" + (opts.measured ? "" : " is-on"), text: letter });
+      tile.style.setProperty("--bg", "var(" + colour[0] + ")");
+      tile.style.setProperty("--fg", "var(" + colour[1] + ")");
+      tile.style.transform = "rotate(" + TILE_TILT[index % TILE_TILT.length] + "deg)";
+      tile.style.animationDelay = index * 110 + "ms";
+      tiles.appendChild(tile);
+      return tile;
+    });
+    var mark = el("span", { class: "gl-mark", text: "\u2026" });
+    tiles.appendChild(mark);
+    var message = el("p", { class: "gl-msg", "aria-hidden": "true" });
+    var status = el("p", { class: "visually-hidden", role: "status", "aria-live": "polite", text: opts.label || "" });
+    var fill = el("div", { class: "gl-fill" });
+    var size = el("span");
+    var percent = el("span");
+    var track = el("div", { class: "gl-track", hidden: "" }, [el("div", { class: "gl-bar" }, [fill]), el("div", { class: "gl-meta" }, [size, percent])]);
+    var note = el("p", { class: "gl-note", hidden: "" });
+    var box = el("div", { class: "gl-loader" }, [tiles, message, track, note, status]);
+    var shown = "";
+    var rotate = null;
+    var announced = -1;
+
+    function say(text) {
+      if (text === shown) return;
+      shown = text;
+      message.textContent = text;
+      message.style.animation = "none";
+      void message.offsetWidth; // restarts the fade-in
+      message.style.animation = "";
+    }
+
+    // Without real progress the lines take turns, then stay on the last one.
+    if (opts.measured) say(lines[0]);
+    else {
+      var at = 0;
+      say(lines[0]);
+      rotate = window.setInterval(function () {
+        at = Math.min(lines.length - 1, at + 1);
+        say(lines[at]);
+        if (at === lines.length - 1) window.clearInterval(rotate);
+      }, 2600);
+    }
+
+    return {
+      el: box,
+      progress: function (loaded, total, sizeText) {
+        if (!total) return;
+        var pct = Math.min(99, Math.floor(loaded / total * 100));
+        var lit = Math.round(pct / 100 * tileEls.length);
+        tileEls.forEach(function (tile, index) { tile.classList.toggle("is-on", index < lit); });
+        track.hidden = false;
+        fill.style.width = pct + "%";
+        size.textContent = sizeText || megabytes(loaded) + " of " + megabytes(total) + " MB";
+        percent.textContent = pct + "%";
+        say(lines[Math.min(lines.length - 1, Math.floor(pct / 100 * lines.length))]);
+        // Screen readers hear every quarter, not every per cent.
+        var quarter = Math.floor(pct / 25);
+        if (quarter !== announced) { announced = quarter; status.textContent = (opts.label ? opts.label + ", " : "") + pct + "%"; }
+      },
+      note: function (text) { note.hidden = !text; note.textContent = text || ""; },
+      done: function (text, sizeText) {
+        window.clearInterval(rotate);
+        box.classList.add("is-done");
+        tileEls.forEach(function (tile, index) { tile.classList.add("is-on"); tile.style.animationDelay = index * 60 + "ms"; });
+        mark.textContent = "\u2713";
+        say(text);
+        status.textContent = text;
+        note.hidden = true;
+        if (!track.hidden) { fill.style.width = "100%"; percent.textContent = "Done"; if (sizeText) size.textContent = sizeText; }
+      },
+      remove: function () { window.clearInterval(rotate); box.remove(); }
+    };
+  }
+
   // Progress while a form sends. Following the loader research (agent repo,
   // docs/loader-system/research): nothing extra for quick sends, then after
   // SLOW_SEND_MS a card of real steps only, and honest
@@ -1284,46 +1385,28 @@
 
   function megabytes(bytes) { return (bytes / 1048576).toFixed(1); }
 
-  function sendTracker(button, what) {
-    var card = el("div", { class: "send-progress", hidden: "" });
-    var list = el("ol", { class: "send-steps" });
-    var status = el("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
-    var note = el("p", { class: "send-note", hidden: "" });
-    card.appendChild(el("p", { class: "send-title", text: "Sending " + what }));
-    card.appendChild(list);
-    card.appendChild(note);
-    card.appendChild(status);
-    // Pinned to the corner of the screen, so it shows whichever Send button was pressed.
+  /* The SENDING tiles in a card over the page, shown once a send passes SLOW_SEND_MS. */
+  function sendTracker(type) {
+    var loader = tileLoader({ word: "SENDING", lines: type === "pitch" ? LOADER_LINES.pitch : LOADER_LINES.send, label: "Sending " + (SENDING_WHAT[type] || "your answers") });
+    var card = el("div", { class: "send-progress", hidden: "" }, [loader.el]);
     document.body.appendChild(card);
-    var steps = {};
     var timers = [
       window.setTimeout(function () { card.hidden = false; }, SLOW_SEND_MS),
-      window.setTimeout(function () { say("Keep this page open until it finishes. Closing it stops the upload."); }, KEEP_OPEN_MS),
-      window.setTimeout(function () { say("This is taking longer than usual. You don't need to refresh. Big videos can take a few minutes."); }, LONG_WAIT_MS)
+      window.setTimeout(function () { loader.note("Keep this page open until it finishes."); }, KEEP_OPEN_MS),
+      window.setTimeout(function () { loader.note("This is taking longer than usual. You don't need to refresh."); }, LONG_WAIT_MS)
     ];
     var warnOnLeave = function (event) { event.preventDefault(); event.returnValue = ""; };
     window.addEventListener("beforeunload", warnOnLeave);
-
-    function say(text) { note.hidden = false; note.textContent = text; }
-
+    function stop() { timers.forEach(window.clearTimeout); window.removeEventListener("beforeunload", warnOnLeave); }
     return {
-      start: function (id, text) {
-        var row = el("li", { class: "is-active" }, [el("span", { class: "send-mark", "aria-hidden": "true" }), el("span", { class: "send-text", text: text })]);
-        steps[id] = row;
-        list.appendChild(row);
-        status.textContent = text;
+      /* Shows the finished tiles for a moment if the card was up, then carries on. */
+      finish: function (then) {
+        stop();
+        if (card.hidden) { then(); return; }
+        loader.done(type === "pitch" ? "Sent. They sound great." : "Sent.");
+        window.setTimeout(then, 900);
       },
-      finish: function (id, text) {
-        var row = steps[id];
-        if (!row) return;
-        row.className = "is-done";
-        row.querySelector(".send-text").textContent = text;
-      },
-      stop: function () {
-        timers.forEach(window.clearTimeout);
-        window.removeEventListener("beforeunload", warnOnLeave);
-      },
-      remove: function () { this.stop(); card.remove(); }
+      remove: function () { stop(); card.remove(); }
     };
   }
 
@@ -1339,19 +1422,9 @@
     var sendButtons = Array.prototype.slice.call(document.querySelectorAll("[data-preview-send]")).concat([button]);
     sendButtons.forEach(function (each) { each.disabled = true; });
     button.textContent = "Sending...";
-    var tracker = sendTracker(button, SENDING_WHAT[form.getAttribute("data-thanks")] || "your answers");
-    var fileCount = form.querySelectorAll("input[type=file]").length &&
-      Array.prototype.reduce.call(form.querySelectorAll("input[type=file]"), function (sum, input) { return sum + input.files.length; }, 0);
-    if (fileCount) tracker.start("prepare", "Getting " + plural(fileCount, "file", "files") + " ready");
-    var pending = Array.prototype.filter.call(form.querySelectorAll("input[type=file]"), function (input) { return input.upload && !input.upload.done; });
-    if (pending.length) {
-      tracker.start("video", "Finishing the upload of " + pending[0].upload.file.name);
-      Promise.all(pending.map(function (input) { return input.upload.promise; }))
-        .then(function () { tracker.finish("video", pending[0].upload.file.name + " uploaded"); }, function () {});
-    }
+    var tracker = sendTracker(form.getAttribute("data-thanks"));
 
     collectFiles(form).then(function (files) {
-      if (fileCount) tracker.finish("prepare", plural(files.length, "file", "files") + " ready");
       var body = JSON.stringify({
         type: form.getAttribute("data-thanks"),
         fields: collectFields(form),
@@ -1361,15 +1434,12 @@
         drive: driveNames(form),
         website: form.elements[SPAM_TRAP] ? form.elements[SPAM_TRAP].value : ""
       });
-      // No upload bar: listening for upload progress makes the browser ask Apps Script
-      // for permission first (a CORS preflight), which it never answers, so the send fails.
-      // Small sends, such as a message with no files, don't get a size: "0.0 MB" reads as broken.
-      tracker.start("upload", body.length > 1048576 ? "Sending " + megabytes(body.length) + " MB and saving it" : "Sending it and saving it");
+      // Plain fetch with no progress listener: listening for upload progress makes the browser
+      // ask Apps Script for permission first (a CORS preflight), which it never answers.
       return fetch(FORM_ENDPOINT, { method: "POST", body: body }).then(function (response) { return response.json(); });
     }).then(function (result) {
       if (!result.ok) throw new Error(result.error || "not-sent");
-      tracker.stop();
-      goToThanks(form);
+      tracker.finish(function () { goToThanks(form); });
     }).catch(function (error) {
       tracker.remove();
       sendButtons.forEach(function (each) { each.disabled = false; });
@@ -1619,27 +1689,32 @@
     });
   }
 
-  function startUpload(input, label, bar) {
+  /* Slides or a video start uploading to Drive as soon as they are picked. The drop box
+     turns into the UPLOADING tiles with the real MB and per cent, and stays as a
+     finished card until the file is removed or changed. */
+  function startUpload(input, label, remove) {
     var file = input.files[0];
+    var zone = input.closest(".upload");
     if (input.upload) input.upload.cancelled = true;
+    if (input.loader) input.loader.remove();
     input.upload = null;
-    bar.hidden = true;
+    input.loader = null;
+    zone.classList.remove("is-loading");
+    remove.textContent = "Remove file";
     if (!file || !FORM_ENDPOINT || file.size > MAX_UPLOAD_MB * 1024 * 1024) return;
     var upload = { file: file, done: false, failed: false, cancelled: false };
-    var fill = bar.firstChild;
-    fill.style.width = "0%";
-    bar.hidden = false;
-    label.textContent = "Uploading " + file.name + "...";
+    var loader = tileLoader({ word: "UPLOADING", lines: LOADER_LINES.pitch, measured: true, label: "Uploading " + file.name });
+    zone.parentNode.insertBefore(loader.el, zone);
+    zone.classList.add("is-loading");
+    remove.textContent = "Cancel";
+    loader.progress(0, file.size);
     upload.promise = uploadToDrive(file, function (sent, total) {
-      if (upload.cancelled) return;
-      var percent = Math.min(99, Math.floor(sent / total * 100));
-      fill.style.width = percent + "%";
-      label.textContent = "Uploading " + file.name + ", " + percent + "%";
+      if (!upload.cancelled) loader.progress(sent, total);
     }).then(function (driveId) {
       upload.done = true;
       if (!upload.cancelled) {
-        fill.style.width = "100%";
-        label.textContent = file.name + " uploaded. Click to change.";
+        loader.done("Got it. They sound great.", file.name + " \u00B7 " + megabytes(file.size) + " MB");
+        remove.textContent = "Remove file";
         var field = input.closest("[data-check]");
         if (field && field.classList.contains("invalid")) {
           var problem = fieldProblem(field);
@@ -1651,13 +1726,17 @@
     }, function (error) {
       upload.failed = true;
       if (!upload.cancelled) {
-        bar.hidden = true;
+        loader.remove();
+        input.loader = null;
+        zone.classList.remove("is-loading");
+        remove.textContent = "Remove file";
         label.textContent = "We could not upload " + file.name + ". Click to try again.";
       }
       throw error;
     });
     upload.promise.catch(function () { /* shown in the box; sending checks it again */ });
     input.upload = upload;
+    input.loader = loader;
   }
 
   function setUpForm() {
@@ -1673,14 +1752,11 @@
       var remove = el("button", { type: "button", class: "link-btn upload-remove", text: "Remove file", hidden: "" });
       remove.addEventListener("click", function () { clearFile(input); input.focus(); });
       input.closest(".upload").parentNode.appendChild(remove);
-      // Slides or a video start uploading as soon as they are picked, with a bar showing how far it has got.
-      var bar = isPhotoBox ? null : el("span", { class: "upload-bar", hidden: "", "aria-hidden": "true" }, [el("span")]);
-      if (bar) input.closest(".upload").appendChild(bar);
       input.addEventListener("change", function () {
         var added = isPhotoBox ? plural(input.files.length, "photo", "photos") : input.files.length && input.files[0].name;
         label.textContent = input.files.length ? added + " added. Click to change." : empty;
         remove.hidden = !input.files.length;
-        if (bar) startUpload(input, label, bar);
+        if (!isPhotoBox) startUpload(input, label, remove);
       });
     });
 
@@ -2074,16 +2150,12 @@
 
   /* The slides or video come in their own request, so the words and photos show first. */
   function loadDeck(host, pitch, request) {
-    var loading = el("div", { class: "viewer-stage viewer-empty viewer-loading", role: "status" }, [
-      el("span", { class: "send-mark", "aria-hidden": "true" }),
-      el("p", { text: "Loading the pitch video or slides" })
-    ]);
+    var loader = tileLoader({ word: "LOADING", lines: LOADER_LINES.video, measured: true, label: "Loading the pitch video or slides" });
+    var loading = el("div", { class: "viewer-stage viewer-loading" }, [loader.el]);
     host.appendChild(loading);
-    var slow = window.setTimeout(function () {
-      loading.querySelector("p").textContent = "Still loading. Big videos can take a minute. You don't need to refresh.";
-    }, 15000);
+    var slow = window.setTimeout(function () { loader.note("Big videos can take a minute. You don't need to refresh."); }, 15000);
     fetchDeck(request, function (done, parts) {
-      if (parts > 1) loading.querySelector("p").textContent = "Loading the pitch video or slides, " + Math.round(done / parts * 100) + "%";
+      loader.progress(done, parts, "Part " + Math.min(parts, done + 1) + " of " + parts);
     }).then(function (result) {
       host.replaceChild(deckMedia(pitch, result), loading);
       addIcons(host);
@@ -2146,8 +2218,10 @@
     var key = id && privateKey(id);
     if (!key) { showGate(id); return; }
     var loading = byId("loading");
+    var opener = tileLoader({ word: "OPENING", lines: LOADER_LINES.open, label: "Opening the pitch" });
+    loading.appendChild(opener.el);
     loading.hidden = false;
-    var slow = window.setTimeout(function () { byId("loading-text").textContent = "Still opening the pitch. You don't need to refresh."; }, 15000);
+    var slow = window.setTimeout(function () { opener.note("Still opening. You don't need to refresh."); }, 15000);
     postToForms({ action: "view", id: id, key: key }).then(function (result) {
       window.clearTimeout(slow);
       loading.hidden = true;
