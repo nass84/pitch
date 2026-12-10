@@ -176,8 +176,8 @@ window.PITCHES = [
     reviews: []
   },
   {
-    id: "kaz", quote: "Just bloody lovely", quoteBy: "Becki", name: "Kaz", born: 1972, town: "Willenhall", gender: "woman", lookingFor: ["men"],
-    pitcher: "Becki", mediaType: "slides", slides: 8,
+    id: "kaz", quote: "Just bloody lovely", quoteBy: "Nass", name: "Kaz", born: 1972, town: "Willenhall", gender: "woman", lookingFor: ["men"],
+    pitcher: "Nass", mediaType: "slides", slides: 8,
     facts: ["Proper metalhead", "Never misses Download or Bloodstock", "Been on stage with Volbeat", "Door supervisor", "Wolves regular"],
     why: [
       "Kaz is a proper metalhead and just bloody lovely. She never misses Download or Bloodstock, she’s always down the front, and she once ended up on stage with Volbeat, as you do.",
