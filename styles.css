@@ -992,3 +992,10 @@ body > .browse { width: 100%; flex: 1 0 auto; }
 /* How it works: an icon in each coloured tile instead of a number. */
 .how-num .icon { width: 2rem; height: 2rem; margin: 0; stroke-width: 2.25; }
 @media (max-width: 480px) { .how-num .icon { width: 1.375rem; height: 1.375rem; } }
+
+/* "Need help making it?" under the pitch link */
+.pitch-help { margin-top: var(--space-xs); }
+.pitch-help summary { cursor: pointer; font-weight: 600; color: var(--g-teal); }
+.pitch-help p { margin: var(--space-xs) 0 0; }
+.pitch-help ul { margin: var(--space-xs) 0 0; padding-left: 1.125rem; display: grid; gap: var(--space-xs); }
+.pitch-help a { color: var(--g-teal); }
