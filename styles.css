@@ -1237,3 +1237,10 @@ input::placeholder, textarea::placeholder { color: var(--g-ink-4); }
 
 /* Events band on the home page: flat ink, not navy */
 .home-events { background: var(--g-ink); box-shadow: none; }
+
+/* Private pitch page (private.html): not linked from the site. */
+.private-gate { padding-block: 3rem 4rem; }
+.private-gate .form-card { margin-top: var(--space-m); }
+.private-loading { padding-block: 3rem; }
+.private-note { display: inline-block; align-self: flex-start; width: fit-content; margin: 0 0 var(--space-s); padding: 0.25rem 0.75rem; border-radius: 100px; background: var(--g-orange-tint); color: var(--g-ink); font-size: 0.8125rem; font-weight: 600; }
+.private-quote { margin: 0 0 var(--space-m); font-family: "Instrument Serif", serif; font-style: italic; font-size: 1.625rem; line-height: 1.2; color: var(--g-ink); }

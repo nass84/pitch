@@ -1069,6 +1069,23 @@
     return Promise.all(jobs);
   }
 
+  /* Answers by box name. A group of tick boxes gives a list of the ticked values. */
+  function formValues(form) {
+    var values = {};
+    form.querySelectorAll("input[name], textarea[name]").forEach(function (input) {
+      if (input.type === "file" || input.name === "website") return;
+      if (input.type === "checkbox" && form.querySelectorAll('input[name="' + input.name + '"]').length > 1) {
+        values[input.name] = values[input.name] || [];
+        if (input.checked) values[input.name].push(input.value);
+      } else if (input.type === "radio" || input.type === "checkbox") {
+        if (input.checked) values[input.name] = input.value;
+      } else {
+        values[input.name] = input.value.trim();
+      }
+    });
+    return values;
+  }
+
   function replyAddress(form) {
     for (var i = 0; i < RECEIPT_FIELDS.length; i++) {
       var input = form.querySelector('input[name="' + RECEIPT_FIELDS[i] + '"]');
@@ -1130,6 +1147,7 @@
           fields: collectFields(form),
           files: files,
           replyTo: replyAddress(form),
+          values: formValues(form),
           drive: driveNames(form),
           website: form.elements.website ? form.elements.website.value : ""
         })
@@ -1600,24 +1618,29 @@
   }
 
   /* Builds a pitch from the form, in the same shape as the ones in pitches.js. */
-  function pitchFromForm(form) {
-    var value = function (name) { var input = form.elements[name]; return input && input.value ? input.value.trim() : ""; };
-    var checked = function (name) { return Array.prototype.filter.call(form.querySelectorAll('input[name="' + name + '"]'), function (box) { return box.checked; }).map(function (box) { return box.value; }); };
-    previewPhotos.forEach(function (url) { URL.revokeObjectURL(url); });
-    previewPhotos = Array.prototype.slice.call(byId("friend-photos").files, 0, MAX_PHOTOS).map(function (file) { return URL.createObjectURL(file); });
+  /* A pitch as the profile page draws it, from the form's answers by box name. */
+  function pitchFromValues(values, photos) {
+    var text = function (name) { return String(values[name] || "").trim(); };
+    var list = function (name) { return [].concat(values[name] || []); };
     return {
       id: "preview",
-      name: value("friend-name"),
-      born: Number(value("friend-born")),
-      gender: checked("gender")[0] || "non-binary",
-      town: value("friend-town"),
-      lookingFor: checked("looking-for"),
-      why: value("why").split(/\n\s*\n/).map(function (text) { return text.trim(); }).filter(Boolean),
-      quote: value("quote"),
-      pitcher: value("your-name"),
-      photos: previewPhotos,
+      name: text("friend-name"),
+      born: Number(text("friend-born")),
+      gender: list("gender")[0] || "non-binary",
+      town: text("friend-town"),
+      lookingFor: list("looking-for"),
+      why: text("why").split(/\n\s*\n/).map(function (part) { return part.trim(); }).filter(Boolean),
+      quote: text("quote"),
+      pitcher: text("your-name"),
+      photos: photos,
       reviews: []
     };
+  }
+
+  function pitchFromForm(form) {
+    previewPhotos.forEach(function (url) { URL.revokeObjectURL(url); });
+    previewPhotos = Array.prototype.slice.call(byId("friend-photos").files, 0, MAX_PHOTOS).map(function (file) { return URL.createObjectURL(file); });
+    return pitchFromValues(formValues(form), previewPhotos);
   }
 
   /* An uploaded video plays in the preview. Uploaded slides are named, since a browser
@@ -1750,6 +1773,109 @@
   }
 
   // ---------------------------------------------------------------
+  // Private pitch page: private.html?id=... asks for an email, and the
+  // emailed link (&key=...) opens the pitch. Nothing on the site links here.
+  // ---------------------------------------------------------------
+
+  var PRIVATE_KEY_STORE = "private-pitch-keys";
+
+  function postToForms(body) {
+    return fetch(FORM_ENDPOINT, { method: "POST", body: JSON.stringify(body) }).then(function (response) { return response.json(); });
+  }
+
+  /* The key is moved out of the address bar, so copying the address never shares it.
+     It is kept for this tab only, so a reload still works. */
+  function privateKey(id) {
+    var keys = {};
+    try { keys = JSON.parse(sessionStorage.getItem(PRIVATE_KEY_STORE) || "{}"); } catch (error) { keys = {}; }
+    if (params.get("key")) {
+      keys[id] = params.get("key");
+      try { sessionStorage.setItem(PRIVATE_KEY_STORE, JSON.stringify(keys)); } catch (error) { /* private browsing: the key just is not kept */ }
+      history.replaceState(null, "", withId("private.html", id));
+    }
+    return keys[id] || "";
+  }
+
+  function fileUrl(file) {
+    var bytes = atob(file.data);
+    var array = new Uint8Array(bytes.length);
+    for (var i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
+    return URL.createObjectURL(new Blob([array], { type: file.mimeType }));
+  }
+
+  function privateMedia(pitch, deck, link) {
+    if (deck && /^video\//.test(deck.mimeType)) return el("video", { class: "viewer-stage", src: fileUrl(deck), controls: "", playsinline: "" });
+    if (deck && deck.mimeType === "application/pdf") return el("iframe", { class: "viewer-stage", src: fileUrl(deck), title: "The pitch for " + pitch.name });
+    if (deck) {
+      return el("div", { class: "viewer-stage viewer-empty" }, [
+        el("a", { class: "btn", href: fileUrl(deck), download: deck.name, "data-icon": "arrow", text: "Download the slides" })
+      ]);
+    }
+    var embed = embedFor(link);
+    if (embed) return el("iframe", { class: "viewer-stage", src: embed, title: "The pitch for " + pitch.name, allowfullscreen: "", loading: "lazy" });
+    if (/^https:\/\//.test(link)) {
+      return el("div", { class: "viewer-stage viewer-empty" }, [el("a", { class: "btn", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open the pitch" })]);
+    }
+    return el("div", { class: "viewer-stage viewer-empty", text: "No slides or video" });
+  }
+
+  function showPrivatePitch(result) {
+    var photos = result.files.filter(function (file) { return /^image\//.test(file.mimeType); }).map(fileUrl);
+    var deck = result.files.find(function (file) { return file.field === "pitch-file"; });
+    var pitch = pitchFromValues(result.values, photos);
+    var words = PRONOUNS[pitch.gender] || PRONOUNS["non-binary"];
+    document.title = "Have you met " + pitch.name + "?";
+    profileTitle(pitch);
+    byId("media").appendChild(privateMedia(pitch, deck, String(result.values["pitch-link"] || "")));
+    byId("meta").textContent = [pitch.born ? ageOf(pitch) : "", GENDER[pitch.gender], pitch.town, pitch.lookingFor.length ? lookingForText(pitch) : ""].filter(Boolean).join(" \u00B7 ");
+    byId("why-title").textContent = "Why " + (pitch.pitcher || "their friend") + " thinks " + words.hes + " a catch";
+    if (pitch.quote) { byId("quote").hidden = false; byId("quote").textContent = "\u201C" + pitch.quote + "\u201D"; }
+    writeUp(byId("why"), pitch.why);
+    photos.forEach(function (src) { byId("photos").appendChild(el("img", { src: src, alt: "Photo of " + pitch.name })); });
+    byId("pitch").hidden = false;
+    addIcons(byId("pitch"));
+  }
+
+  function showGate(id, lead) {
+    var gate = byId("gate");
+    var form = byId("gate-form");
+    var error = byId("gate-error");
+    if (lead) byId("gate-lead").textContent = lead;
+    gate.hidden = false;
+    if (!id) { form.hidden = true; byId("gate-lead").textContent = "This link is not complete. Open it again from the email you were sent."; return; }
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var email = byId("gate-email").value.trim();
+      error.textContent = "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = "Enter your email, like name@email.com."; return; }
+      var button = form.querySelector("button");
+      button.disabled = true;
+      postToForms({ action: "link", id: id, email: email }).then(function () {
+        form.hidden = true;
+        byId("gate-sent").hidden = false;
+      }).catch(function () {
+        button.disabled = false;
+        error.textContent = "We could not send that. Check your connection and try again.";
+      });
+    });
+  }
+
+  function renderPrivate() {
+    var id = /^[0-9a-f]{32}$/.test(params.get("id") || "") ? params.get("id") : "";
+    var key = id && privateKey(id);
+    if (!key) { showGate(id); return; }
+    byId("loading").hidden = false;
+    postToForms({ action: "view", id: id, key: key }).then(function (result) {
+      byId("loading").hidden = true;
+      if (!result.ok) throw new Error(result.error);
+      showPrivatePitch(result);
+    }).catch(function () {
+      byId("loading").hidden = true;
+      showGate(id, "That link has run out or does not work. Enter your email and we will send you a new one.");
+    });
+  }
+
+  // ---------------------------------------------------------------
 
   var page = document.body.getAttribute("data-page");
   renderChrome();
@@ -1760,6 +1886,7 @@
   if (page === "events") renderEvents();
   if (page === "event") renderEvent();
   if (page === "thanks") renderThanks();
+  if (page === "private") renderPrivate();
   if (page === "pitch-form") setUpPitchForm();
   if (page === "contact") setUpContact();
   if (page === "add-event") setUpEventForm();

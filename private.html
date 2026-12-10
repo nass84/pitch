@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Private pitch | Have you met Gannon?</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Instrument+Serif:ital@0;1&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&amp;family=Space+Mono&amp;display=swap">
+  <link rel="stylesheet" href="styles.css?v=20261211a">
+</head>
+<body data-page="private" data-nav="">
+<header id="site-header"></header>
+<main>
+  <div class="narrow private-gate" id="gate" hidden>
+    <h1>This pitch is private</h1>
+    <p class="lead" id="gate-lead">Only the person who runs the site and the friend being pitched can open it. Enter your email and we will send you a link.</p>
+    <form class="form-card stack-sm" id="gate-form" novalidate>
+      <div class="field">
+        <label for="gate-email">Your email</label>
+        <input type="email" id="gate-email" name="gate-email" autocomplete="email" placeholder="name@email.com" required>
+      </div>
+      <p class="form-error" id="gate-error" role="alert"></p>
+      <div><button type="submit" class="btn" data-icon="arrow">Email me a link</button></div>
+    </form>
+    <p class="lead" id="gate-sent" role="status" hidden>If that email can open this pitch, a link is on its way. Check your inbox and spam folder. The link works for 7 days.</p>
+  </div>
+  <p class="wrap meta private-loading" id="loading" role="status" hidden>Opening the pitch...</p>
+  <div id="pitch" hidden>
+    <section class="profile-hero">
+      <div class="wrap profile-top">
+        <p class="private-note">Private. Only you can see this page.</p>
+        <div class="profile-heading"><h1 class="script" id="title"></h1></div>
+        <div class="viewer no-thumbs" id="media"></div>
+      </div>
+    </section>
+    <section class="profile-bar">
+      <div class="wrap profile-bar-inner"><p class="meta" id="meta"></p></div>
+    </section>
+    <section class="wrap profile-body">
+      <div class="profile-why">
+        <h2 class="script" id="why-title"></h2>
+        <p class="private-quote" id="quote" hidden></p>
+        <div class="stack-sm" id="why"></div>
+      </div>
+      <div class="profile-photos" id="photos"></div>
+    </section>
+  </div>
+</main>
+<footer id="site-footer"></footer>
+<script src="pitches.js?v=20261211a"></script>
+<script src="app.js?v=20261211a"></script>
+</body>
+</html>

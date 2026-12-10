@@ -67,6 +67,8 @@ var FORMS = {
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
+    if (data.action === "link") return respond(sendMagicLink(data.id, data.email));
+    if (data.action === "view") return respond(openPrivatePitch(data.id, data.key));
     var form = FORMS[data.type];
     if (!form) return respond({ ok: false, error: "unknown-form" });
     if (data.website) return respond({ ok: true }); // the hidden box only bots fill in
@@ -75,7 +77,8 @@ function doPost(e) {
     var replyTo = EMAIL_PATTERN.test(data.replyTo || "") ? data.replyTo : "";
     var saved = saveFiles(data.type, data.drive, data.files);
 
-    notifyOwner(form, fields, saved, replyTo);
+    var privateLink = data.type === "pitch" ? savePrivatePitch(data.values, saved) : "";
+    notifyOwner(form, fields, saved, replyTo, privateLink);
     if (replyTo) sendReceipt(form, replyTo);
     return respond({ ok: true });
   } catch (error) {
@@ -118,7 +121,7 @@ function saveFiles(type, drive, files) {
       (index + 1) + "-" + safeName(file.field) + "-" + safeName(file.name)
     );
     var saved = folder.createFile(blob);
-    return { field: String(file.field || ""), isSelfie: file.field === "selfie", isPhoto: /^image\//.test(blob.getContentType()), blob: blob, url: saved.getUrl() };
+    return { field: String(file.field || ""), fileId: saved.getId(), isSelfie: file.field === "selfie", isPhoto: /^image\//.test(blob.getContentType()), blob: blob, url: saved.getUrl() };
   });
 }
 
@@ -141,10 +144,113 @@ function safeName(text) {
 }
 
 // ---------------------------------------------------------------
+// Private pitch pages
+//
+// Each pitch is saved as a JSON file in Drive. Its page on the site
+// (private.html?id=...) asks for an email. Only the owner's email and the
+// friend's email get a sign-in link, which works for LINK_DAYS days.
+// ---------------------------------------------------------------
+
+var SITE_URL = "https://haveyoumetgannon.com/";
+var PRIVATE_FOLDER = "Have you met Gannon? private pitches";
+var LINK_DAYS = 7;
+var ID_PATTERN = /^[0-9a-f]{32}$/;
+// What the private page shows. Anything else in the form stays in the email only.
+var PRIVATE_FIELDS = ["friend-name", "friend-born", "friend-town", "gender", "looking-for", "why", "quote", "your-name", "pitch-link"];
+
+function randomId() {
+  return Utilities.getUuid().replace(/-/g, "");
+}
+
+function privateFolder() {
+  return folderNamed(DriveApp, PRIVATE_FOLDER);
+}
+
+function savePrivatePitch(values, saved) {
+  values = values && typeof values === "object" ? values : {};
+  var shown = {};
+  PRIVATE_FIELDS.forEach(function (name) {
+    var value = values[name];
+    shown[name] = Array.isArray(value) ? value.slice(0, 5).map(function (v) { return String(v).slice(0, 40); }) : String(value || "").slice(0, MAX_FIELD_LENGTH);
+  });
+  var friend = String(values["friend-email"] || "").trim().toLowerCase();
+  var id = randomId();
+  var record = {
+    created: new Date().toISOString(),
+    viewers: [Session.getEffectiveUser().getEmail().toLowerCase()].concat(EMAIL_PATTERN.test(friend) ? [friend] : []),
+    values: shown,
+    // The selfie is only for checking, so it never appears on the page.
+    files: saved.filter(function (file) { return !file.isSelfie; }).map(function (file) {
+      return { field: file.field, id: file.fileId, mimeType: file.blob.getContentType(), name: file.blob.getName() };
+    })
+  };
+  privateFolder().createFile(id + ".json", JSON.stringify(record), "application/json");
+  return SITE_URL + "private.html?id=" + id;
+}
+
+function readPrivatePitch(id) {
+  if (!ID_PATTERN.test(String(id || ""))) return null;
+  var found = privateFolder().getFilesByName(id + ".json");
+  return found.hasNext() ? JSON.parse(found.next().getBlob().getDataAsString()) : null;
+}
+
+/* Always answers the same way, so nobody can find out which emails can open a pitch. */
+function sendMagicLink(id, email) {
+  email = String(email || "").trim().toLowerCase();
+  var record = EMAIL_PATTERN.test(email) && readPrivatePitch(id);
+  if (!record || record.viewers.indexOf(email) === -1) return { ok: true };
+
+  var cache = CacheService.getScriptCache();
+  var limit = "link:" + email + ":" + id;
+  if (cache.get(limit)) return { ok: true };
+  cache.put(limit, "1", 60);
+
+  var key = randomId() + randomId();
+  var store = PropertiesService.getScriptProperties();
+  forgetOldKeys(store);
+  store.setProperty("key:" + key, JSON.stringify({ id: id, expires: Date.now() + LINK_DAYS * 864e5 }));
+  var name = record.values["friend-name"] || "your friend";
+  var link = SITE_URL + "private.html?id=" + id + "&key=" + key;
+  MailApp.sendEmail({
+    to: email,
+    subject: "Your link to the pitch for " + name,
+    htmlBody: "<p>Here is your private link to the pitch for " + escapeHtml(name) + ".</p>" +
+      "<p><a href=\"" + link + "\">Open the pitch</a></p>" +
+      "<p>It works for " + LINK_DAYS + " days. Do not forward this email: anyone with the link can open the pitch.</p>" +
+      "<p>The " + escapeHtml(SITE_NAME) + " team</p>",
+    name: SITE_NAME
+  });
+  return { ok: true };
+}
+
+function forgetOldKeys(store) {
+  var all = store.getProperties();
+  Object.keys(all).forEach(function (name) {
+    if (name.indexOf("key:") === 0 && JSON.parse(all[name]).expires < Date.now()) store.deleteProperty(name);
+  });
+}
+
+function openPrivatePitch(id, key) {
+  var saved = /^[0-9a-f]{64}$/.test(String(key || "")) && PropertiesService.getScriptProperties().getProperty("key:" + key);
+  var access = saved && JSON.parse(saved);
+  if (!access || access.id !== id || access.expires < Date.now()) return { ok: false, error: "expired" };
+  var record = readPrivatePitch(id);
+  if (!record) return { ok: false, error: "missing" };
+  var files = record.files.map(function (file) {
+    try {
+      return { field: file.field, mimeType: file.mimeType, name: file.name, data: Utilities.base64Encode(DriveApp.getFileById(file.id).getBlob().getBytes()) };
+    } catch (error) {
+      return null; // deleted from Drive since
+    }
+  }).filter(Boolean);
+  return { ok: true, values: record.values, files: files };
+}
+
+// ---------------------------------------------------------------
 // Emails
 // ---------------------------------------------------------------
 
-function notifyOwner(form, fields, saved, replyTo) {
+function notifyOwner(form, fields, saved, replyTo, privateLink) {
   var owner = Session.getEffectiveUser().getEmail();
   var rows = fields.map(function (field) {
     return "<tr><th align=\"left\" valign=\"top\" style=\"padding:6px 12px 6px 0;color:#555\">" + escapeHtml(field.label) +
@@ -168,6 +274,8 @@ function notifyOwner(form, fields, saved, replyTo) {
   }).join("");
 
   var html = "<p>" + escapeHtml(form.subject) + " from the " + escapeHtml(SITE_NAME) + " site.</p>" +
+    (privateLink ? "<p><strong>Private page:</strong> <a href=\"" + privateLink + "\">" + privateLink + "</a><br>" +
+      "Only you and the friend's email can open it. Forward this link to them and they sign in with their email.</p>" : "") +
     "<table style=\"border-collapse:collapse;font:14px/1.5 sans-serif\">" + rows + "</table>" +
     (photoLines ? "<p><strong>Files in Drive</strong></p><ul>" + photoLines + "</ul>" : "") +
     (replyTo ? "<p>Reply to this email to answer them directly.</p>" : "");
