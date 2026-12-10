@@ -191,6 +191,21 @@ window.PITCHES = [
     ],
     photos: ["pitches/jon/photo-1.jpg", "pitches/jon/photo-2.jpg", "pitches/jon/photo-3.jpg"],
     reviews: []
+  },
+  {
+    id: "raych", quote: "Clever, honest and a proper nerd. In the best way.", quoteBy: "Nass", name: "Raych", born: 1986, town: "Walsall", gender: "woman", lookingFor: ["men", "women", "non-binary"],
+    pitcher: "Nass", mediaType: "slides", slides: 10, taken: true,
+    facts: ["User researcher", "Roller derby family", "Made her own suit of armour", "Two cats", "Plans surprise dates"],
+    why: [
+      "Raych is clever, honest and a proper nerd. In the best way.",
+      "She’s a user researcher who can get anyone talking, and she trains others to do it too. She’s part of the Birmingham roller derby crowd: tough, loyal and always up for a night out with the team. She once built her own suit of armour out of foam, first time trying, and it looks incredible.",
+      "Her idea of a perfect birthday is the Ashmolean Museum in Oxford, a wander round old buildings and a good bookshop. She loves a special dinner out, and art and music move her, from the Aphrodite exhibition to a Paris Paloma gig. For one birthday she rounded up her friends for a pastel ghost photoshoot in a pumpkin patch. Sunglasses compulsory.",
+      "She tells you straight, always with kindness, so you will always know where you stand. She backs her people, and she was the first to say “I want to pitch my mate too”. She shows up, she cares and she makes everything more fun.",
+      "At home it’s two cats, including a little house panther who snores like an engine, plus Christmas decorations, a festive candle and Michael Bublé. And she plans secret dates, from horse riding to a maize maze to painting pottery.",
+      "Still looking for her Daniel Jackson: clever, kind and curious. Bonus points if you can quote Stargate."
+    ],
+    photos: ["pitches/raych/photo-1.jpg", "pitches/raych/photo-2.jpg", "pitches/raych/photo-3.jpg"],
+    reviews: []
   }
 ];
 
