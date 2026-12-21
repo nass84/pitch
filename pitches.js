@@ -150,7 +150,7 @@ window.PITCHES = [
     reviews: []
   },
   {
-    id: "mikee", quote: "A fun, honest gentleman", quoteBy: "Jon", name: "Mikee", born: 1978, town: "Walsall", gender: "man", lookingFor: ["women"],
+    id: "mikee", quote: "A fun, honest gentleman", quoteBy: "Jon", name: "Mikee", born: 1974, town: "Walsall", gender: "man", lookingFor: ["women"],
     pitcher: "Jon", mediaType: "slides", slides: 9,
     facts: ["Saddler for life", "Writes a travel blog", "Am dram star", "Hard-Fi superfan"],
     why: [
